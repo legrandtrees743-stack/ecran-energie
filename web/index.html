@@ -105,7 +105,9 @@ body.endemo .page{padding-bottom:60px}
 .tarif.hp{background:#3A1716;color:#F7A3A1}.tarif.hc{background:#13301F;color:#7DD3A8}
 .infohc{color:#9AA0AA;margin-left:30px}.infohc b{font-weight:600;color:#F2F3F5}
 .etiq{color:#9AA0AA;font-weight:600;letter-spacing:3px;text-transform:uppercase}
-.gros{line-height:.95;white-space:nowrap;font-weight:700;color:#F0524F}.u{font-size:.32em;margin-left:.12em}
+.chiffres{display:inline-flex;align-items:baseline;justify-content:center;white-space:nowrap}
+.gros{line-height:.95;white-space:nowrap;font-weight:700;color:#F0524F}.gros.vert{color:#2FBF71}.u{font-size:.32em;margin-left:.12em}
+.pprod{color:#2FBF71;font-weight:700;line-height:1;margin-left:26px}.pprod:empty{display:none}
 .tension{color:#9AA0AA;font-weight:600}
 .col .titre{letter-spacing:2px;font-weight:700;text-transform:uppercase}.col .titre.hp{color:#F7A3A1}.col .titre.hc{color:#7DD3A8}.col .titre.g{color:#C9CDD4}
 .col .t{color:#9AA0AA;font-weight:600;text-transform:uppercase}.col .k{line-height:1.02;white-space:nowrap;display:inline-block;font-weight:700}
@@ -123,7 +125,7 @@ body.endemo .page{padding-bottom:60px}
 .paysage .col .titre{font-size:36px;margin-bottom:6px}.paysage .col .t{font-size:26px;margin-top:12px}.paysage .col .k{font-size:58px}
 .paysage .centre{flex:1}
 .paysage .etiq{font-size:32px}
-.paysage .gros{font-size:240px}
+.paysage .gros{font-size:240px}.paysage .pprod{font-size:80px}
 .paysage .tension{font-size:38px;margin-top:6px}
 /* portrait 800 x 1280 */
 .portrait #cadre{width:800px;height:1280px}
@@ -133,7 +135,7 @@ body.endemo .page{padding-bottom:60px}
 .portrait .milieu{display:flex;flex-direction:column;align-items:center;width:100%;flex:1}
 .portrait .centre{margin-top:70px}
 .portrait .etiq{font-size:28px}
-.portrait .gros{font-size:220px}
+.portrait .gros{font-size:210px}.portrait .pprod{font-size:70px}
 .portrait .tension{font-size:34px;margin-top:6px}
 .portrait .cols{display:flex;width:100%;flex:1;align-items:center;margin-top:30px}
 .portrait .col{flex:1}
@@ -318,7 +320,7 @@ var P={
      else carteBat+='<div class="aide" style="padding:12px 0 4px">Sans batterie, le logo n\'apparaît pas à l\'écran.</div>';
      carteBat+='</div>'}
    return (modeReglage?'':(sec?barre(2,2):barre(5)))+titre('Que voulez-vous voir à l\'écran ?','Touchez une ligne pour l\'afficher ou la masquer. Modifiable plus tard avec l\'engrenage.')
-   +'<div class="'+(sec?'grille3':'grille4')+'"><div class="carte"><div class="groupe">Au centre</div>'+L('tension','Tension','en volts')+L('prod','Production','si panneaux solaires')+'<div class="aide" style="padding:12px 0 4px">La consommation est toujours affichée.</div></div>'
+   +'<div class="'+(sec?'grille3':'grille4')+'"><div class="carte"><div class="groupe">Au centre</div>'+L('tension','Tension','en volts')+'<div class="aide" style="padding:12px 0 4px">La consommation est toujours affichée.</div></div>'
    +'<div class="carte"><div class="groupe">En haut</div>'+L('heure','Heure','')+L('badge','Heures pleines / creuses','avec la prochaine heure')+L('batlogo','Logo batterie','si batterie virtuelle')+'</div>'
    +'<div class="carte"><div class="groupe">Bilans</div>'+L('hp','Colonne heures pleines','')+L('hc','Colonne heures creuses','')+L('jour','Jour','')+L('mois','Mois','')+L('annee','Année','')+'</div>'+carteBat+'</div>'
    +'<div class="err" id="e"></div><div class="bas"><div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center"><span class="aide" style="font-size:16px">Bilans en</span><div class="seg">'+U('kwh','kWh','unite')+U('eur','€','unite')+U('deux','kWh / €','unite')+'</div>'
@@ -488,8 +490,8 @@ function construire(s){
   document.getElementById('ecran').className=vertical?'portrait':'paysage';
   var haut=(a.heure?'<div class="heure" id="hr">--:--</div>':'<div style="height:40px" id="hr"></div>')
     +'<div class="ligtarif" id="lt"'+(avecHc&&a.badge?'':' style="visibility:hidden"')+'><div class="tarif" id="tf"></div><div class="infohc" id="ih"></div></div>';
-  var centre='<div class="centre mesure"><div class="etiq">consommation</div><div class="gros" id="cs">-</div>'
-    +(a.tension?'<div class="tension" id="tn">- V</div>':'')+(a.prod&&s.prod>=0?'<div class="tension" id="pr" style="color:#7DD3A8"></div>':'')+'</div>';
+  var centre='<div class="centre mesure"><div class="etiq" id="lib">consommation</div><div class="chiffres"><span class="gros" id="cs">-</span><span class="pprod" id="pp"></span></div>'
+    +(a.tension?'<div class="tension" id="tn">- V</div>':'')+'</div>';
   var montrerG=avecHc?a.hp:(a.hp||a.hc), montrerD=avecHc&&a.hc, rien=!(a.jour||a.mois||a.annee);
   var c1=montrerG&&!rien?colonne(avecHc?'heures pleines':'bilans',avecHc?'hp':'g','hp'):'<div class="col"></div>';
   var c2=montrerD&&!rien?colonne('heures creuses','hc','hc'):'<div class="col"></div>';
@@ -510,8 +512,8 @@ function construire(s){
 }
 function cleEcran(s){return [s.role,!!s.batOn,plages(s).length>0,s.prod>=0,JSON.stringify(affActuel())].join('|')}
 function ajuster(){var W=vertical?800:1280,H=vertical?1280:800,k=Math.min(innerWidth/W,innerHeight/H);document.getElementById('cadre').style.transform='translate(-50%,-50%) scale('+k+')';caser()}
-function caser(){var els=document.querySelectorAll('.gros,.col .k,.ligtarif');for(var i=0;i<els.length;i++){var e=els[i];e.style.transform='';
-  var dispo=e.parentElement.clientWidth-12,besoin=e.scrollWidth;if(e.classList.contains('k')||e.classList.contains('gros'))besoin=e.offsetWidth;
+function caser(){var els=document.querySelectorAll('.chiffres,.col .k,.ligtarif');for(var i=0;i<els.length;i++){var e=els[i];e.style.transform='';
+  var dispo=e.parentElement.clientWidth-12,besoin=e.scrollWidth;if(e.classList.contains('k')||e.classList.contains('chiffres'))besoin=e.offsetWidth;
   if(besoin>dispo&&besoin>0){e.style.transformOrigin='center';e.style.transform='scale('+(dispo/besoin)+')'}}}
 function ouvrirEcran(){enEcran=true;var s=etat();install.style.display='none';var e=document.getElementById('ecran');e.style.display='block';construire(s);setTimeout(function(){e.style.opacity=1},50)}
 function fermerEcran(){enEcran=false;var e=document.getElementById('ecran');e.style.display='none';e.style.opacity=0;install.style.display='block';pageActuelle=''}
@@ -524,9 +526,12 @@ function majEcran(s){
     if(dans){tf.className='tarif hc';tf.textContent='heures creuses';ih.innerHTML='fin à <b>'+hm(dans[1])+'</b>'}
     else{var proch=null,best=1e9;for(var i=0;i<pl.length;i++){var e=(pl[i][0]-n+1440)%1440;if(e<best){best=e;proch=pl[i][0]}}
       tf.className='tarif hp';tf.textContent='heures pleines';ih.innerHTML='prochaine heure creuse à <b>'+hm(proch)+'</b>'}}
-  document.getElementById('cs').innerHTML=s.conso>=0?f0.format(s.conso)+'<span class="u">W</span>':'-';
+  // comme la tablette 1 : surplus seul en vert, sinon consommation en rouge + production a cote
+  var r=(s.reseau!=null&&s.reseau!==-1&&s.prod>=0)?s.reseau:s.conso, pan=s.prod>0?s.prod:0, cs=document.getElementById('cs'), pp=document.getElementById('pp'), lib=document.getElementById('lib');
+  if(r==null||(r<0&&s.prod<0)){cs.innerHTML='-';pp.innerHTML=''}
+  else if(r<0){cs.innerHTML=f0.format(-r)+'<span class="u">W</span>';cs.className='gros vert';lib.textContent='production';pp.innerHTML=''}
+  else{cs.innerHTML=f0.format(r)+'<span class="u">W</span>';cs.className='gros';lib.textContent='consommation';pp.innerHTML=pan>=1?f0.format(pan)+'<span class="u">W</span>':''}
   var tn=document.getElementById('tn');if(tn)tn.textContent=s.tension>0?'tension '+f1.format(s.tension)+' V':'- V';
-  var pr=document.getElementById('pr');if(pr)pr.textContent='production '+f0.format(Math.max(0,s.prod))+' W';
   var bz=document.getElementById('batz');
   if(bz){var p=Math.max(0,Math.min(100,s.batPct||0)),c=couleurBat(p),w=Math.max(3,Math.round(45*p/100));
     bz.innerHTML='<svg width="64" height="32" viewBox="0 0 64 32" aria-hidden="true"><rect x="1.5" y="1.5" width="55" height="29" rx="7" fill="none" stroke="'+c+'" stroke-width="3"/><rect x="58" y="10" width="5" height="12" rx="2" fill="'+c+'"/><rect x="6" y="6" width="'+w+'" height="20" rx="3.5" fill="'+c+'"/></svg>'

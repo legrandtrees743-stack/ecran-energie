@@ -1,7 +1,7 @@
 {
-  "web": 8,
-  "apk": 9,
-  "nom": "9",
+  "web": 10,
+  "apk": 10,
+  "nom": "10",
   "apkFichier": "ecran-energie.apk",
   "fichiers": [
     "index.html",
@@ -13,7 +13,8 @@
     "oxanium.woff2"
   ],
   "nouveautes": [
-    "La production n'est comptée que quand les panneaux produisent vraiment (plus de production la nuit)",
+    "Consommation et production affichées comme sur la tablette 1 : surplus seul en vert, sinon consommation en rouge et production à côté",
+    "Plus de production affichée la nuit",
     "Les euros des kWh comptés avant la version 8 sont recalculés"
   ]
 }
