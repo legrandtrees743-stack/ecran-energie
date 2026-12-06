@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Écran énergie</title>
+<style>
+@font-face{font-family:'Rajdhani';font-weight:500 700;src:url('rajdhani.woff2') format('woff2')}
+@font-face{font-family:'Oxanium';font-weight:500 700;src:url('oxanium.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-weight:400;src:url('inter400.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-weight:500 600;src:url('inter600.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-weight:700;src:url('inter700.woff2') format('woff2')}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0B0C0F;color:#F2F3F5;overflow:hidden;-webkit-user-select:none;user-select:none}
+button{font-family:inherit;cursor:pointer}
+input{-webkit-user-select:text;user-select:text}
+
+/* ================= REGLAGES (style appli) ================= */
+#install{position:fixed;inset:0;overflow-y:auto;font-family:'Inter',sans-serif;font-size:20px;background:#0B0C0F}
+.page{min-height:100%;max-width:1180px;margin:0 auto;padding:clamp(22px,4vw,48px) clamp(18px,6vw,96px);display:flex;flex-direction:column;gap:30px;
+  opacity:0;transform:translateY(14px);transition:opacity .35s,transform .35s}
+.page.visible{opacity:1;transform:none}
+.barre{display:flex;align-items:center;gap:20px}
+.barre .n{font-size:16px;color:#9AA0AA;font-weight:600;white-space:nowrap}
+.barre .segs{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.barre .segs i{height:6px;border-radius:3px;background:#2A2D35}.barre .segs i.ok{background:#2FBF71}
+h1{margin:0;font-size:clamp(28px,3.4vw,38px);font-weight:700;letter-spacing:-.5px;line-height:1.15}
+.sous{margin-top:10px;font-size:clamp(17px,1.8vw,20px);color:#C9CDD4;line-height:1.45}
+.aide{font-size:15px;color:#9AA0AA;line-height:1.45}
+.carte{background:#16181D;border-radius:24px;padding:clamp(20px,2.6vw,32px)}
+.grille2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.6vw,32px)}
+.grille3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;align-items:start}
+.grille4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;align-items:start}
+.cote{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(20px,4vw,48px);align-items:start}
+.bas{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.bas.droite{justify-content:flex-end}
+.btn{height:60px;padding:0 44px;border:none;border-radius:30px;background:#2FBF71;color:#06210F;font-size:20px;font-weight:600}
+.btn:active{background:#29a863}.btn[disabled]{opacity:.4}
+.btn2{height:60px;padding:0 36px;border-radius:30px;background:transparent;color:#F2F3F5;border:1.5px solid #3A3E48;font-size:20px;font-weight:600}
+.btn2:active{background:#16181D}
+.lien{align-self:flex-start;height:52px;padding:0 24px;border-radius:26px;background:transparent;color:#7DD3A8;border:1.5px dashed #2F5A42;font-size:18px;font-weight:600}
+label.chp{display:flex;flex-direction:column;gap:10px;font-size:17px;font-weight:600;color:#C9CDD4}
+.champ{width:100%;height:64px;padding:0 20px;border-radius:16px;border:1.5px solid #3A3E48;background:#16181D;color:#F2F3F5;font:500 22px 'Inter',sans-serif;outline:none}
+.champ:focus{border-color:#2FBF71}
+.err{color:#F7A3A1;font-size:17px;min-height:22px}
+.choix{text-align:left;background:#16181D;color:#F2F3F5;border-radius:24px;padding:clamp(22px,3vw,36px);display:flex;flex-direction:column;gap:16px;border:2px solid #2A2D35}
+.choix.on{border-color:#2FBF71}
+.choix .t{font-size:clamp(22px,2.4vw,28px);font-weight:700}.choix .d{font-size:clamp(16px,1.6vw,19px);color:#C9CDD4;line-height:1.5}
+.ico{width:64px;height:64px;border-radius:18px;display:flex;align-items:center;justify-content:center;flex:none}
+.ico.v{background:#13301F}.ico.b{background:#1E2230}.ico.r{background:#3A1716}
+.option{height:72px;border-radius:20px;background:#16181D;border:2px solid #2A2D35;color:#F2F3F5;font-size:20px;font-weight:600;text-align:left;padding:0 24px}
+.option.on{border-color:#2FBF71}
+.plage{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.plage label{display:flex;flex-direction:column;gap:8px;font-size:16px;font-weight:600;color:#9AA0AA}
+.heure-in{width:170px;height:64px;padding:0 14px;border-radius:16px;border:1.5px solid #3A3E48;background:#0B0C0F;color:#F2F3F5;font:600 24px 'Inter',sans-serif;text-align:center;outline:none;color-scheme:dark}
+.heure-in:focus{border-color:#2FBF71}
+.rond{width:56px;height:56px;border-radius:28px;background:transparent;border:1.5px solid #3A3E48;display:flex;align-items:center;justify-content:center;margin-bottom:4px}
+.pastille{display:inline-flex;align-self:flex-start;padding:6px 16px;border-radius:18px;font-size:16px;font-weight:600}
+.pastille.hp{background:#3A1716;color:#F7A3A1}.pastille.hc{background:#13301F;color:#7DD3A8}
+.prixl{display:flex;align-items:center;gap:14px;margin-top:18px;flex-wrap:wrap}
+.prixl input{width:220px;height:72px;padding:0 20px;border-radius:16px;border:1.5px solid #3A3E48;background:#0B0C0F;color:#F2F3F5;font:600 30px 'Inter',sans-serif;outline:none}
+.prixl input:focus{border-color:#2FBF71}.prixl span{font-size:24px;color:#9AA0AA}
+.etapes{display:flex;flex-direction:column;gap:4px;max-width:780px}
+.et{display:flex;align-items:center;gap:18px;min-height:52px;font-size:clamp(17px,1.9vw,21px);color:#C9CDD4}
+.et .m{width:28px;display:flex;justify-content:center;flex:none}
+.et.cours{color:#F2F3F5;font-weight:600}
+.spin{width:22px;height:22px;border-radius:50%;border:3px solid #2A2D35;border-top-color:#2FBF71;animation:tourne .9s linear infinite}
+@keyframes tourne{to{transform:rotate(360deg)}}
+.prog{height:8px;border-radius:4px;background:#2A2D35;overflow:hidden}.prog i{display:block;height:8px;background:#2FBF71;border-radius:4px;transition:width .6s}
+.centrep{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;text-align:center}
+.grosrond{width:112px;height:112px;border-radius:56px;display:flex;align-items:center;justify-content:center}
+.infos{display:flex;gap:44px;flex-wrap:wrap;justify-content:center;text-align:left;font-size:20px}
+.infos small{display:block;color:#9AA0AA;font-size:15px;font-weight:600}
+.inter{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:62px;padding:0;background:none;border:none;border-bottom:1px solid #23262D;color:#F2F3F5;font-size:19px;font-weight:500;text-align:left}
+.inter:last-child{border-bottom:none}
+.inter small{display:block;font-size:14px;color:#9AA0AA;font-weight:400}
+.sw{flex:none;width:54px;height:32px;border-radius:16px;background:#3A3E48;position:relative;transition:background .2s}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:12px;background:#F2F3F5;transition:left .2s}
+.inter.on .sw{background:#2FBF71}.inter.on .sw::after{left:26px}
+.groupe{font-size:15px;letter-spacing:1.5px;text-transform:uppercase;color:#9AA0AA;font-weight:600;margin-bottom:6px}
+.seg{display:flex;gap:6px;background:#16181D;border-radius:30px;padding:6px}
+.seg button{height:48px;padding:0 22px;border:none;border-radius:24px;background:transparent;color:#F2F3F5;font-size:17px;font-weight:600}
+.seg button.on{background:#2A2D35}
+.cases{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.cases div{height:84px;border-radius:16px;background:#0B0C0F;border:1.5px solid #3A3E48;display:flex;align-items:center;justify-content:center;font:700 40px 'Rajdhani',sans-serif}
+.cases div.ici{border:2px solid #2FBF71}
+.codecache{position:absolute;opacity:0;width:1px;height:1px}
+.ou{display:flex;align-items:center;gap:16px;color:#9AA0AA;font-size:16px}.ou::before,.ou::after{content:"";flex:1;height:1px;background:#2A2D35}
+.appareil{width:100%;text-align:left;padding:18px 22px;border-radius:18px;background:#16181D;border:1.5px solid #2A2D35;color:#F2F3F5;font-size:20px;font-weight:600}
+.appareil small{display:block;color:#9AA0AA;font-size:15px;font-weight:400}
+.badgedemo{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);z-index:20;background:#1E2230;color:#A9B4D8;font:600 14px 'Inter',sans-serif;letter-spacing:1px;padding:6px 14px;border-radius:14px;display:none;pointer-events:none}
+body.endemo .page{padding-bottom:60px}
+@media (max-width:1100px) and (min-width:821px){.grille4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:820px){
+  .grille2,.grille3,.grille4,.cote{grid-template-columns:minmax(0,1fr)}
+  .cases div{height:64px;font-size:32px}
+  .bas .btn,.bas .btn2{flex:1;padding:0 20px}
+}
+
+/* ================= ECRAN ENERGIE ================= */
+#ecran{position:fixed;inset:0;display:none;background:#000;opacity:0;transition:opacity 1.2s;font-family:'Rajdhani',sans-serif;color:#F2F3F5}
+#cadre{position:absolute;left:50%;top:50%;transform-origin:center center}
+.fond{position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;text-align:center}
+.heure{font-family:'Oxanium','Rajdhani',sans-serif;font-weight:700;line-height:1;color:#F2F3F5;letter-spacing:2px}
+.ligtarif{display:flex;align-items:center;justify-content:center;white-space:nowrap;font-weight:600}
+.tarif{border-radius:40px;padding:2px 22px;letter-spacing:2px;text-transform:uppercase}
+.tarif.hp{background:#3A1716;color:#F7A3A1}.tarif.hc{background:#13301F;color:#7DD3A8}
+.infohc{color:#9AA0AA;margin-left:30px}.infohc b{font-weight:600;color:#F2F3F5}
+.etiq{color:#9AA0AA;font-weight:600;letter-spacing:3px;text-transform:uppercase}
+.gros{line-height:.95;white-space:nowrap;font-weight:700;color:#F0524F}.u{font-size:.32em;margin-left:.12em}
+.tension{color:#9AA0AA;font-weight:600}
+.col .titre{letter-spacing:2px;font-weight:700;text-transform:uppercase}.col .titre.hp{color:#F7A3A1}.col .titre.hc{color:#7DD3A8}.col .titre.g{color:#C9CDD4}
+.col .t{color:#9AA0AA;font-weight:600;text-transform:uppercase}.col .k{line-height:1.02;white-space:nowrap;display:inline-block;font-weight:700}
+.k .ku{font-size:.5em;margin-left:.12em}.k .eu{font-size:.62em;color:#C9CDD4;margin-left:.3em}
+.horsligne .mesure{opacity:.35}
+#msg{position:absolute;left:0;right:0;bottom:18px;text-align:center;font-size:26px;color:#9AA0AA}
+#bjum,.bcoin{width:64px;height:64px;border-radius:32px;background:#16181D;border:1px solid #2A2D35;display:flex;align-items:center;justify-content:center}
+/* paysage 1280 x 800 */
+.paysage #cadre{width:1280px;height:800px}
+.paysage .fond{padding:24px 24px 30px}
+.paysage .heure{font-size:130px}
+.paysage .ligtarif{font-size:32px;margin-top:12px}
+.paysage .milieu{flex:1;display:flex;align-items:center;width:100%}
+.paysage .col{width:370px}
+.paysage .col .titre{font-size:36px;margin-bottom:6px}.paysage .col .t{font-size:26px;margin-top:12px}.paysage .col .k{font-size:58px}
+.paysage .centre{flex:1}
+.paysage .etiq{font-size:32px}
+.paysage .gros{font-size:240px}
+.paysage .tension{font-size:38px;margin-top:6px}
+/* portrait 800 x 1280 */
+.portrait #cadre{width:800px;height:1280px}
+.portrait .fond{padding:70px 20px 60px}
+.portrait .heure{font-size:130px}
+.portrait .ligtarif{font-size:28px;margin-top:14px}.portrait .infohc{margin-left:22px}
+.portrait .milieu{display:flex;flex-direction:column;align-items:center;width:100%;flex:1}
+.portrait .centre{margin-top:70px}
+.portrait .etiq{font-size:28px}
+.portrait .gros{font-size:220px}
+.portrait .tension{font-size:34px;margin-top:6px}
+.portrait .cols{display:flex;width:100%;flex:1;align-items:center;margin-top:30px}
+.portrait .col{flex:1}
+.portrait .sep{width:2px;align-self:stretch;background:#23262D;margin:40px 0}
+.portrait .col .titre{font-size:32px;margin-bottom:4px}.portrait .col .t{font-size:24px;margin-top:16px}.portrait .col .k{font-size:48px}
+
+/* fenetres par-dessus (jumelage, reinitialisation) */
+.voile{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;z-index:9;font-family:'Inter',sans-serif;padding:20px}
+.boite{background:#16181D;border:1px solid #2A2D35;border-radius:28px;padding:36px 40px;text-align:center;max-width:94vw;max-height:94vh;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:20px}
+.boite h2{margin:0;font-size:30px}
+.qr{width:240px;height:240px;background:#F2F3F5;border-radius:20px;padding:16px;display:flex;align-items:center;justify-content:center}
+.qr svg{width:100%;height:100%}
+.code6{font:700 72px 'Rajdhani',sans-serif;letter-spacing:10px;line-height:1}
+</style></head><body>
+
+<div id="install"></div>
+<div class="badgedemo" id="badgeDemo">MODE DÉMO</div>
+<div id="ecran"><div id="cadre"><div class="fond" id="fond"></div></div><div id="msg"></div></div>
+
+<div class="voile" id="reinit"><div class="boite">
+  <h2>Recommencer l'installation ?</h2>
+  <div class="sous" id="reinitTxt" style="margin:0">Les codes et les bilans enregistrés seront effacés.</div>
+  <div class="bas" style="margin:0;justify-content:center"><button class="btn2" onclick="fermer('reinit')">Annuler</button><button class="btn" onclick="confirmerReinit()">Recommencer</button></div>
+</div></div>
+
+<div class="voile" id="majv"><div class="boite">
+  <div class="grosrond" style="background:#1E2230;width:96px;height:96px"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#A9B4D8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></div>
+  <h2>Nouvelle version disponible</h2>
+  <div id="majTxt" style="display:flex;flex-direction:column;gap:14px;align-items:center"></div>
+  <div class="bas" style="margin:0;justify-content:center"><button class="btn2" onclick="fermer('majv')">Plus tard</button><button class="btn" onclick="installerMaj()">Installer</button></div>
+  <div class="aide" id="majStatut" style="max-width:520px"></div>
+  <div class="aide">Vos codes, réglages et bilans sont conservés.</div>
+</div></div>
+
+<div class="voile" id="jum" onclick="fermer('jum')"><div class="boite" onclick="event.stopPropagation()">
+  <div class="aide" style="letter-spacing:2px;text-transform:uppercase;font-weight:600">Tablette principale</div>
+  <h2>Code de jumelage</h2>
+  <div class="qr" id="qr"></div>
+  <div class="code6" id="code6">------</div>
+  <div class="sous" style="margin:0;max-width:420px">Scannez ce QR code ou tapez ce code sur la tablette secondaire.</div>
+  <button class="btn" onclick="fermer('jum')">Fermer</button>
+</div></div>
+
+<script src="qrcode.js"></script>
+<script>
+// ======================= PONTS =======================
+// R : l'appli Android (ou une simulation quand on ouvre la page dans un navigateur)
+var R = window.Android || (function(){
+  var s={phase:'accueil',role:'p',etapes:[],erreur:'',erreurPage:'',choix:[],hc:[],prixHp:0,prixHc:0,nom:'compteur test',ip:'192.168.1.40',code:'482715',
+         conso:832,tension:226,prod:-1,frais:true,hp_j:4.12,hp_m:41.3,hp_a:412,hc_j:1.17,hc_m:12.4,hc_a:124,hp_je:0.85,hp_me:8.54,hp_ae:85.2,hc_je:0.19,hc_me:1.97,hc_ae:19.7,
+         batOn:false,bat:0,batPrixHp:0,batPrixHc:0,version:'navigateur'};
+  return {etat:function(){return JSON.stringify(s)},rechercher:function(){},saisie:function(){s.phase='saisie'},
+    installer:function(i,k,h,p1,p2){s.hc=JSON.parse(h);s.prixHp=p1;s.prixHc=p2;s.phase='chargement';s.etapes=[];
+      setTimeout(function(){s.etapes.push('connexion à Tuya')},800);setTimeout(function(){s.etapes.push('liste des modules (21)')},1600);
+      setTimeout(function(){s.etapes.push('identification du compteur');s.phase='trouve'},2600)},
+    choisir:function(){s.phase='trouve'},terminer:function(){s.phase='ecran'},reinitialiser:function(){s.phase='accueil';s.role='p'},
+    reglages:function(j){var r=JSON.parse(j);for(var k in r)s[k]=r[k];if(r.batOn){s.batPct=60;s.batJours=18}},
+    relier:function(c){s.phase='liaison';s.etapes=['écoute du Wi-Fi'];setTimeout(function(){s.role='s';s.phase='ecran'},2500)},
+    orientation:function(){},installerMaj:function(){}};
+})();
+
+// D : la demonstration (aucune connexion, faux chiffres qui bougent)
+var D = (function(){
+  var s, t0, minuteurs=[];
+  function neuf(){s={phase:'saisie',role:'p',etapes:[],erreur:'',erreurPage:'',choix:[],hc:[],prixHp:0.2068,prixHc:0.1586,nom:'WIFI double mètre',ip:'192.168.1.38',code:'482715',
+    conso:1240,tension:231.4,prod:420,frais:true,hp_j:4.82,hp_m:63.4,hp_a:2140,hc_j:2.15,hc_m:31.0,hc_a:1020,
+    hp_je:1.00,hp_me:13.11,hp_ae:442.55,hc_je:0.34,hc_me:4.93,hc_ae:162.28,batOn:true,bat:182,batPct:74,batJours:21,batPrixHp:0.2516,batPrixHc:0.1952,version:'démo'};t0=Date.now()}
+  neuf();
+  function plus(ms,f){minuteurs.push(setTimeout(f,ms))}
+  function vivre(){
+    var now=Date.now(),dt=(now-t0)/1000;t0=now;
+    var cible=s.conso+(Math.random()-.5)*160; if(Math.random()<.04)cible+=(Math.random()<.5?-1:1)*700;
+    s.conso=Math.round(Math.min(3800,Math.max(180,cible)));
+    s.prod=Math.round(Math.max(0,s.prod+(Math.random()-.5)*60));
+    s.tension=Math.round((s.tension+(Math.random()-.5)*.8)*10)/10;s.tension=Math.min(236,Math.max(226,s.tension));
+    var e=s.conso*dt/3.6e6, hc=dansHc(s.hc), p=hc?s.prixHc:s.prixHp;
+    if(hc){s.hc_j+=e;s.hc_m+=e;s.hc_a+=e;s.hc_je+=e*p;s.hc_me+=e*p;s.hc_ae+=e*p}else{s.hp_j+=e;s.hp_m+=e;s.hp_a+=e;s.hp_je+=e*p;s.hp_me+=e*p;s.hp_ae+=e*p}
+  }
+  return {
+    etat:function(){if(s.phase==='ecran')vivre();return JSON.stringify(s)},
+    saisie:function(){neuf()},
+    installer:function(i,k,h,p1,p2){s.hc=JSON.parse(h);s.prixHp=p1;s.prixHc=p2;s.phase='chargement';s.etapes=[];
+      var e=['connexion à Tuya','liste des modules (14)','compteur sur le compte : WIFI double mètre','écoute du Wi-Fi (6 modules entendus)',"test de l'adresse 192.168.1.38",'lecture de la consommation'];
+      e.forEach(function(x,n){plus(900+n*1100,function(){s.etapes.push(x)})});
+      plus(900+e.length*1100+600,function(){s.phase='trouve'})},
+    choisir:function(){s.phase='trouve'},
+    terminer:function(){t0=Date.now();s.phase='ecran'},
+    reglages:function(j){var r=JSON.parse(j);for(var k in r)s[k]=r[k]},
+    relier:function(c){s.phase='liaison';s.etapes=[];plus(900,function(){s.etapes.push('écoute du Wi-Fi')});
+      plus(2600,function(){s.hc=[[56,416],[866,986]];s.role='s';s.phase='ecran';t0=Date.now()})},
+    orientation:function(){},installerMaj:function(){},
+    reinitialiser:function(){minuteurs.forEach(clearTimeout);minuteurs=[];neuf();s.phase='accueil'}
+  };
+})();
+
+var demo=false;
+function M(){return demo?D:R}
+function etat(){try{return JSON.parse(M().etat())}catch(e){return {phase:'erreur',erreur:String(e)}}}
+function lireLS(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
+function ecrireLS(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+
+// ======================= REGLAGES =======================
+var install=document.getElementById('install'), pageActuelle='';
+var saisies={role:'p',id:'',secret:'',avecHc:true,hc:[['00:56','06:56'],['14:26','16:26']],prixHp:'',prixHc:'',code:''};
+var AFF_DEFAUT={tension:true,prod:true,heure:true,badge:true,batlogo:true,hp:true,hc:true,jour:true,mois:true,annee:true,unite:'deux',sens:'auto'};
+var aff=lireLS('affichage',AFF_DEFAUT), affDemo=null;
+for(var _k in AFF_DEFAUT)if(!(_k in aff))aff[_k]=AFF_DEFAUT[_k];
+var modeReglage=false, enReglages=false, batTemp=null;
+function affActuel(){return demo?(affDemo||AFF_DEFAUT):aff}
+
+function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+var SVG={
+  eclair:'<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#7DD3A8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
+  ecrans:'<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#A9B4D8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="13" height="10" rx="2"/><rect x="9" y="10" width="12" height="10" rx="2"/></svg>',
+  ok:function(c,t){return '<svg width="'+t+'" height="'+t+'" viewBox="0 0 24 24" fill="none" stroke="'+c+'" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17l9-10"/></svg>'},
+  croix:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#9AA0AA" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  info:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7DD3A8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>',
+  alerte:'<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#F0524F" stroke-width="2.4" stroke-linecap="round"><path d="M12 7v6M12 17h.01"/></svg>',
+  scan:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#06210F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg>',
+  qr:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9AA0AA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h7v-4"/></svg>'
+};
+function barre(n,total){total=total||5;var h='<div class="barre"><div class="n">Étape '+n+' sur '+total+'</div><div class="segs" style="grid-template-columns:repeat('+total+',minmax(0,1fr))">';
+  for(var i=0;i<total;i++)h+='<i'+(i<n?' class="ok"':'')+'></i>';return h+'</div></div>'}
+function titre(t,s){return '<div><h1>'+t+'</h1>'+(s?'<div class="sous">'+s+'</div>':'')+'</div>'}
+function bas(retour,suite,libelle){return '<div class="bas'+(retour?'':' droite')+'">'+(retour?'<button class="btn2" onclick="'+retour+'">Retour</button>':'')
+  +'<button class="btn" onclick="'+suite+'">'+(libelle||'Continuer')+'</button></div>'}
+
+var P={
+ accueil:function(){return '<div class="centrep">'
+   +'<div class="ico v" style="width:96px;height:96px;border-radius:28px">'+SVG.eclair.replace(/34/g,'52')+'</div>'
+   +'<div class="aide" style="font-size:18px;letter-spacing:2px;text-transform:uppercase;font-weight:600">Écran énergie</div>'
+   +'<h1 style="font-size:clamp(34px,4.6vw,54px)">Bonjour la famille Denogeant</h1>'
+   +'<div class="sous" style="margin:0;max-width:640px">Installons votre écran en quelques étapes. Comptez environ 5 minutes.</div>'
+   +'<div class="bas" style="margin:12px 0 0;justify-content:center"><button class="btn" onclick="commencer(false)">Commencer</button><button class="btn2" onclick="commencer(true)">Mode démo</button></div></div>'},
+ role:function(){var p=saisies.role==='p';return barre(1)+titre('Quel rôle pour cette tablette ?','Une seule tablette par maison lit le compteur. Les autres recopient son écran.')
+   +'<div class="grille2">'
+   +'<button class="choix'+(p?' on':'')+'" onclick="saisies.role=\'p\';redessiner()"><div class="ico v">'+SVG.eclair+'</div><div class="t">Tablette principale</div><div class="d">Elle se connecte au compteur. Vous entrerez les codes Tuya, les heures creuses et le prix du kWh.</div><div class="aide">À choisir pour la première tablette</div></button>'
+   +'<button class="choix'+(p?'':' on')+'" onclick="saisies.role=\'s\';redessiner()"><div class="ico b">'+SVG.ecrans+'</div><div class="t">Tablette secondaire</div><div class="d">Elle affiche le même écran que la principale. Il suffit de scanner son QR code ou de taper son code.</div><div class="aide">Aucun code Tuya à saisir</div></button>'
+   +'</div>'+bas('aller(\'accueil\')','valRole()')},
+ codes:function(){return barre(2)+titre('Codes Tuya','Ils permettent à la tablette de reconnaître votre compteur.')
+   +'<div class="cote"><div style="display:flex;flex-direction:column;gap:24px">'
+   +'<label class="chp">Access ID<input class="champ" id="f-id" autocomplete="off" autocapitalize="off" spellcheck="false" value="'+esc(saisies.id)+'"><span class="aide" style="font-weight:400">20 caractères, lettres et chiffres</span></label>'
+   +'<label class="chp">Access Secret<input class="champ" id="f-secret" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" value="'+esc(saisies.secret)+'"><span class="aide" style="font-weight:400">32 caractères. Appui long dans le champ pour coller.</span></label>'
+   +'<div class="err" id="e"></div></div>'
+   +'<div class="carte" style="display:flex;flex-direction:column;gap:16px"><div style="display:flex;align-items:center;gap:12px">'+SVG.info+'<div style="font-size:21px;font-weight:600">Où les trouver ?</div></div>'
+   +'<ol style="margin:0;padding-left:24px;font-size:18px;color:#C9CDD4;line-height:1.6"><li>Ouvrez platform.tuya.com</li><li>Cloud, puis Development</li><li>Cliquez sur votre projet</li><li>Onglet Overview : copiez les deux codes</li></ol></div></div>'
+   +bas('aller(\'role\')','valCodes()')},
+ hc:function(){var h=barre(3)+titre('Vos heures creuses','Elles sont écrites sur votre facture ou sur le compteur Linky.')+'<div class="cote"><div class="carte" style="display:flex;flex-direction:column;gap:22px'+(saisies.avecHc?'':';opacity:.35;pointer-events:none')+'">';
+   saisies.hc.forEach(function(p,i){h+='<div class="plage"><label>Début<input class="heure-in" type="time" value="'+esc(p[0])+'" onchange="saisies.hc['+i+'][0]=this.value"></label><div style="font-size:22px;color:#9AA0AA;padding-bottom:18px">à</div>'
+     +'<label>Fin<input class="heure-in" type="time" value="'+esc(p[1])+'" onchange="saisies.hc['+i+'][1]=this.value"></label><button class="rond" aria-label="Supprimer cette plage" onclick="saisies.hc.splice('+i+',1);redessiner()">'+SVG.croix+'</button></div>'});
+   h+='<button class="lien" onclick="saisies.hc.push([\'22:00\',\'06:00\']);redessiner()">+ Ajouter une plage</button></div>'
+   +'<div style="display:flex;flex-direction:column;gap:16px"><button class="option'+(saisies.avecHc?' on':'')+'" onclick="saisies.avecHc=true;redessiner()">J\'ai des heures creuses</button>'
+   +'<button class="option'+(saisies.avecHc?'':' on')+'" onclick="saisies.avecHc=false;redessiner()">Pas d\'heures creuses</button>'
+   +'<div class="aide" style="font-size:16px">Sans heures creuses, l\'écran affiche un seul bilan au lieu de deux colonnes.</div><div class="err" id="e"></div></div></div>';
+   return h+(modeReglage?bas('ouvrirReglages()','enregistrerHc()','Enregistrer'):bas('aller(\'codes\')','valHc()'))},
+ prix:function(){var h=barre(4)+titre('Prix du kWh','Pour afficher vos dépenses en euros. Vous le trouvez sur votre facture.');
+   if(saisies.avecHc)h+='<div class="grille2"><div class="carte"><div class="pastille hp">Heures pleines</div><div class="prixl"><input id="f-p1" inputmode="decimal" value="'+esc(saisies.prixHp)+'"><span>€ / kWh</span></div></div>'
+     +'<div class="carte"><div class="pastille hc">Heures creuses</div><div class="prixl"><input id="f-p2" inputmode="decimal" value="'+esc(saisies.prixHc)+'"><span>€ / kWh</span></div></div></div>';
+   else h+='<div class="carte" style="max-width:560px"><div class="pastille hc" style="background:#1E2230;color:#A9B4D8">Prix unique</div><div class="prixl"><input id="f-p1" inputmode="decimal" value="'+esc(saisies.prixHp)+'"><span>€ / kWh</span></div></div>';
+   return h+'<div class="aide" style="font-size:17px">Prix TTC, abonnement non compris. La virgule ou le point conviennent.</div><div class="err" id="e"></div>'+bas('aller(\'hc\')','valPrix()')},
+ chargement:function(s){return titre('Recherche du compteur','Laissez la tablette faire, cela peut prendre une minute.')
+   +'<div class="carte etapes" id="liste">'+listeEtapes(s)+'</div><div class="prog" style="margin-top:auto"><i id="pg" style="width:'+avance(s)+'%"></i></div>'},
+ choix:function(s){var h=titre('Quel compteur afficher ?','Plusieurs appareils mesurent la consommation sur ce compte.')+'<div style="display:flex;flex-direction:column;gap:14px;max-width:760px">';
+   (s.choix||[]).forEach(function(c){h+='<button class="appareil" onclick="M().choisir(\''+esc(c.id)+'\')">'+esc(c.nom)+'<small>'+esc(c.produit||'')+' · '+esc(c.ip)+'</small></button>'});return h+'</div>'},
+ trouve:function(s){return '<div class="centrep"><div class="grosrond" style="background:#13301F">'+SVG.ok('#2FBF71',60)+'</div><h1 style="font-size:clamp(34px,4vw,48px)">Compteur trouvé</h1>'
+   +'<div class="carte infos"><div><small>NOM</small>'+esc(s.nom)+'</div><div><small>ADRESSE</small>'+esc(s.ip)+'</div>'
+   +(s.conso>=0?'<div><small>MESURE</small><span style="font:700 26px Rajdhani,sans-serif;color:#F0524F">'+fmt0(s.conso)+' W</span></div>':'')+'</div>'
+   +'<div class="sous" style="margin:0">Dernière étape : choisir ce qui s\'affiche à l\'écran.</div><button class="btn" onclick="aller(\'affichage\')">Continuer</button></div>'},
+ erreur:function(s){if(s.erreurPage==='code')return '<div class="centrep"><div class="grosrond" style="background:#3A1716">'+SVG.alerte+'</div><h1>Tablette principale introuvable</h1><div class="sous" style="margin:0;max-width:760px">'+esc(s.erreur)+'</div><div class="bas" style="margin:0;justify-content:center"><button class="btn" onclick="aller(\'secondaire\')">Corriger le code</button></div></div>';
+   var cles=s.erreurPage!=='recherche';return '<div class="centrep"><div class="grosrond" style="background:#3A1716">'+SVG.alerte+'</div>'
+   +'<h1>'+(cles?'Les codes posent problème':'Le compteur ne répond pas')+'</h1><div class="sous" style="margin:0;max-width:760px">'+esc(s.erreur)+'</div>'
+   +'<div class="bas" style="margin:0;justify-content:center"><button class="btn2" onclick="corrigerCodes()">Modifier les codes</button>'+(cles?'':'<button class="btn" onclick="reessayer()">Réessayer</button>')+'</div></div>'},
+ affichage:function(){var a=affTemp,sec=saisies.role==='s'||etat().role==='s',b=batTemp;
+   function L(k,nom,aide){return '<button class="inter'+(a[k]?' on':'')+'" onclick="affTemp.'+k+'=!affTemp.'+k+';redessiner()"><span>'+nom+(aide?'<small>'+aide+'</small>':'')+'</span><span class="sw"></span></button>'}
+   function U(k,t,cle){return '<button class="'+(a[cle]===k?'on':'')+'" onclick="affTemp.'+cle+'=\''+k+'\';redessiner()">'+t+'</button>'}
+   var carteBat='';
+   if(!sec){carteBat='<div class="carte"><div class="groupe">Batterie virtuelle</div><button class="inter'+(b.batOn?' on':'')+'" onclick="lireBat();batTemp.batOn=!batTemp.batOn;redessiner()"><span>J\'ai une batterie virtuelle<small>avec les panneaux</small></span><span class="sw"></span></button>';
+     if(b.batOn)carteBat+='<div style="display:flex;flex-direction:column;gap:12px;margin-top:12px">'
+       +'<label class="chp" style="font-size:15px">Remplie aujourd\'hui<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:52px;font-size:20px" id="f-bat" inputmode="decimal" value="'+esc(b.bat)+'"><span class="aide" style="font-size:17px">kWh</span></span></label>'
+       +'<label class="chp" style="font-size:15px;color:#F7A3A1">Prix batterie heures pleines TTC<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:52px;font-size:20px" id="f-bhp" inputmode="decimal" value="'+esc(b.batPrixHp)+'"><span class="aide" style="font-size:15px;white-space:nowrap">€/kWh</span></span></label>'
+       +'<label class="chp" style="font-size:15px;color:#7DD3A8">Prix batterie heures creuses TTC<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:52px;font-size:20px" id="f-bhc" inputmode="decimal" value="'+esc(b.batPrixHc)+'"><span class="aide" style="font-size:15px;white-space:nowrap">€/kWh</span></span></label></div>';
+     else carteBat+='<div class="aide" style="padding:12px 0 4px">Sans batterie, le logo n\'apparaît pas à l\'écran.</div>';
+     carteBat+='</div>'}
+   return (modeReglage?'':(sec?barre(2,2):barre(5)))+titre('Que voulez-vous voir à l\'écran ?','Touchez une ligne pour l\'afficher ou la masquer. Modifiable plus tard avec l\'engrenage.')
+   +'<div class="'+(sec?'grille3':'grille4')+'"><div class="carte"><div class="groupe">Au centre</div>'+L('tension','Tension','en volts')+L('prod','Production','si panneaux solaires')+'<div class="aide" style="padding:12px 0 4px">La consommation est toujours affichée.</div></div>'
+   +'<div class="carte"><div class="groupe">En haut</div>'+L('heure','Heure','')+L('badge','Heures pleines / creuses','avec la prochaine heure')+L('batlogo','Logo batterie','si batterie virtuelle')+'</div>'
+   +'<div class="carte"><div class="groupe">Bilans</div>'+L('hp','Colonne heures pleines','')+L('hc','Colonne heures creuses','')+L('jour','Jour','')+L('mois','Mois','')+L('annee','Année','')+'</div>'+carteBat+'</div>'
+   +'<div class="err" id="e"></div><div class="bas"><div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center"><span class="aide" style="font-size:16px">Bilans en</span><div class="seg">'+U('kwh','kWh','unite')+U('eur','€','unite')+U('deux','kWh / €','unite')+'</div>'
+   +'<span class="aide" style="font-size:16px">Sens</span><div class="seg">'+U('auto','Auto','sens')+U('h','Horizontal','sens')+U('v','Vertical','sens')+'</div></div>'
+   +(modeReglage?'<div style="display:flex;gap:12px"><button class="btn2" onclick="ouvrirReglages()">Annuler</button><button class="btn" onclick="valAffichage()">Enregistrer</button></div>':'<button class="btn" onclick="valAffichage()">Terminer</button>')+'</div>'},
+ secondaire:function(){var c=saisies.code,h='';for(var i=0;i<6;i++)h+='<div'+(i===c.length?' class="ici"':'')+'>'+esc(c.charAt(i))+'</div>';
+   return barre(1,2)+titre('Relier à la tablette principale','Sur la tablette principale, touchez le petit bouton en haut à droite de l\'écran énergie.')
+   +'<div class="carte" style="display:flex;flex-direction:column;gap:24px;max-width:760px">'
+   +'<button class="btn" style="height:72px;display:flex;align-items:center;justify-content:center;gap:12px" onclick="scanner()">'+SVG.scan+'Scanner le QR code</button>'
+   +'<div class="ou">ou tapez le code</div><div class="cases" onclick="document.getElementById(\'f-code\').focus()">'+h+'</div>'
+   +'<input id="f-code" class="codecache" inputmode="numeric" maxlength="6" value="'+esc(c)+'" oninput="saisieCode(this)">'
+   +'<div class="err" id="e"></div></div>'+bas('aller(\'role\')','valCode()')},
+ relie:function(){return '<div class="centrep"><div class="grosrond" style="background:#13301F">'+SVG.ok('#2FBF71',60)+'</div><h1>Tablette principale trouvée</h1>'
+   +'<div class="sous" style="margin:0">Cette tablette affichera le même écran, en direct.</div><button class="btn" onclick="aller(\'affichage\')">Continuer</button></div>'},
+ liaison:function(s){return titre('Recherche de la tablette principale','Elle doit afficher l\'écran énergie, sur le Wi-Fi de la maison.')+'<div class="carte etapes" id="liste">'+listeEtapes(s)+'</div>'},
+ reglages:function(s){return pageReglages(s)},
+ bientot:function(){return '<div class="centrep"><div class="grosrond" style="background:#1E2230">'+SVG.ecrans+'</div><h1>Bientôt disponible</h1>'
+   +'<div class="sous" style="margin:0;max-width:640px">Le jumelage des tablettes secondaires arrive dans la prochaine version. Essayez-le dès maintenant avec le mode démo.</div>'
+   +'<button class="btn2" onclick="aller(\'role\')">Retour</button></div>'}
+};
+var affTemp=null;
+
+function aller(nom,s){pageActuelle=nom;var html=P[nom](s||etat());install.innerHTML='<div class="page" id="pg0">'+html+'</div>';install.scrollTop=0;
+  var p=document.getElementById('pg0');requestAnimationFrame(function(){requestAnimationFrame(function(){p.classList.add('visible')})})}
+function redessiner(){var y=install.scrollTop;install.innerHTML='<div class="page visible">'+P[pageActuelle](etat())+'</div>';install.scrollTop=y}
+function erreurChamp(t){var e=document.getElementById('e');if(e)e.textContent=t}
+
+function commencer(d){demo=d;document.getElementById('badgeDemo').style.display=d?'block':'none';document.body.classList.toggle('endemo',d);
+  saisies={role:'p',id:'',secret:'',avecHc:true,hc:[['00:56','06:56'],['14:26','16:26']],prixHp:'',prixHc:'',code:''};
+  if(d){saisies.id='demo-access-id-0001';saisies.secret='demo-secret-00000000000000000000';saisies.prixHp='0,2068';saisies.prixHc='0,1586';affDemo=null}
+  M().saisie();aller('role')}
+function valRole(){if(saisies.role==='p')aller('codes');else{saisies.code='';aller('secondaire')}}
+function valCodes(){var i=document.getElementById('f-id').value.trim(),k=document.getElementById('f-secret').value.trim();
+  if(i.length<10)return erreurChamp('L\'Access ID semble trop court.');if(k.length<10)return erreurChamp('L\'Access Secret semble trop court.');
+  saisies.id=i;saisies.secret=k;aller('hc')}
+function minutes(t){var m=/^(\d{1,2}):(\d{2})/.exec(t||'');return m?(+m[1])*60+(+m[2]):-1}
+function valHcSeul(){if(saisies.avecHc){if(!saisies.hc.length){erreurChamp('Ajoutez une plage, ou choisissez « Pas d\'heures creuses ».');return false}
+  for(var i=0;i<saisies.hc.length;i++){if(minutes(saisies.hc[i][0])<0||minutes(saisies.hc[i][1])<0){erreurChamp('Une heure est incomplète.');return false}}}return true}
+function valHc(){if(saisies.avecHc){if(!saisies.hc.length)return erreurChamp('Ajoutez une plage, ou choisissez « Pas d\'heures creuses ».');
+  for(var i=0;i<saisies.hc.length;i++){if(minutes(saisies.hc[i][0])<0||minutes(saisies.hc[i][1])<0)return erreurChamp('Une heure est incomplète.')}}aller('prix')}
+function prix(v){v=String(v||'').replace(',','.').replace(/[^0-9.]/g,'');var n=parseFloat(v);return isNaN(n)?-1:n}
+var derniere=null;
+function valPrix(){var e1=document.getElementById('f-p1'),e2=document.getElementById('f-p2');saisies.prixHp=e1.value;if(e2)saisies.prixHc=e2.value;
+  var p1=prix(e1.value),p2=e2?prix(e2.value):p1;
+  if(!(p1>0&&p1<5)||!(p2>0&&p2<5))return erreurChamp('Indiquez un prix en euros, par exemple 0,2068.');
+  var hc=saisies.avecHc?saisies.hc.map(function(r){return [minutes(r[0]),minutes(r[1])]}):[];
+  derniere=[saisies.id,saisies.secret,JSON.stringify(hc),p1,p2];M().installer(derniere[0],derniere[1],derniere[2],derniere[3],derniere[4]);
+  aller('chargement')}
+function corrigerCodes(){M().saisie&&!demo&&M().saisie();aller('codes')}
+function reessayer(){if(derniere){M().installer(derniere[0],derniere[1],derniere[2],derniere[3],derniere[4]);aller('chargement')}else aller('codes')}
+function saisieCode(el){el.value=el.value.replace(/\D/g,'').slice(0,6);saisies.code=el.value;var y=install.scrollTop;redessiner();install.scrollTop=y;var n=document.getElementById('f-code');if(n){n.focus();try{n.setSelectionRange(n.value.length,n.value.length)}catch(e){}}}
+function scanner(){if(demo){saisies.code='482715';redessiner();setTimeout(function(){valCode()},700)}else erreurChamp('Tapez le code à 6 chiffres affiché par la tablette principale (le scan de QR code arrive dans une prochaine version).')}
+function valCode(){if(saisies.code.length<6)return erreurChamp('Le code fait 6 chiffres.');M().relier(saisies.code);aller('liaison')}
+function nombre(v){v=String(v==null?'':v).replace(',','.').replace(/[^0-9.]/g,'');var n=parseFloat(v);return isNaN(n)?-1:n}
+function lireBat(){if(!batTemp)return;var a=document.getElementById('f-bat'),b=document.getElementById('f-bhp'),c=document.getElementById('f-bhc');
+  if(a)batTemp.bat=a.value;if(b)batTemp.batPrixHp=b.value;if(c)batTemp.batPrixHc=c.value}
+function valAffichage(){lireBat();var sec=saisies.role==='s'||etat().role==='s';
+  if(!sec&&batTemp.batOn){var n=nombre(batTemp.bat),p1=nombre(batTemp.batPrixHp),p2=nombre(batTemp.batPrixHc);
+    if(n<0)return erreurChamp('Indiquez ce que contient la batterie, en kWh (0 si vous ne savez pas encore).');
+    if(!(p1>=0&&p1<5)||!(p2>=0&&p2<5))return erreurChamp('Indiquez les prix de la batterie en euros, par exemple 0,2516.');
+    M().reglages(JSON.stringify({batOn:true,bat:n,batPrixHp:p1,batPrixHc:p2}))}
+  else if(!sec)M().reglages(JSON.stringify({batOn:false}));
+  if(demo)affDemo=affTemp;else{aff=affTemp;ecrireLS('affichage',aff)}
+  if(modeReglage){modeReglage=false;fermerReglages();return}
+  M().terminer()}
+function enregistrerHc(){if(valHcSeul()===false)return;var hc=saisies.avecHc?saisies.hc.map(function(r){return [minutes(r[0]),minutes(r[1])]}):[];
+  M().reglages(JSON.stringify({hc:hc}));modeReglage=false;ouvrirReglages()}
+
+function avance(s){return Math.min(96,Math.round(((s.etapes||[]).length+0.5)/7*100))}
+function listeEtapes(s){var e=s.etapes||[],h='';
+  for(var i=0;i<e.length;i++)h+='<div class="et"><div class="m">'+SVG.ok('#2FBF71',26)+'</div>'+esc(maj(e[i]))+'</div>';
+  return h+'<div class="et cours"><div class="m"><div class="spin"></div></div>'+(e.length?'Suite en cours…':'Connexion à Tuya…')+'</div>'}
+function maj(t){return t.charAt(0).toUpperCase()+t.slice(1)}
+
+// ======================= SUIVI DE L'APPLI =======================
+var enEcran=false, majVue=false;
+function suivre(){
+  var s=etat();
+  if(enReglages)return;
+  if(s.phase==='ecran'){if(!enEcran)ouvrirEcran();majEcran(s);proposerMaj(s);return}
+  if(enEcran)fermerEcran();
+  if(s.phase==='accueil'){if(pageActuelle!=='accueil')aller('accueil')}
+  else if(s.phase==='chargement'||s.phase==='liaison'){if(pageActuelle!==s.phase)aller(s.phase,s);else{var l=document.getElementById('liste');if(l)l.innerHTML=listeEtapes(s);var g=document.getElementById('pg');if(g)g.style.width=avance(s)+'%'}}
+  else if(s.phase==='choix'){if(pageActuelle!=='choix')aller('choix',s)}
+  else if(s.phase==='erreur'){if(pageActuelle!=='erreur')aller('erreur',s)}
+  else if(s.phase==='trouve'){if(pageActuelle==='chargement'||pageActuelle==='choix'||pageActuelle==='')aller('trouve',s)}
+}
+function decimal(x){return x==null||x===''?'':String(Math.round(x*10000)/10000).replace('.',',')}
+var _aller=aller;aller=function(n,s){
+  if(n==='affichage'){affTemp=JSON.parse(JSON.stringify(affActuel()));var e=etat();
+    batTemp={batOn:!!e.batOn,bat:e.batOn?decimal(Math.round((e.bat||0)*10)/10):'',batPrixHp:decimal(e.batPrixHp||''),batPrixHc:decimal(e.batPrixHc||'')}}
+  _aller(n,s)};
+
+// ======================= REGLAGES (engrenage) =======================
+function ouvrirReglages(){enReglages=true;modeReglage=false;var e=document.getElementById('ecran');e.style.display='none';e.style.opacity=0;enEcran=false;
+  install.style.display='block';aller('reglages')}
+function fermerReglages(){enReglages=false;modeReglage=false;pageActuelle='';suivre()}
+function reglagesPage(p){modeReglage=true;if(p==='hc'){var e=etat(),pl=plages(e);saisies.avecHc=pl.length>0;
+    saisies.hc=pl.length?pl.map(function(r){return [hhmm(r[0]),hhmm(r[1])]}):[['22:00','06:00']]}aller(p)}
+function hhmm(m){return ('0'+Math.floor(m/60)).slice(-2)+':'+('0'+(m%60)).slice(-2)}
+function pageReglages(s){var sec=s.role==='s',h='<div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">'
+   +'<div style="display:flex;align-items:center;gap:18px"><button class="rond" style="margin:0" aria-label="Retour à l\'écran énergie" onclick="fermerReglages()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button><h1>Réglages</h1></div>'
+   +'<div class="aide">Version '+esc(s.version||'')+(s.maj?' · <b style="color:#7DD3A8">mise à jour disponible</b>':' · à jour')+'</div></div><div class="grille3">';
+  if(!sec){
+    h+='<div class="carte" style="display:flex;flex-direction:column;gap:14px"><div class="groupe">Prix du kWh (réseau)</div>'
+     +'<label class="chp" style="font-size:15px;color:#F7A3A1">Heures pleines<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-hp" inputmode="decimal" value="'+decimal(s.prixHp)+'"><span class="aide" style="white-space:nowrap">€/kWh</span></span></label>'
+     +(plages(s).length?'<label class="chp" style="font-size:15px;color:#7DD3A8">Heures creuses<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-hc" inputmode="decimal" value="'+decimal(s.prixHc)+'"><span class="aide" style="white-space:nowrap">€/kWh</span></span></label>':'')
+     +'<div class="aide" style="background:#0B0C0F;border-radius:12px;padding:12px 14px">Les nouveaux prix comptent à partir de maintenant. Les montants déjà calculés ne changent pas.</div>'
+     +'<div class="err" id="e-prix"></div><button class="btn" style="height:54px" onclick="enregistrerPrix()">Enregistrer les prix</button></div>';
+    h+='<div class="carte" style="display:flex;flex-direction:column;gap:14px"><div class="groupe">Batterie virtuelle</div>'
+     +'<div style="font-size:19px">'+(s.batOn?'Activée · '+f0.format(s.bat||0)+' kWh':'Désactivée')+'</div>'
+     +(s.batOn?'<div class="aide">Prix batterie : '+decimal(s.batPrixHp)+' € (HP) · '+decimal(s.batPrixHc)+' € (HC)</div>':'<div class="aide">Pour l\'activer, indiquez ce qu\'elle contient et son prix.</div>')
+     +'<button class="btn2" style="height:54px" onclick="reglagesPage(\'affichage\')">Modifier la batterie</button></div>';
+  }
+  h+='<div style="display:flex;flex-direction:column;gap:16px"><div class="carte" style="display:flex;flex-direction:column;gap:12px"><div class="groupe">Écran</div>'
+   +'<button class="appareil" onclick="reglagesPage(\'affichage\')">Données affichées<small>tension, bilans, kWh ou €, sens</small></button>'
+   +(sec?'':'<button class="appareil" onclick="reglagesPage(\'hc\')">Heures creuses<small>'+(plages(s).length?plages(s).map(function(r){return hm(r[0])+'–'+hm(r[1])}).join(' · '):'aucune')+'</small></button>')+'</div>'
+   +'<div class="carte" style="display:flex;flex-direction:column;gap:10px"><div class="groupe">Tablettes</div>'
+   +(sec?'<div style="font-size:19px">Tablette secondaire</div><div class="aide">Elle recopie l\'écran de la tablette principale.</div>'
+        :'<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:19px">Code de jumelage</span><span style="font:700 28px Rajdhani,sans-serif;letter-spacing:4px;white-space:nowrap">'+esc((s.code||'').slice(0,3)+' '+(s.code||'').slice(3))+'</span></div><div class="aide">À taper sur une tablette secondaire.</div>')+'</div>'
+   +(s.maj?'<button class="btn" onclick="majVue=false;proposerMaj(etat(),true)">Installer la mise à jour</button>':'')
+   +'<button class="btn2" style="color:#F7A3A1;border-color:#5A2826" onclick="ouvrirReinit()">'+(sec?'Délier cette tablette':'Recommencer l\'installation')+'</button></div></div>';
+  return h}
+function enregistrerPrix(){var a=document.getElementById('r-hp'),b=document.getElementById('r-hc'),p1=nombre(a.value),p2=b?nombre(b.value):p1;
+  var e=document.getElementById('e-prix');if(!(p1>0&&p1<5)||!(p2>0&&p2<5)){e.textContent='Indiquez un prix en euros, par exemple 0,2068.';return}
+  M().reglages(JSON.stringify({prixHp:p1,prixHc:p2}));e.style.color='#7DD3A8';e.textContent='Prix enregistrés.'}
+
+// ======================= MISE A JOUR =======================
+function proposerMaj(s,force){if(!s.maj||(majVue&&!force))return;majVue=true;var m=s.maj,l='';
+  (m.nouveautes||[]).forEach(function(x){l+='• '+esc(x)+'<br>'});
+  document.getElementById('majTxt').innerHTML='<div class="aide" style="font-size:18px">Version '+esc(m.nom||m.apk)+'</div>'+(l?'<div style="text-align:left;font-size:18px;color:#C9CDD4;line-height:1.7;background:#0B0C0F;border-radius:16px;padding:16px 22px">'+l+'</div>':'');
+  document.getElementById('majStatut').textContent='';
+  document.getElementById('majv').style.display='flex'}
+function installerMaj(){M().installerMaj();var st=document.getElementById('majStatut');st.textContent='Téléchargement…';
+  var n=0,t=setInterval(function(){var s=etat(),x=s.majStatut||'';n++;
+    if(x==='autoriser')st.textContent='Autorisez « Écran énergie » à installer des applis, revenez ici puis touchez à nouveau Installer.';
+    else if(x==='confirmation')st.textContent='Confirmez l\'installation dans la fenêtre d\'Android.';
+    else if(x.indexOf('erreur')===0)st.textContent=x;
+    if(n>120||x==='confirmation'||x==='autoriser'||x.indexOf('erreur')===0)clearInterval(t)},1000)}
+
+// ======================= ECRAN ENERGIE =======================
+var vertical=false;
+function plages(s){return (s.hc||[]).filter(function(r){return r&&r.length===2})}
+function dansHc(pl){var d=new Date(),n=d.getHours()*60+d.getMinutes();for(var i=0;i<(pl||[]).length;i++){var a=pl[i][0],b=pl[i][1];if(a<=b?(n>=a&&n<b):(n>=a||n<b))return pl[i]}return null}
+function hm(m){return Math.floor(m/60)+'h'+('0'+(m%60)).slice(-2)}
+var f2=new Intl.NumberFormat('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});
+var f1=new Intl.NumberFormat('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1});
+var f0=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0});
+function fmt0(x){return f0.format(x)}
+function kwh(x,f,eur){var u=affActuel().unite;
+  if(u==='eur')return f2.format(eur)+'<span class="ku">€</span>';
+  if(u==='kwh')return f.format(x)+'<span class="ku">kWh</span>';
+  return f.format(x)+'<span class="ku">kWh</span><span class="eu">/ '+f2.format(eur)+' €</span>'}
+function colonne(titre,cls,id){var a=affActuel(),h='<div class="col"><div class="titre '+cls+'">'+titre+'</div>';
+  if(a.jour)h+='<div class="t">jour</div><div class="k" id="'+id+'j">-</div>';
+  if(a.mois)h+='<div class="t">mois</div><div class="k" id="'+id+'m">-</div>';
+  if(a.annee)h+='<div class="t">année</div><div class="k" id="'+id+'a">-</div>';
+  return h+'</div>'}
+var ICO_ENGRENAGE='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9AA0AA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+function couleurBat(p){return p>=90?'#1E9E57':p>=50?'#7DD3A8':p>=25?'#F5A142':'#F0524F'}
+function dureeBat(j){if(!(j>0))return 'vide';if(j<1)return 'moins d\'un jour';if(j<14)return Math.round(j)+' jour'+(Math.round(j)>1?'s':'');return Math.round(j/7)+' semaines'}
+var sensApplique=null;
+function construire(s){
+  var a=affActuel(),avecHc=plages(s).length>0,sec=s.role==='s';
+  if(a.sens!==sensApplique){sensApplique=a.sens;try{M().orientation(a.sens||'auto')}catch(e){}}
+  vertical=window.innerHeight>window.innerWidth;
+  document.getElementById('ecran').className=vertical?'portrait':'paysage';
+  var haut=(a.heure?'<div class="heure" id="hr">--:--</div>':'<div style="height:40px" id="hr"></div>')
+    +'<div class="ligtarif" id="lt"'+(avecHc&&a.badge?'':' style="visibility:hidden"')+'><div class="tarif" id="tf"></div><div class="infohc" id="ih"></div></div>';
+  var centre='<div class="centre mesure"><div class="etiq">consommation</div><div class="gros" id="cs">-</div>'
+    +(a.tension?'<div class="tension" id="tn">- V</div>':'')+(a.prod&&s.prod>=0?'<div class="tension" id="pr" style="color:#7DD3A8"></div>':'')+'</div>';
+  var montrerG=avecHc?a.hp:(a.hp||a.hc), montrerD=avecHc&&a.hc, rien=!(a.jour||a.mois||a.annee);
+  var c1=montrerG&&!rien?colonne(avecHc?'heures pleines':'bilans',avecHc?'hp':'g','hp'):'<div class="col"></div>';
+  var c2=montrerD&&!rien?colonne('heures creuses','hc','hc'):'<div class="col"></div>';
+  var boutons='<div style="position:absolute;top:22px;right:22px;display:flex;gap:14px;z-index:3">'
+    +'<button class="bcoin" aria-label="Réglages" onclick="ouvrirReglages()">'+ICO_ENGRENAGE+'</button>'
+    +(sec?'':'<button class="bcoin" aria-label="Afficher le code de jumelage" onclick="ouvrirJumelage()">'+SVG.qr+'</button>')+'</div>';
+  var bat=s.batOn&&a.batlogo?'<div id="batz" style="position:absolute;top:26px;left:30px;display:flex;align-items:center;gap:14px;z-index:3"></div>':'';
+  var avecCols=(montrerG||montrerD)&&!rien;
+  var h=vertical? haut+'<div class="milieu">'+centre+(avecCols?'<div class="cols mesure">'+c1+(montrerG&&montrerD?'<div class="sep"></div>':'')+c2+'</div>':'')+'</div>'
+                : haut+'<div class="milieu mesure">'+(avecCols?c1:'')+centre+(avecCols?c2:'')+'</div>';
+  document.getElementById('fond').innerHTML=boutons+bat+h;
+  document.getElementById('fond').dataset.cle=cleEcran(s);
+  ajuster();
+  var hr=document.getElementById('hr'),t0=0,duree=demo?2000:6000;  // appui long sur l'heure : recommencer
+  function deb(){t0=Date.now();setTimeout(function(){if(t0&&Date.now()-t0>=duree-100)ouvrirReinit()},duree)}
+  hr.addEventListener('touchstart',deb);hr.addEventListener('mousedown',deb);
+  hr.addEventListener('touchend',function(){t0=0});hr.addEventListener('mouseup',function(){t0=0});
+}
+function cleEcran(s){return [s.role,!!s.batOn,plages(s).length>0,s.prod>=0,JSON.stringify(affActuel())].join('|')}
+function ajuster(){var W=vertical?800:1280,H=vertical?1280:800,k=Math.min(innerWidth/W,innerHeight/H);document.getElementById('cadre').style.transform='translate(-50%,-50%) scale('+k+')';caser()}
+function caser(){var els=document.querySelectorAll('.gros,.col .k,.ligtarif');for(var i=0;i<els.length;i++){var e=els[i];e.style.transform='';
+  var dispo=e.parentElement.clientWidth-12,besoin=e.scrollWidth;if(e.classList.contains('k')||e.classList.contains('gros'))besoin=e.offsetWidth;
+  if(besoin>dispo&&besoin>0){e.style.transformOrigin='center';e.style.transform='scale('+(dispo/besoin)+')'}}}
+function ouvrirEcran(){enEcran=true;var s=etat();install.style.display='none';var e=document.getElementById('ecran');e.style.display='block';construire(s);setTimeout(function(){e.style.opacity=1},50)}
+function fermerEcran(){enEcran=false;var e=document.getElementById('ecran');e.style.display='none';e.style.opacity=0;install.style.display='block';pageActuelle=''}
+function majEcran(s){
+  var v=window.innerHeight>window.innerWidth;if(v!==vertical||document.getElementById('fond').dataset.cle!==cleEcran(s))construire(s);
+  var d=new Date(),n=d.getHours()*60+d.getMinutes();
+  var hr=document.getElementById('hr');if(affActuel().heure)hr.textContent=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+  var pl=plages(s);
+  if(pl.length){var dans=dansHc(pl),tf=document.getElementById('tf'),ih=document.getElementById('ih');
+    if(dans){tf.className='tarif hc';tf.textContent='heures creuses';ih.innerHTML='fin à <b>'+hm(dans[1])+'</b>'}
+    else{var proch=null,best=1e9;for(var i=0;i<pl.length;i++){var e=(pl[i][0]-n+1440)%1440;if(e<best){best=e;proch=pl[i][0]}}
+      tf.className='tarif hp';tf.textContent='heures pleines';ih.innerHTML='prochaine heure creuse à <b>'+hm(proch)+'</b>'}}
+  document.getElementById('cs').innerHTML=s.conso>=0?f0.format(s.conso)+'<span class="u">W</span>':'-';
+  var tn=document.getElementById('tn');if(tn)tn.textContent=s.tension>0?'tension '+f1.format(s.tension)+' V':'- V';
+  var pr=document.getElementById('pr');if(pr)pr.textContent='production '+f0.format(Math.max(0,s.prod))+' W';
+  var bz=document.getElementById('batz');
+  if(bz){var p=Math.max(0,Math.min(100,s.batPct||0)),c=couleurBat(p),w=Math.max(3,Math.round(45*p/100));
+    bz.innerHTML='<svg width="64" height="32" viewBox="0 0 64 32" aria-hidden="true"><rect x="1.5" y="1.5" width="55" height="29" rx="7" fill="none" stroke="'+c+'" stroke-width="3"/><rect x="58" y="10" width="5" height="12" rx="2" fill="'+c+'"/><rect x="6" y="6" width="'+w+'" height="20" rx="3.5" fill="'+c+'"/></svg>'
+      +'<div style="text-align:left;line-height:1.05"><div style="font-size:30px;font-weight:700;color:'+c+'">'+f0.format(p)+' %</div><div style="font-size:20px;font-weight:600;color:#9AA0AA">'+f0.format(s.bat||0)+' kWh · '+dureeBat(s.batJours)+'</div></div>'}
+  if(pl.length){set('hpj',kwh(s.hp_j,f2,s.hp_je||0));set('hpm',kwh(s.hp_m,f1,s.hp_me||0));set('hpa',kwh(s.hp_a,f0,s.hp_ae||0));set('hcj',kwh(s.hc_j,f2,s.hc_je||0));set('hcm',kwh(s.hc_m,f1,s.hc_me||0));set('hca',kwh(s.hc_a,f0,s.hc_ae||0))}
+  else{set('hpj',kwh(s.hp_j+s.hc_j,f2,(s.hp_je||0)+(s.hc_je||0)));set('hpm',kwh(s.hp_m+s.hc_m,f1,(s.hp_me||0)+(s.hc_me||0)));set('hpa',kwh(s.hp_a+s.hc_a,f0,(s.hp_ae||0)+(s.hc_ae||0)))}
+  document.getElementById('fond').className='fond'+(s.frais?'':' horsligne');
+  var mg=document.getElementById('msg');if(s.frais)mg.innerHTML='';else mg.innerHTML=(s.role==='s'?'tablette principale injoignable : recherche en cours…':'compteur injoignable : recherche en cours…')+(s.diag?'<div style="font-size:18px;opacity:.75;margin-top:4px;padding:0 20px">'+esc(s.diag)+'</div>':'');
+  caser();
+}
+function set(id,h){var e=document.getElementById(id);if(e)e.innerHTML=h}
+
+// ======================= JUMELAGE / REINITIALISATION =======================
+function codeJumelage(){var s=etat();return demo?'482715':(s.code||'------')}
+function ouvrirJumelage(){var c=codeJumelage();document.getElementById('code6').textContent=c.slice(0,3)+' '+c.slice(3);
+  try{var q=qrcode(0,'M');q.addData('ECRAN-ENERGIE:'+c);q.make();document.getElementById('qr').innerHTML=q.createSvgTag(8,0)}catch(e){document.getElementById('qr').textContent=''}
+  document.getElementById('jum').style.display='flex'}
+function fermer(id){document.getElementById(id).style.display='none'}
+function ouvrirReinit(){var sec=etat().role==='s';document.getElementById('reinitTxt').textContent=demo?'Vous quittez la démo et revenez à l\'accueil.':sec?'Cette tablette ne recopiera plus l\'écran de la principale.':'Les codes et les bilans enregistrés seront effacés.';document.getElementById('reinit').style.display='flex'}
+function confirmerReinit(){fermer('reinit');M().reinitialiser();if(demo){demo=false;document.getElementById('badgeDemo').style.display='none';document.body.classList.remove('endemo')}
+  enReglages=false;modeReglage=false;fermerEcran();aller('accueil')}
+window.addEventListener('resize',function(){if(enEcran)construire(etat())});
+
+// ======================= DEMARRAGE =======================
+(function(){var s=etat();if(s.phase==='ecran'){ouvrirEcran();majEcran(s)}else aller('accueil')})();
+setInterval(suivre,1000);
+</script></body></html>
