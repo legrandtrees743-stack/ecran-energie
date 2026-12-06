@@ -1,14 +1,19 @@
 {
   "web": 8,
-  "apk": 8,
-  "nom": "8",
+  "apk": 9,
+  "nom": "9",
   "apkFichier": "ecran-energie.apk",
-  "fichiers": ["index.html", "qrcode.js", "inter400.woff2", "inter600.woff2", "inter700.woff2", "rajdhani.woff2", "oxanium.woff2"],
+  "fichiers": [
+    "index.html",
+    "qrcode.js",
+    "inter400.woff2",
+    "inter600.woff2",
+    "inter700.woff2",
+    "rajdhani.woff2",
+    "oxanium.woff2"
+  ],
   "nouveautes": [
-    "Bouton réglages (engrenage) pour changer les prix",
-    "Batterie virtuelle et son logo",
-    "Choix du sens de l'écran",
-    "Tablettes secondaires",
-    "Mises à jour automatiques"
+    "La production n'est comptée que quand les panneaux produisent vraiment (plus de production la nuit)",
+    "Les euros des kWh comptés avant la version 8 sont recalculés"
   ]
 }
