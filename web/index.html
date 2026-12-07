@@ -447,7 +447,7 @@ var enEcran=false, majVue=false;
 function suivre(){
   var s=etat();
   if(enReglages){if(pageActuelle==='capteur')majCapteur();return}
-  if(s.phase==='ecran'){if(!enEcran)ouvrirEcran();majEcran(s);proposerMaj(s);return}
+  if(s.phase==='ecran'){if(!enEcran)ouvrirEcran();majEcran(s);if(R.majWebPrete&&R.majWebPrete()){R.rechargerWeb();return}if(!(R.majSilencieuse&&R.majSilencieuse()))proposerMaj(s);return}
   if(enEcran)fermerEcran();
   if(s.phase==='accueil'){if(pageActuelle!=='accueil')aller('accueil')}
   else if(s.phase==='chargement'||s.phase==='liaison'){if(pageActuelle!==s.phase)aller(s.phase,s);else{var l=document.getElementById('liste');if(l)l.innerHTML=listeEtapes(s);var g=document.getElementById('pg');if(g)g.style.width=avance(s)+'%'}}
@@ -462,7 +462,7 @@ var _aller=aller;aller=function(n,s){
   _aller(n,s)};
 
 // ======================= REGLAGES (engrenage) =======================
-function ouvrirReglages(){enReglages=true;modeReglage=false;var e=document.getElementById('ecran');e.style.display='none';e.style.opacity=0;enEcran=false;
+function ouvrirReglages(){try{if(R.verifierMaj)R.verifierMaj()}catch(e){}enReglages=true;modeReglage=false;var e=document.getElementById('ecran');e.style.display='none';e.style.opacity=0;enEcran=false;
   install.style.display='block';aller('reglages')}
 function fermerReglages(){enReglages=false;modeReglage=false;pageActuelle='';suivre()}
 function reglagesPage(p){modeReglage=true;if(p==='hc'){var e=etat(),pl=plages(e);saisies.avecHc=pl.length>0;saisies.jourFact=e.jourFact||1;saisies.moisFact=e.moisFact||1;
@@ -470,7 +470,7 @@ function reglagesPage(p){modeReglage=true;if(p==='hc'){var e=etat(),pl=plages(e)
 function hhmm(m){return ('0'+Math.floor(m/60)).slice(-2)+':'+('0'+(m%60)).slice(-2)}
 function pageReglages(s){var sec=s.role==='s',h='<div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">'
    +'<div style="display:flex;align-items:center;gap:18px"><button class="rond" style="margin:0" aria-label="Retour à l\'écran énergie" onclick="fermerReglages()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button><h1>Réglages</h1></div>'
-   +'<div class="aide">Version '+esc(s.version||'')+(s.maj?' · <b style="color:#7DD3A8">mise à jour disponible</b>':' · à jour')+'</div></div><div class="grille3">';
+   +'<div class="aide" style="text-align:right">Version '+esc(s.version||'')+(s.maj?' · <b style="color:#7DD3A8">mise à jour disponible</b>':' · à jour')+(M().majSilencieuse&&M().majSilencieuse()?'<br>Mises à jour automatiques':'')+'</div></div><div class="grille3">';
   if(!sec){
     h+='<div class="carte" style="display:flex;flex-direction:column;gap:14px"><div class="groupe">Prix du kWh (réseau)</div>'
      +'<label class="chp" style="font-size:15px;color:#F7A3A1">Heures pleines<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-hp" inputmode="decimal" value="'+decimal(s.prixHp)+'"><span class="aide" style="white-space:nowrap">€/kWh</span></span></label>'

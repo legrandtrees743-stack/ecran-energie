@@ -1,7 +1,7 @@
 {
-  "web": 16,
-  "apk": 16,
-  "nom": "16",
+  "web": 17,
+  "apk": 17,
+  "nom": "17",
   "apkFichier": "ecran-energie.apk",
   "fichiers": [
     "index.html",
@@ -15,8 +15,9 @@
     "oxanium700.woff2"
   ],
   "nouveautes": [
-    "Capteur T/H : chaque mesure est proposée à part (intérieur, sonde 1…), avec la bonne échelle",
-    "À rechoisir une fois dans Réglages → Température / humidité",
-    "Batterie affichée en mois de consommation"
+    "Mises à jour cherchées toutes les heures et à l'ouverture de l'engrenage",
+    "Les changements d'affichage s'appliquent tout seuls, sans installateur",
+    "Mises à jour complètes sans confirmation si la tablette est configurée depuis le PC",
+    "Capteur T/H : chaque mesure proposée à part"
   ]
 }
