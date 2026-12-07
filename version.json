@@ -1,7 +1,7 @@
 {
-  "web": 10,
-  "apk": 10,
-  "nom": "10",
+  "web": 11,
+  "apk": 11,
+  "nom": "11",
   "apkFichier": "ecran-energie.apk",
   "fichiers": [
     "index.html",
@@ -13,8 +13,11 @@
     "oxanium.woff2"
   ],
   "nouveautes": [
-    "Consommation et production affichées comme sur la tablette 1 : surplus seul en vert, sinon consommation en rouge et production à côté",
-    "Plus de production affichée la nuit",
-    "Les euros des kWh comptés avant la version 8 sont recalculés"
+    "Bilans lus directement sur les compteurs du module, comme la tablette 1",
+    "Total de la production du jour, du mois et de l'année",
+    "Mois de facturation : jour de début et mois de début d'année",
+    "Consommation et production centrées ensemble à l'horizontale",
+    "Capteur température / humidité à côté de l'heure (Réglages)",
+    "L'écran se relance tout seul s'il s'arrête, et peut démarrer avec la tablette"
   ]
 }
