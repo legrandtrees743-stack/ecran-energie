@@ -1,7 +1,7 @@
 {
-  "web": 12,
-  "apk": 12,
-  "nom": "12",
+  "web": 13,
+  "apk": 13,
+  "nom": "13",
   "apkFichier": "ecran-energie.apk",
   "fichiers": [
     "index.html",
@@ -13,12 +13,10 @@
     "oxanium.woff2"
   ],
   "nouveautes": [
-    "Bilans lus directement sur les compteurs du module, comme la tablette 1",
-    "Total de la production du jour, du mois et de l'année",
-    "Mois de facturation : jour de début et mois de début d'année",
-    "Consommation et production centrées ensemble à l'horizontale",
-    "Capteur température / humidité à côté de l'heure (Réglages)",
-    "L'écran se relance tout seul s'il s'arrête, et peut démarrer avec la tablette",
-    "Abonnement par mois (Réglages → prix) et facture estimée du mois et de l'année"
+    "Abonnement et abonnement stockage virtuel comptés au jour, comme sur la facture",
+    "Facture estimée du mois et de l'année à l'écran",
+    "Correction de la recherche du capteur température / humidité",
+    "Compatible avec les tablettes Android 6",
+    "L'écran se relance tout seul s'il s'arrête"
   ]
 }

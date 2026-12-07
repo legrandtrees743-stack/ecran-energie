@@ -215,7 +215,7 @@ var D = (function(){
   var s, t0, minuteurs=[];
   function neuf(){s={phase:'saisie',role:'p',etapes:[],erreur:'',erreurPage:'',choix:[],hc:[],prixHp:0.2068,prixHc:0.1586,nom:'WIFI double mètre',ip:'192.168.1.38',code:'482715',
     conso:1240,tension:231.4,prod:420,frais:true,hp_j:4.82,hp_m:63.4,hp_a:2140,hc_j:2.15,hc_m:31.0,hc_a:1020,
-    hp_je:1.00,hp_me:13.11,hp_ae:442.55,hc_je:0.34,hc_me:4.93,hc_ae:162.28,batOn:true,bat:182,batPct:74,batJours:21,batPrixHp:0.2516,batPrixHc:0.1952,fraisFixes:16.84,abo_m:3.92,abo_a:181.60,version:'démo',capteurOn:true,capteurNom:'Prévisions météo',temp:21.4,hum:48,clesEnregistrees:true};t0=Date.now()}
+    hp_je:1.00,hp_me:13.11,hp_ae:442.55,hc_je:0.34,hc_me:4.93,hc_ae:162.28,batOn:true,bat:182,batPct:74,batJours:21,batPrixHp:0.2516,batPrixHc:0.1952,aboJour:0.5,aboStockJour:0.13,abo_m:3.92,abo_a:181.60,version:'démo',capteurOn:true,capteurNom:'Prévisions météo',temp:21.4,hum:48,clesEnregistrees:true};t0=Date.now()}
   neuf();
   function plus(ms,f){minuteurs.push(setTimeout(f,ms))}
   function vivre(){
@@ -310,8 +310,8 @@ var P={
    if(saisies.avecHc)h+='<div class="grille2"><div class="carte"><div class="pastille hp">Heures pleines</div><div class="prixl"><input id="f-p1" inputmode="decimal" value="'+esc(saisies.prixHp)+'"><span>€ / kWh</span></div></div>'
      +'<div class="carte"><div class="pastille hc">Heures creuses</div><div class="prixl"><input id="f-p2" inputmode="decimal" value="'+esc(saisies.prixHc)+'"><span>€ / kWh</span></div></div></div>';
    else h+='<div class="carte" style="max-width:560px"><div class="pastille hc" style="background:#1E2230;color:#A9B4D8">Prix unique</div><div class="prixl"><input id="f-p1" inputmode="decimal" value="'+esc(saisies.prixHp)+'"><span>€ / kWh</span></div></div>';
-   h+='<div class="carte" style="max-width:560px"><div class="pastille" style="background:#1E2230;color:#C9CDD4">Abonnement par mois (facultatif)</div><div class="prixl"><input id="f-ab" inputmode="decimal" value="'+esc(saisies.fraisFixes||'')+'"><span>€ / mois</span></div></div>';
-   return h+'<div class="aide" style="font-size:17px">Prix TTC. L\'abonnement regroupe toutes les lignes fixes de la facture (avec la batterie virtuelle s\'il y en a une). La virgule ou le point conviennent.</div><div class="err" id="e"></div>'+bas('aller(\'hc\')','valPrix()')},
+   h+='<div class="carte" style="max-width:560px"><div class="pastille" style="background:#1E2230;color:#C9CDD4">Abonnement par jour (facultatif)</div><div class="prixl"><input id="f-ab" inputmode="decimal" value="'+esc(saisies.aboJour||'')+'"><span>€ / jour</span></div></div>';
+   return h+'<div class="aide" style="font-size:17px">Prix TTC. L\'abonnement est le prix d\'un jour, écrit sur la facture (nombre de jours × prix unitaire). La virgule ou le point conviennent.</div><div class="err" id="e"></div>'+bas('aller(\'hc\')','valPrix()')},
  chargement:function(s){return titre('Recherche du compteur','Laissez la tablette faire, cela peut prendre une minute.')
    +'<div class="carte etapes" id="liste">'+listeEtapes(s)+'</div><div class="prog" style="margin-top:auto"><i id="pg" style="width:'+avance(s)+'%"></i></div>'},
  choix:function(s){var h=titre('Quel compteur afficher ?','Plusieurs appareils mesurent la consommation sur ce compte.')+'<div style="display:flex;flex-direction:column;gap:14px;max-width:760px">';
@@ -332,7 +332,8 @@ var P={
      if(b.batOn)carteBat+='<div style="display:flex;flex-direction:column;gap:12px;margin-top:12px">'
        +'<label class="chp" style="font-size:15px">Remplie aujourd\'hui<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:52px;font-size:20px" id="f-bat" inputmode="decimal" value="'+esc(b.bat)+'"><span class="aide" style="font-size:17px">kWh</span></span></label>'
        +'<label class="chp" style="font-size:15px;color:#F7A3A1">Prix batterie heures pleines TTC<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:52px;font-size:20px" id="f-bhp" inputmode="decimal" value="'+esc(b.batPrixHp)+'"><span class="aide" style="font-size:15px;white-space:nowrap">€/kWh</span></span></label>'
-       +'<label class="chp" style="font-size:15px;color:#7DD3A8">Prix batterie heures creuses TTC<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:52px;font-size:20px" id="f-bhc" inputmode="decimal" value="'+esc(b.batPrixHc)+'"><span class="aide" style="font-size:15px;white-space:nowrap">€/kWh</span></span></label></div>';
+       +'<label class="chp" style="font-size:15px;color:#7DD3A8">Prix batterie heures creuses TTC<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:52px;font-size:20px" id="f-bhc" inputmode="decimal" value="'+esc(b.batPrixHc)+'"><span class="aide" style="font-size:15px;white-space:nowrap">€/kWh</span></span></label>'
+       +'<label class="chp" style="font-size:15px">Abonnement stockage virtuel TTC<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:52px;font-size:20px" id="f-babo" inputmode="decimal" value="'+esc(b.aboStockJour||'')+'"><span class="aide" style="font-size:15px;white-space:nowrap">€/jour</span></span></label></div>';
      else carteBat+='<div class="aide" style="padding:12px 0 4px">Sans batterie, le logo n\'apparaît pas à l\'écran.</div>';
      carteBat+='</div>'}
    return (modeReglage?'':(sec?barre(2,2):barre(5)))+titre('Que voulez-vous voir à l\'écran ?','Touchez une ligne pour l\'afficher ou la masquer. Modifiable plus tard avec l\'engrenage.')
@@ -405,8 +406,8 @@ function valPrix(){var e1=document.getElementById('f-p1'),e2=document.getElement
   if(!(p1>0&&p1<5)||!(p2>0&&p2<5))return erreurChamp('Indiquez un prix en euros, par exemple 0,2068.');
   var hc=saisies.avecHc?saisies.hc.map(function(r){return [minutes(r[0]),minutes(r[1])]}):[];
   derniere=[saisies.id,saisies.secret,JSON.stringify(hc),p1,p2];M().installer(derniere[0],derniere[1],derniere[2],derniere[3],derniere[4]);
-  var fab=document.getElementById('f-ab');saisies.fraisFixes=fab?fab.value:'';var fx=saisies.fraisFixes.trim()?prix(saisies.fraisFixes):0;
-  M().reglages(JSON.stringify({jourFact:+saisies.jourFact||1,moisFact:+saisies.moisFact||1,fraisFixes:fx>0&&fx<500?fx:0}));
+  var fab=document.getElementById('f-ab');saisies.aboJour=fab?fab.value:'';var fx=saisies.aboJour.trim()?prix(saisies.aboJour):0;
+  M().reglages(JSON.stringify({jourFact:+saisies.jourFact||1,moisFact:+saisies.moisFact||1,aboJour:fx>0&&fx<50?fx:0}));
   aller('chargement')}
 function corrigerCodes(){M().saisie&&!demo&&M().saisie();aller('codes')}
 function reessayer(){if(derniere){M().installer(derniere[0],derniere[1],derniere[2],derniere[3],derniere[4]);aller('chargement')}else aller('codes')}
@@ -415,12 +416,14 @@ function scanner(){if(demo){saisies.code='482715';redessiner();setTimeout(functi
 function valCode(){if(saisies.code.length<6)return erreurChamp('Le code fait 6 chiffres.');M().relier(saisies.code);aller('liaison')}
 function nombre(v){v=String(v==null?'':v).replace(',','.').replace(/[^0-9.]/g,'');var n=parseFloat(v);return isNaN(n)?-1:n}
 function lireBat(){if(!batTemp)return;var a=document.getElementById('f-bat'),b=document.getElementById('f-bhp'),c=document.getElementById('f-bhc');
-  if(a)batTemp.bat=a.value;if(b)batTemp.batPrixHp=b.value;if(c)batTemp.batPrixHc=c.value}
+  if(a)batTemp.bat=a.value;if(b)batTemp.batPrixHp=b.value;if(c)batTemp.batPrixHc=c.value;var d=document.getElementById('f-babo');if(d)batTemp.aboStockJour=d.value}
 function valAffichage(){lireBat();var sec=saisies.role==='s'||etat().role==='s';
   if(!sec&&batTemp.batOn){var n=nombre(batTemp.bat),p1=nombre(batTemp.batPrixHp),p2=nombre(batTemp.batPrixHc);
     if(n<0)return erreurChamp('Indiquez ce que contient la batterie, en kWh (0 si vous ne savez pas encore).');
     if(!(p1>=0&&p1<5)||!(p2>=0&&p2<5))return erreurChamp('Indiquez les prix de la batterie en euros, par exemple 0,2516.');
-    M().reglages(JSON.stringify({batOn:true,bat:n,batPrixHp:p1,batPrixHc:p2}))}
+    var ps=String(batTemp.aboStockJour||'').trim()?nombre(batTemp.aboStockJour):0;
+    if(!(ps>=0&&ps<50))return erreurChamp('Indiquez l\'abonnement du stockage virtuel en euros par jour, par exemple 0,1302.');
+    M().reglages(JSON.stringify({batOn:true,bat:n,batPrixHp:p1,batPrixHc:p2,aboStockJour:ps}))}
   else if(!sec)M().reglages(JSON.stringify({batOn:false}));
   if(demo)affDemo=affTemp;else{aff=affTemp;ecrireLS('affichage',aff)}
   if(modeReglage){modeReglage=false;fermerReglages();return}
@@ -450,7 +453,7 @@ function suivre(){
 function decimal(x){return x==null||x===''?'':String(Math.round(x*10000)/10000).replace('.',',')}
 var _aller=aller;aller=function(n,s){
   if(n==='affichage'){affTemp=JSON.parse(JSON.stringify(affActuel()));var e=etat();
-    batTemp={batOn:!!e.batOn,bat:e.batOn?decimal(Math.round((e.bat||0)*10)/10):'',batPrixHp:decimal(e.batPrixHp||''),batPrixHc:decimal(e.batPrixHc||'')}}
+    batTemp={batOn:!!e.batOn,bat:e.batOn?decimal(Math.round((e.bat||0)*10)/10):'',batPrixHp:decimal(e.batPrixHp||''),batPrixHc:decimal(e.batPrixHc||''),aboStockJour:e.aboStockJour>0?decimal(e.aboStockJour):''}}
   _aller(n,s)};
 
 // ======================= REGLAGES (engrenage) =======================
@@ -467,8 +470,9 @@ function pageReglages(s){var sec=s.role==='s',h='<div style="display:flex;align-
     h+='<div class="carte" style="display:flex;flex-direction:column;gap:14px"><div class="groupe">Prix du kWh (réseau)</div>'
      +'<label class="chp" style="font-size:15px;color:#F7A3A1">Heures pleines<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-hp" inputmode="decimal" value="'+decimal(s.prixHp)+'"><span class="aide" style="white-space:nowrap">€/kWh</span></span></label>'
      +(plages(s).length?'<label class="chp" style="font-size:15px;color:#7DD3A8">Heures creuses<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-hc" inputmode="decimal" value="'+decimal(s.prixHc)+'"><span class="aide" style="white-space:nowrap">€/kWh</span></span></label>':'')
-     +'<label class="chp" style="font-size:15px">Abonnement par mois<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-ab" inputmode="decimal" value="'+(s.fraisFixes>0?decimal(s.fraisFixes):'')+'"><span class="aide" style="white-space:nowrap">€/mois</span></span></label>'
-     +'<div class="aide">Toutes les lignes fixes de la facture, TTC : abonnement + abonnement de la batterie virtuelle s\'il y en a une.</div>'
+     +'<label class="chp" style="font-size:15px">Abonnement par jour<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-ab" inputmode="decimal" value="'+(s.aboJour>0?decimal(s.aboJour):'')+'"><span class="aide" style="white-space:nowrap">€/jour</span></span></label>'
+     +(s.prod>=0||s.batOn||s.aboStockJour>0?'<label class="chp" style="font-size:15px">Abonnement stockage virtuel par jour<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-abs" inputmode="decimal" value="'+(s.aboStockJour>0?decimal(s.aboStockJour):'')+'"><span class="aide" style="white-space:nowrap">€/jour</span></span></label>':'')
+     +'<div class="aide">Prix d\'un jour, TTC, comme sur la facture. Compté chaque jour dans la facture estimée.</div>'
      +'<div class="aide" style="background:#0B0C0F;border-radius:12px;padding:12px 14px">Les nouveaux prix comptent à partir de maintenant. Les montants déjà calculés ne changent pas.</div>'
      +'<div class="err" id="e-prix"></div><button class="btn" style="height:54px" onclick="enregistrerPrix()">Enregistrer les prix</button></div>';
     h+='<div class="carte" style="display:flex;flex-direction:column;gap:14px"><div class="groupe">Batterie virtuelle</div>'
@@ -493,9 +497,10 @@ function pageReglages(s){var sec=s.role==='s',h='<div style="display:flex;align-
   return h}
 function enregistrerPrix(){var a=document.getElementById('r-hp'),b=document.getElementById('r-hc'),p1=nombre(a.value),p2=b?nombre(b.value):p1;
   var e=document.getElementById('e-prix');if(!(p1>0&&p1<5)||!(p2>0&&p2<5)){e.textContent='Indiquez un prix en euros, par exemple 0,2068.';return}
-  var ab=document.getElementById('r-ab'),fx=ab&&ab.value.trim()?nombre(ab.value):0;
-  if(!(fx>=0&&fx<500)){e.textContent='Indiquez l\'abonnement en euros par mois, par exemple 16,84.';return}
-  M().reglages(JSON.stringify({prixHp:p1,prixHc:p2,fraisFixes:fx}));e.style.color='#7DD3A8';e.textContent='Prix enregistrés.'}
+  var ab=document.getElementById('r-ab'),fx=ab&&ab.value.trim()?nombre(ab.value):0,as=document.getElementById('r-abs'),fs=as&&as.value.trim()?nombre(as.value):0;
+  if(!(fx>=0&&fx<50)||!(fs>=0&&fs<50)){e.textContent='Indiquez l\'abonnement en euros par jour, par exemple 0,5032.';return}
+  var r={prixHp:p1,prixHc:p2,aboJour:fx};if(as)r.aboStockJour=fs;
+  M().reglages(JSON.stringify(r));e.style.color='#7DD3A8';e.textContent='Prix enregistrés.'}
 
 // ======================= MISE A JOUR =======================
 function proposerMaj(s,force){if(!s.maj||(majVue&&!force))return;majVue=true;var m=s.maj,l='';
@@ -542,7 +547,7 @@ function construire(s){
   var haut='<div class="ligheure"><div class="th g" id="tt"></div>'+(a.heure?'<div class="heure" id="hr">--:--</div>':'<div style="height:40px" id="hr"></div>')+'<div class="th d" id="hh"></div></div>'
     +'<div class="ligtarif" id="lt"'+(avecHc&&a.badge?'':' style="visibility:hidden"')+'><div class="tarif" id="tf"></div><div class="infohc" id="ih"></div></div>';
   var centre='<div class="centre mesure"><div class="etiq" id="lib">consommation</div><div class="chiffresw"><div class="chiffres"><span class="gros" id="cs">-</span><span class="pprod" id="pp"></span></div></div>'
-    +(a.tension?'<div class="tension" id="tn">- V</div>':'')+(s.fraisFixes>0?'<div class="facture" id="fe"></div>':'')+(a.prodbilan!==false&&s.prod>=0?'<div class="prodbilan"><div class="pt">produit par les panneaux</div><div class="pv" id="pb"></div></div>':'')+'</div>';
+    +(a.tension?'<div class="tension" id="tn">- V</div>':'')+(aboOn(s)?'<div class="facture" id="fe"></div>':'')+(a.prodbilan!==false&&s.prod>=0?'<div class="prodbilan"><div class="pt">produit par les panneaux</div><div class="pv" id="pb"></div></div>':'')+'</div>';
   var montrerG=avecHc?a.hp:(a.hp||a.hc), montrerD=avecHc&&a.hc, rien=!(a.jour||a.mois||a.annee);
   var c1=montrerG&&!rien?colonne(avecHc?'heures pleines':'bilans',avecHc?'hp':'g','hp'):'<div class="col"></div>';
   var c2=montrerD&&!rien?colonne('heures creuses','hc','hc'):'<div class="col"></div>';
@@ -561,7 +566,8 @@ function construire(s){
   hr.addEventListener('touchstart',deb);hr.addEventListener('mousedown',deb);
   hr.addEventListener('touchend',function(){t0=0});hr.addEventListener('mouseup',function(){t0=0});
 }
-function cleEcran(s){return [s.fraisFixes>0,!!s.capteurOn,s.prod>=0,s.role,!!s.batOn,plages(s).length>0,s.prod>=0,JSON.stringify(affActuel())].join('|')}
+function aboOn(s){return (s.aboJour||0)+(s.aboStockJour||0)>0}
+function cleEcran(s){return [aboOn(s),!!s.capteurOn,s.prod>=0,s.role,!!s.batOn,plages(s).length>0,s.prod>=0,JSON.stringify(affActuel())].join('|')}
 function ajuster(){var W=vertical?800:1280,H=vertical?1280:800,k=Math.min(innerWidth/W,innerHeight/H);document.getElementById('cadre').style.transform='translate(-50%,-50%) scale('+k+')';caser()}
 function caser(){var els=document.querySelectorAll('.chiffres,.col .k,.ligtarif,.prodbilan .pv,.facture');for(var i=0;i<els.length;i++){var e=els[i];e.style.transform='';
   var dispo=e.parentElement.clientWidth-12,besoin=e.scrollWidth;if(e.classList.contains('k')||e.classList.contains('chiffres'))besoin=e.offsetWidth;
