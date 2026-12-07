@@ -1,7 +1,7 @@
 {
-  "web": 14,
-  "apk": 14,
-  "nom": "14",
+  "web": 15,
+  "apk": 15,
+  "nom": "15",
   "apkFichier": "ecran-energie.apk",
   "fichiers": [
     "index.html",
@@ -15,9 +15,9 @@
     "oxanium700.woff2"
   ],
   "nouveautes": [
-    "Chiffres en gras (vraie police Rajdhani Bold)",
+    "Batterie affichée en mois de consommation (1,00 = un mois, réglable, 250 kWh par défaut)",
+    "Chiffres en gras",
     "Facture du mois qui monte, en haut à droite",
-    "Abonnements comptés au jour",
-    "Correction du capteur température / humidité"
+    "Abonnements comptés au jour"
   ]
 }

@@ -204,7 +204,7 @@ var R = window.Android || (function(){
       setTimeout(function(){s.etapes.push('connexion à Tuya')},800);setTimeout(function(){s.etapes.push('liste des modules (21)')},1600);
       setTimeout(function(){s.etapes.push('identification du compteur');s.phase='trouve'},2600)},
     choisir:function(){s.phase='trouve'},terminer:function(){s.phase='ecran'},reinitialiser:function(){s.phase='accueil';s.role='p'},
-    reglages:function(j){var r=JSON.parse(j);for(var k in r)s[k]=r[k];if(r.batOn){s.batPct=60;s.batJours=18}},
+    reglages:function(j){var r=JSON.parse(j);for(var k in r)s[k]=r[k];if(r.batOn){s.batMois=(s.bat||0)/(s.consoMois||250)}},
     relier:function(c){s.phase='liaison';s.etapes=['écoute du Wi-Fi'];setTimeout(function(){s.role='s';s.phase='ecran'},2500)},
     orientation:function(){},installerMaj:function(){},
     chercherCapteur:function(){s.capteurStatut='recherche';s.capteurMessage='recherche des capteurs dans le compte…';setTimeout(function(){s.capteurStatut='choix';s.capteurChoix=[{id:'x1',nom:'Prévisions météo',temp:19.6,hum:52}]},1500)},
@@ -217,7 +217,7 @@ var D = (function(){
   var s, t0, minuteurs=[];
   function neuf(){s={phase:'saisie',role:'p',etapes:[],erreur:'',erreurPage:'',choix:[],hc:[],prixHp:0.2068,prixHc:0.1586,nom:'WIFI double mètre',ip:'192.168.1.38',code:'482715',
     conso:1240,tension:231.4,prod:420,frais:true,hp_j:4.82,hp_m:63.4,hp_a:2140,hc_j:2.15,hc_m:31.0,hc_a:1020,
-    hp_je:1.00,hp_me:13.11,hp_ae:442.55,hc_je:0.34,hc_me:4.93,hc_ae:162.28,batOn:true,bat:182,batPct:74,batJours:21,batPrixHp:0.2516,batPrixHc:0.1952,aboJour:0.5,aboStockJour:0.13,abo_m:3.92,abo_a:181.60,version:'démo',capteurOn:true,capteurNom:'Prévisions météo',temp:21.4,hum:48,clesEnregistrees:true};t0=Date.now()}
+    hp_je:1.00,hp_me:13.11,hp_ae:442.55,hc_je:0.34,hc_me:4.93,hc_ae:162.28,batOn:true,bat:310,batMois:1.24,consoMois:250,batJours:21,batPrixHp:0.2516,batPrixHc:0.1952,aboJour:0.5,aboStockJour:0.13,abo_m:3.92,abo_a:181.60,version:'démo',capteurOn:true,capteurNom:'Prévisions météo',temp:21.4,hum:48,clesEnregistrees:true};t0=Date.now()}
   neuf();
   function plus(ms,f){minuteurs.push(setTimeout(f,ms))}
   function vivre(){
@@ -335,6 +335,7 @@ var P={
        +'<label class="chp" style="font-size:15px">Remplie aujourd\'hui<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:52px;font-size:20px" id="f-bat" inputmode="decimal" value="'+esc(b.bat)+'"><span class="aide" style="font-size:17px">kWh</span></span></label>'
        +'<label class="chp" style="font-size:15px;color:#F7A3A1">Prix batterie heures pleines TTC<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:52px;font-size:20px" id="f-bhp" inputmode="decimal" value="'+esc(b.batPrixHp)+'"><span class="aide" style="font-size:15px;white-space:nowrap">€/kWh</span></span></label>'
        +'<label class="chp" style="font-size:15px;color:#7DD3A8">Prix batterie heures creuses TTC<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:52px;font-size:20px" id="f-bhc" inputmode="decimal" value="'+esc(b.batPrixHc)+'"><span class="aide" style="font-size:15px;white-space:nowrap">€/kWh</span></span></label>'
+       +'<label class="chp" style="font-size:15px">Consommation moyenne par mois<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:52px;font-size:20px" id="f-bcm" inputmode="decimal" value="'+esc(b.consoMois||'250')+'"><span class="aide" style="font-size:15px;white-space:nowrap">kWh</span></span></label>'
        +'<label class="chp" style="font-size:15px">Abonnement stockage virtuel TTC<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:52px;font-size:20px" id="f-babo" inputmode="decimal" value="'+esc(b.aboStockJour||'')+'"><span class="aide" style="font-size:15px;white-space:nowrap">€/jour</span></span></label></div>';
      else carteBat+='<div class="aide" style="padding:12px 0 4px">Sans batterie, le logo n\'apparaît pas à l\'écran.</div>';
      carteBat+='</div>'}
@@ -418,14 +419,16 @@ function scanner(){if(demo){saisies.code='482715';redessiner();setTimeout(functi
 function valCode(){if(saisies.code.length<6)return erreurChamp('Le code fait 6 chiffres.');M().relier(saisies.code);aller('liaison')}
 function nombre(v){v=String(v==null?'':v).replace(',','.').replace(/[^0-9.]/g,'');var n=parseFloat(v);return isNaN(n)?-1:n}
 function lireBat(){if(!batTemp)return;var a=document.getElementById('f-bat'),b=document.getElementById('f-bhp'),c=document.getElementById('f-bhc');
-  if(a)batTemp.bat=a.value;if(b)batTemp.batPrixHp=b.value;if(c)batTemp.batPrixHc=c.value;var d=document.getElementById('f-babo');if(d)batTemp.aboStockJour=d.value}
+  if(a)batTemp.bat=a.value;if(b)batTemp.batPrixHp=b.value;if(c)batTemp.batPrixHc=c.value;var d=document.getElementById('f-babo');if(d)batTemp.aboStockJour=d.value;var g=document.getElementById('f-bcm');if(g)batTemp.consoMois=g.value}
 function valAffichage(){lireBat();var sec=saisies.role==='s'||etat().role==='s';
   if(!sec&&batTemp.batOn){var n=nombre(batTemp.bat),p1=nombre(batTemp.batPrixHp),p2=nombre(batTemp.batPrixHc);
     if(n<0)return erreurChamp('Indiquez ce que contient la batterie, en kWh (0 si vous ne savez pas encore).');
     if(!(p1>=0&&p1<5)||!(p2>=0&&p2<5))return erreurChamp('Indiquez les prix de la batterie en euros, par exemple 0,2516.');
     var ps=String(batTemp.aboStockJour||'').trim()?nombre(batTemp.aboStockJour):0;
     if(!(ps>=0&&ps<50))return erreurChamp('Indiquez l\'abonnement du stockage virtuel en euros par jour, par exemple 0,1302.');
-    M().reglages(JSON.stringify({batOn:true,bat:n,batPrixHp:p1,batPrixHc:p2,aboStockJour:ps}))}
+    var cm=String(batTemp.consoMois||'').trim()?nombre(batTemp.consoMois):250;
+    if(!(cm>=10&&cm<100000))return erreurChamp('Indiquez votre consommation moyenne par mois en kWh, par exemple 250.');
+    M().reglages(JSON.stringify({batOn:true,bat:n,batPrixHp:p1,batPrixHc:p2,aboStockJour:ps,consoMois:cm}))}
   else if(!sec)M().reglages(JSON.stringify({batOn:false}));
   if(demo)affDemo=affTemp;else{aff=affTemp;ecrireLS('affichage',aff)}
   if(modeReglage){modeReglage=false;fermerReglages();return}
@@ -455,7 +458,7 @@ function suivre(){
 function decimal(x){return x==null||x===''?'':String(Math.round(x*10000)/10000).replace('.',',')}
 var _aller=aller;aller=function(n,s){
   if(n==='affichage'){affTemp=JSON.parse(JSON.stringify(affActuel()));var e=etat();
-    batTemp={batOn:!!e.batOn,bat:e.batOn?decimal(Math.round((e.bat||0)*10)/10):'',batPrixHp:decimal(e.batPrixHp||''),batPrixHc:decimal(e.batPrixHc||''),aboStockJour:e.aboStockJour>0?decimal(e.aboStockJour):''}}
+    batTemp={batOn:!!e.batOn,bat:e.batOn?decimal(Math.round((e.bat||0)*10)/10):'',batPrixHp:decimal(e.batPrixHp||''),batPrixHc:decimal(e.batPrixHc||''),aboStockJour:e.aboStockJour>0?decimal(e.aboStockJour):'',consoMois:decimal(e.consoMois||250)}}
   _aller(n,s)};
 
 // ======================= REGLAGES (engrenage) =======================
@@ -537,6 +540,7 @@ function colonne(titre,cls,id){var a=affActuel(),h='<div class="col"><div class=
   if(a.annee)h+='<div class="t">année</div><div class="k" id="'+id+'a">-</div>';
   return h+'</div>'}
 var ICO_ENGRENAGE='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9AA0AA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+function remplBat(m){m=Math.max(0,m||0);return m<=1?m/3:m<=2?1/3+(m-1)*(3/4-1/3):1}
 function couleurBat(p){return p>=90?'#1E9E57':p>=50?'#7DD3A8':p>=25?'#F5A142':'#F0524F'}
 function dureeBat(j){if(!(j>0))return 'vide';if(j<1)return 'moins d\'un jour';if(j<14)return Math.round(j)+' jour'+(Math.round(j)>1?'s':'');return Math.round(j/7)+' semaines'}
 var sensApplique=null;
@@ -599,9 +603,9 @@ function majEcran(s){
   var pb=document.getElementById('pb');if(pb)pb.innerHTML='<span>jour <b>'+f2.format(s.prod_j||0)+'</b> kWh</span><span>mois <b>'+f1.format(s.prod_m||0)+'</b> kWh</span><span>année <b>'+fan(s.prod_a||0).format(s.prod_a||0)+'</b> kWh</span>';
   var fe=document.getElementById('fe');if(fe)fe.textContent=f2.format((s.hp_me||0)+(s.hc_me||0)+(s.abo_m||0))+' €';
   var bz=document.getElementById('batz');
-  if(bz){var p=Math.max(0,Math.min(100,s.batPct||0)),c=couleurBat(p),w=Math.max(3,Math.round(45*p/100));
+  if(bz){var m=s.batMois!=null?s.batMois:(s.bat||0)/(s.consoMois||250),p=remplBat(m)*100,c=couleurBat(p),w=Math.max(3,Math.round(45*p/100));
     bz.innerHTML='<svg width="64" height="32" viewBox="0 0 64 32" aria-hidden="true"><rect x="1.5" y="1.5" width="55" height="29" rx="7" fill="none" stroke="'+c+'" stroke-width="3"/><rect x="58" y="10" width="5" height="12" rx="2" fill="'+c+'"/><rect x="6" y="6" width="'+w+'" height="20" rx="3.5" fill="'+c+'"/></svg>'
-      +'<div style="text-align:left;line-height:1.05"><div style="font-size:30px;font-weight:700;color:'+c+'">'+f0.format(p)+' %</div><div style="font-size:20px;font-weight:600;color:#9AA0AA">'+f0.format(s.bat||0)+' kWh · '+dureeBat(s.batJours)+'</div></div>'}
+      +'<div style="text-align:left;line-height:1.05"><div style="font-size:30px;font-weight:700;color:'+c+'">'+f2.format(Math.max(0,m))+'</div><div style="font-size:20px;font-weight:600;color:#9AA0AA">'+f0.format(s.bat||0)+' kWh</div></div>'}
   if(pl.length){set('hpj',kwh(s.hp_j,f2,s.hp_je||0));set('hpm',kwh(s.hp_m,f1,s.hp_me||0));set('hpa',kwh(s.hp_a,fan(s.hp_a),s.hp_ae||0));set('hcj',kwh(s.hc_j,f2,s.hc_je||0));set('hcm',kwh(s.hc_m,f1,s.hc_me||0));set('hca',kwh(s.hc_a,fan(s.hc_a),s.hc_ae||0))}
   else{set('hpj',kwh(s.hp_j+s.hc_j,f2,(s.hp_je||0)+(s.hc_je||0)));set('hpm',kwh(s.hp_m+s.hc_m,f1,(s.hp_me||0)+(s.hc_me||0)));set('hpa',kwh(s.hp_a+s.hc_a,fan(s.hp_a+s.hc_a),(s.hp_ae||0)+(s.hc_ae||0)))}
   document.getElementById('fond').className='fond'+(s.frais?'':' horsligne');
