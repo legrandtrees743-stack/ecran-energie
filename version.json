@@ -1,7 +1,7 @@
 {
-  "web": 15,
-  "apk": 15,
-  "nom": "15",
+  "web": 16,
+  "apk": 16,
+  "nom": "16",
   "apkFichier": "ecran-energie.apk",
   "fichiers": [
     "index.html",
@@ -15,9 +15,8 @@
     "oxanium700.woff2"
   ],
   "nouveautes": [
-    "Batterie affichée en mois de consommation (1,00 = un mois, réglable, 250 kWh par défaut)",
-    "Chiffres en gras",
-    "Facture du mois qui monte, en haut à droite",
-    "Abonnements comptés au jour"
+    "Capteur T/H : chaque mesure est proposée à part (intérieur, sonde 1…), avec la bonne échelle",
+    "À rechoisir une fois dans Réglages → Température / humidité",
+    "Batterie affichée en mois de consommation"
   ]
 }
