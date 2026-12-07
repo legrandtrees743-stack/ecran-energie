@@ -3,8 +3,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Écran énergie</title>
 <style>
-@font-face{font-family:'Rajdhani';font-weight:500 700;src:url('rajdhani.woff2') format('woff2')}
-@font-face{font-family:'Oxanium';font-weight:500 700;src:url('oxanium.woff2') format('woff2')}
+@font-face{font-family:'Rajdhani';font-weight:400 500;src:url('rajdhani.woff2') format('woff2')}
+@font-face{font-family:'Rajdhani';font-weight:600 800;src:url('rajdhani700.woff2') format('woff2')}
+@font-face{font-family:'Oxanium';font-weight:400 500;src:url('oxanium.woff2') format('woff2')}
+@font-face{font-family:'Oxanium';font-weight:600 800;src:url('oxanium700.woff2') format('woff2')}
 @font-face{font-family:'Inter';font-weight:400;src:url('inter400.woff2') format('woff2')}
 @font-face{font-family:'Inter';font-weight:500 600;src:url('inter600.woff2') format('woff2')}
 @font-face{font-family:'Inter';font-weight:700;src:url('inter700.woff2') format('woff2')}
@@ -118,7 +120,7 @@ body.endemo .page{padding-bottom:60px}
 .prodbilan .pv{display:flex;justify-content:center;gap:28px;white-space:nowrap;font-weight:600}.prodbilan b{font-weight:700}
 .paysage .prodbilan .pt{font-size:22px}.paysage .prodbilan .pv{font-size:26px;gap:20px}.portrait .prodbilan .pt{font-size:22px}.portrait .prodbilan .pv{font-size:30px}
 .tension{color:#9AA0AA;font-weight:600}
-.facture{color:#C9CDD4;font-weight:600;margin-top:14px;white-space:nowrap}.facture b{color:#F2F3F5;font-weight:700}.paysage .facture{font-size:24px}.portrait .facture{font-size:28px}
+.factm{text-align:right;line-height:1;margin-right:4px;white-space:nowrap}.factm .fl{font-size:16px;font-weight:600;color:#9AA0AA;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}.factm .fv{font-size:36px;font-weight:700;color:#F2F3F5}
 .col .titre{letter-spacing:2px;font-weight:700;text-transform:uppercase}.col .titre.hp{color:#F7A3A1}.col .titre.hc{color:#7DD3A8}.col .titre.g{color:#C9CDD4}
 .col .t{color:#9AA0AA;font-weight:600;text-transform:uppercase}.col .k{line-height:1.02;white-space:nowrap;display:inline-block;font-weight:700}
 .k .ku{font-size:.5em;margin-left:.12em}.k .eu{font-size:.62em;color:#C9CDD4;margin-left:.3em}
@@ -547,11 +549,12 @@ function construire(s){
   var haut='<div class="ligheure"><div class="th g" id="tt"></div>'+(a.heure?'<div class="heure" id="hr">--:--</div>':'<div style="height:40px" id="hr"></div>')+'<div class="th d" id="hh"></div></div>'
     +'<div class="ligtarif" id="lt"'+(avecHc&&a.badge?'':' style="visibility:hidden"')+'><div class="tarif" id="tf"></div><div class="infohc" id="ih"></div></div>';
   var centre='<div class="centre mesure"><div class="etiq" id="lib">consommation</div><div class="chiffresw"><div class="chiffres"><span class="gros" id="cs">-</span><span class="pprod" id="pp"></span></div></div>'
-    +(a.tension?'<div class="tension" id="tn">- V</div>':'')+(aboOn(s)?'<div class="facture" id="fe"></div>':'')+(a.prodbilan!==false&&s.prod>=0?'<div class="prodbilan"><div class="pt">produit par les panneaux</div><div class="pv" id="pb"></div></div>':'')+'</div>';
+    +(a.tension?'<div class="tension" id="tn">- V</div>':'')+(a.prodbilan!==false&&s.prod>=0?'<div class="prodbilan"><div class="pt">produit par les panneaux</div><div class="pv" id="pb"></div></div>':'')+'</div>';
   var montrerG=avecHc?a.hp:(a.hp||a.hc), montrerD=avecHc&&a.hc, rien=!(a.jour||a.mois||a.annee);
   var c1=montrerG&&!rien?colonne(avecHc?'heures pleines':'bilans',avecHc?'hp':'g','hp'):'<div class="col"></div>';
   var c2=montrerD&&!rien?colonne('heures creuses','hc','hc'):'<div class="col"></div>';
-  var boutons='<div style="position:absolute;top:22px;right:22px;display:flex;gap:14px;z-index:3">'
+  var boutons='<div style="position:absolute;top:22px;right:22px;display:flex;align-items:center;gap:14px;z-index:3">'
+    +(aboOn(s)||s.hp_me>0||s.hc_me>0?'<div class="factm"><div class="fl">facture du mois</div><div class="fv" id="fe">-</div></div>':'')
     +'<button class="bcoin" aria-label="Réglages" onclick="ouvrirReglages()">'+ICO_ENGRENAGE+'</button>'
     +(sec?'':'<button class="bcoin" aria-label="Afficher le code de jumelage" onclick="ouvrirJumelage()">'+SVG.qr+'</button>')+'</div>';
   var bat=s.batOn&&a.batlogo?'<div id="batz" style="position:absolute;top:26px;left:30px;display:flex;align-items:center;gap:14px;z-index:3"></div>':'';
@@ -567,9 +570,9 @@ function construire(s){
   hr.addEventListener('touchend',function(){t0=0});hr.addEventListener('mouseup',function(){t0=0});
 }
 function aboOn(s){return (s.aboJour||0)+(s.aboStockJour||0)>0}
-function cleEcran(s){return [aboOn(s),!!s.capteurOn,s.prod>=0,s.role,!!s.batOn,plages(s).length>0,s.prod>=0,JSON.stringify(affActuel())].join('|')}
+function cleEcran(s){return [aboOn(s)||s.hp_me>0||s.hc_me>0,!!s.capteurOn,s.prod>=0,s.role,!!s.batOn,plages(s).length>0,s.prod>=0,JSON.stringify(affActuel())].join('|')}
 function ajuster(){var W=vertical?800:1280,H=vertical?1280:800,k=Math.min(innerWidth/W,innerHeight/H);document.getElementById('cadre').style.transform='translate(-50%,-50%) scale('+k+')';caser()}
-function caser(){var els=document.querySelectorAll('.chiffres,.col .k,.ligtarif,.prodbilan .pv,.facture');for(var i=0;i<els.length;i++){var e=els[i];e.style.transform='';
+function caser(){var els=document.querySelectorAll('.chiffres,.col .k,.ligtarif,.prodbilan .pv');for(var i=0;i<els.length;i++){var e=els[i];e.style.transform='';
   var dispo=e.parentElement.clientWidth-12,besoin=e.scrollWidth;if(e.classList.contains('k')||e.classList.contains('chiffres'))besoin=e.offsetWidth;
   if(e.classList.contains('pv'))besoin=e.scrollWidth;
   if(besoin>dispo&&besoin>0){e.style.transformOrigin='center';e.style.transform='scale('+(dispo/besoin)+')'}}}
@@ -594,8 +597,7 @@ function majEcran(s){
   if(tt)tt.innerHTML=thOn&&s.temp!=null?f1.format(s.temp)+'<span class="thu">°C</span>':'';
   if(hh)hh.innerHTML=thOn&&s.hum!=null?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5C9 7 5.5 10.5 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10.5 15 7 12 2.5z" fill="#5AB4FF"/></svg>'+f0.format(s.hum)+'<span class="thu">%</span>':'';
   var pb=document.getElementById('pb');if(pb)pb.innerHTML='<span>jour <b>'+f2.format(s.prod_j||0)+'</b> kWh</span><span>mois <b>'+f1.format(s.prod_m||0)+'</b> kWh</span><span>année <b>'+fan(s.prod_a||0).format(s.prod_a||0)+'</b> kWh</span>';
-  var fe=document.getElementById('fe');if(fe){var em=(s.hp_me||0)+(s.hc_me||0)+(s.abo_m||0),ea=(s.hp_ae||0)+(s.hc_ae||0)+(s.abo_a||0);
-    fe.innerHTML='facture estimée · mois <b>'+f2.format(em)+' €</b> · année <b>'+f0.format(ea)+' €</b>'}
+  var fe=document.getElementById('fe');if(fe)fe.textContent=f2.format((s.hp_me||0)+(s.hc_me||0)+(s.abo_m||0))+' €';
   var bz=document.getElementById('batz');
   if(bz){var p=Math.max(0,Math.min(100,s.batPct||0)),c=couleurBat(p),w=Math.max(3,Math.round(45*p/100));
     bz.innerHTML='<svg width="64" height="32" viewBox="0 0 64 32" aria-hidden="true"><rect x="1.5" y="1.5" width="55" height="29" rx="7" fill="none" stroke="'+c+'" stroke-width="3"/><rect x="58" y="10" width="5" height="12" rx="2" fill="'+c+'"/><rect x="6" y="6" width="'+w+'" height="20" rx="3.5" fill="'+c+'"/></svg>'

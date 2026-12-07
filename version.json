@@ -1,7 +1,7 @@
 {
-  "web": 13,
-  "apk": 13,
-  "nom": "13",
+  "web": 14,
+  "apk": 14,
+  "nom": "14",
   "apkFichier": "ecran-energie.apk",
   "fichiers": [
     "index.html",
@@ -10,13 +10,14 @@
     "inter600.woff2",
     "inter700.woff2",
     "rajdhani.woff2",
-    "oxanium.woff2"
+    "oxanium.woff2",
+    "rajdhani700.woff2",
+    "oxanium700.woff2"
   ],
   "nouveautes": [
-    "Abonnement et abonnement stockage virtuel comptés au jour, comme sur la facture",
-    "Facture estimée du mois et de l'année à l'écran",
-    "Correction de la recherche du capteur température / humidité",
-    "Compatible avec les tablettes Android 6",
-    "L'écran se relance tout seul s'il s'arrête"
+    "Chiffres en gras (vraie police Rajdhani Bold)",
+    "Facture du mois qui monte, en haut à droite",
+    "Abonnements comptés au jour",
+    "Correction du capteur température / humidité"
   ]
 }
