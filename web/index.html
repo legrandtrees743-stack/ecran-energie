@@ -501,7 +501,7 @@ function camerasDispo(){
   if(!demo&&R.camerasListe){try{return JSON.parse(R.camerasListe()).map(function(c){return {id:c.id,nom:c.nom,type:'tapo',ip:c.ip,etat:c.etat}})}catch(e){return []}}
   var l=demo?[{id:'d-poul',nom:'Poulailler',type:'tapo',ip:'192.168.1.60'},{id:'d-port',nom:'Portail',type:'tapo',ip:'192.168.1.61'},{id:'d-terr',nom:'Terrasse',type:'tapo',ip:'192.168.1.62'}]:[];
   return l.concat(camerasExt().map(function(c){return {id:c.id,nom:c.nom,type:'tapo',ip:c.ip}}))}
-function etatCam(c){var t='';if(c.etat==='ok')t=' · <b style="color:#7DD3A8">alertes reçues</b>';else if(c.etat==='connexion')t=' · connexion aux alertes…';
+function etatCam(c){var t='';if(c.etat&&c.etat.indexOf('ok')===0)t=' · <b style="color:#7DD3A8">alertes reçues</b>'+(c.etat.length>2?'<br>'+esc(c.etat.slice(5)):'');else if(c.etat==='connexion')t=' · connexion aux alertes…';
   else if(c.etat&&c.etat.indexOf('erreur')===0)t=' · <b style="color:#F0524F">'+esc(c.etat)+'</b>';else if(!demo&&R.camerasListe)t=' · alertes non suivies (case à cocher)';
   try{var mv=JSON.parse(R.mouvement?R.mouvement():'{}');if(mv.id===c.id&&mv.t>0){var d=new Date(mv.t);t+=' · dernier mouvement '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2)}}catch(e){}
   return t}

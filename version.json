@@ -1,7 +1,7 @@
 {
   "web": 24,
-  "apk": 20,
-  "nom": "20",
+  "apk": 21,
+  "nom": "21",
   "apkFichier": "ecran-energie.apk",
   "fichiers": [
     "index.html",
@@ -15,9 +15,8 @@
     "oxanium700.woff2"
   ],
   "nouveautes": [
-    "Caméras : grand écran à l'horizontale (option)",
-    "État des alertes de mouvement affiché sous chaque caméra",
-    "Bouton caméra : menu déroulant avec un bouton par caméra (poule, portail, transat…)",
-    "Vidéo choisie : reste 1 minute après le dernier appui ; mouvement : 15 secondes"
+    "Caméras : connexion aux alertes de mouvement corrigée (heure de la caméra, adresse des alertes)",
+    "Raison exacte affichée en cas d'erreur de caméra",
+    "Option grand écran à l'horizontale"
   ]
 }
