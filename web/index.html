@@ -36,6 +36,11 @@ h1{margin:0;font-size:clamp(28px,3.4vw,38px);font-weight:700;letter-spacing:-.5p
 .coche i{width:26px;height:26px;border-radius:8px;border:2px solid #3A3E48;flex:none;display:flex;align-items:center;justify-content:center}
 .coche.on i{background:#2FBF71;border-color:#2FBF71}
 .coche small{display:block;font-size:13px;color:#9AA0AA}
+.menucam{position:absolute;top:96px;z-index:4;width:110px;display:flex;flex-direction:column;gap:10px;max-height:0;overflow:hidden;transition:max-height .35s ease}
+.menucam.ouvert{max-height:700px}
+.portrait .menucam{flex-direction:row;width:auto;right:22px;left:auto !important}
+.bcam{display:flex;flex-direction:column;align-items:center;gap:4px;width:110px;padding:12px 0 10px;border-radius:22px;border:1px solid #2A2E36;background:#16181D;color:#C9CDD4;font:600 15px Inter,sans-serif}
+.bcam.on{border-color:#2FBF71;background:#13301F;color:#F2F3F5}
 .camw{width:100%;max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
 .camtitre{display:flex;justify-content:space-between;align-items:center;font-size:24px;font-weight:700;color:#F2F3F5;padding:0 6px}
 .camtitre .direct{color:#F0524F;font-size:18px;letter-spacing:1px}
@@ -660,18 +665,32 @@ function construire(s){
   hr.addEventListener('touchend',function(){t0=0});hr.addEventListener('mouseup',function(){t0=0});
 }
 var camMinuteur=null, mouvDemo=Date.now(), mouvVu=Date.now();
-function montrerCamera(id){var c=document.querySelector('#fond .centre');if(!c)return;
+function montrerCamera(id,duree){duree=duree||15000;var c=document.querySelector('#fond .centre');if(!c)return;
   var cam=camerasDispo().filter(function(x){return x.id===id})[0]||{nom:'Caméra'};
   if(!c.dataset.normal)c.dataset.normal=c.innerHTML;
   c.innerHTML='<div class="camw"><div class="camtitre"><span>'+esc(cam.nom)+'</span><span class="direct">● EN DIRECT</span></div><div class="camv" id="camv"></div><div class="camtemps"><div id="camt" style="width:100%"></div></div></div>';
-  var t=document.getElementById('camt');requestAnimationFrame(function(){t.style.transition='width 10s linear';t.style.width='0%'});
+  var t=document.getElementById('camt');requestAnimationFrame(function(){t.style.transition='width '+(duree/1000)+'s linear';t.style.width='0%'});
   setTimeout(function(){var v=document.getElementById('camv');if(v&&!demo&&R.montrerVideo){var r=v.getBoundingClientRect(),d=window.devicePixelRatio||1;
     R.montrerVideo(id,Math.round(r.left*d),Math.round(r.top*d),Math.round(r.width*d),Math.round(r.height*d),28*d*(r.width/v.offsetWidth||1))}},60);
-  clearTimeout(camMinuteur);camMinuteur=setTimeout(finCamera,10000)}
-function finCamera(){clearTimeout(camMinuteur);try{if(R.cacherVideo)R.cacherVideo()}catch(e){}
+  clearTimeout(camMinuteur);camMinuteur=setTimeout(finCamera,duree)}
+function finCamera(){clearTimeout(camMinuteur);fermerMenuCam();try{if(R.cacherVideo)R.cacherVideo()}catch(e){}
   var c2=document.querySelector('#fond .centre');if(c2&&c2.dataset.normal){c2.innerHTML=c2.dataset.normal;delete c2.dataset.normal}}
-var camIndex=0;
-function ouvrirCameras(){var l=camerasDispo();if(!l.length)return;if(document.getElementById('camv')){camIndex++;if(camIndex>=l.length){camIndex=0;finCamera();return}}else camIndex=0;montrerCamera(l[camIndex].id)}
+function iconeCam(nom){var n=(nom||'').toLowerCase(),d;
+  if(/poul|poule|coq|volaille/.test(n))d='<path d="M15 5.5a3 3 0 0 1 3 3V11a7 7 0 0 1-7 7H9.5A5.5 5.5 0 0 1 4 12.5c0-1 .6-1.9 1.5-2.3L9 12l2.5-3.5"/><path d="M18 8.3l2.6 1-2.6 1"/><path d="M14.6 5.6c-.3-1.2.4-2.3 1.4-2.6.4 1 .3 1.9-.2 2.6"/><path d="M9.5 18v3M13 18v3"/><circle cx="15.8" cy="8.2" r=".5" fill="#F2F3F5"/>';
+  else if(/portail|portillon|entr|garage/.test(n))d='<path d="M3 21V6M21 21V6M3 10c6-3.5 12-3.5 18 0M3 18h18M7.5 8.6V18M12 8V18M16.5 8.6V18"/>';
+  else if(/terrasse|jardin|piscine|transat/.test(n))d='<path d="M5 20 12.5 6h2.5M8.2 14H18l2 6M16.5 14l-3 6M4 20h4"/>';
+  else d='<rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5 21 7.5v9l-5-3"/>';
+  return '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'}
+function ouvrirCameras(){var m=document.getElementById('menucam');if(m){fermerMenuCam();return}
+  var l=camerasDispo(),bt=document.querySelector('[aria-label="Caméras"]');if(!l.length||!bt)return;
+  var h='<div id="menucam" class="menucam">';
+  l.forEach(function(c){h+='<button class="bcam" data-id="'+esc(c.id)+'" onclick="choisirCam(\''+esc(c.id)+'\')">'+iconeCam(c.nom)+'<span>'+esc(c.nom)+'</span></button>'});
+  bt.parentElement.insertAdjacentHTML('afterend',h+'</div>');
+  var r=bt.getBoundingClientRect(),f=document.getElementById('fond').getBoundingClientRect(),k=f.width/(vertical?800:1280);
+  var mm=document.getElementById('menucam');mm.style.left=((r.left-f.left)/k+r.width/k/2-55)+'px';
+  requestAnimationFrame(function(){mm.classList.add('ouvert')})}
+function fermerMenuCam(){var m=document.getElementById('menucam');if(m)m.remove()}
+function choisirCam(id){montrerCamera(id,60000);var b=document.querySelectorAll('.bcam');for(var i=0;i<b.length;i++)b[i].classList.toggle('on',b[i].dataset.id===id)}
 function aboOn(s){return (s.aboJour||0)+(s.aboStockJour||0)>0}
 function cleEcran(s){return [aboOn(s)||s.hp_me>0||s.hc_me>0,!!s.capteurOn,s.prod>=0,s.role,!!s.batOn,plages(s).length>0,s.prod>=0,JSON.stringify(affActuel())].join('|')}
 function ajuster(){var W=vertical?800:1280,H=vertical?1280:800,k=Math.min(innerWidth/W,innerHeight/H);document.getElementById('cadre').style.transform='translate(-50%,-50%) scale('+k+')';caser()}
@@ -698,8 +717,8 @@ function majEcran(s){
   else if(r<0){cs.innerHTML=f0.format(-r)+'<span class="u">W</span>';cs.className='gros vert';lib.textContent='production';pp.innerHTML=''}
   else{cs.innerHTML=f0.format(r)+'<span class="u">W</span>';cs.className='gros';lib.textContent='consommation';pp.innerHTML=affActuel().prod&&pan>=1?f0.format(pan)+'<span class="u">W</span>':''}
   var af=affActuel();
-  if(demo&&af.cam&&af.camMouv&&(af.cams||[]).length&&Date.now()-mouvDemo>40000){mouvDemo=Date.now();montrerCamera(af.cams[0])}
-  if(!demo&&af.cam&&af.camMouv&&R.mouvement){try{var mv=JSON.parse(R.mouvement());if(mv.t>mouvVu){mouvVu=mv.t;if((af.cams||[]).indexOf(mv.id)>=0)montrerCamera(mv.id)}}catch(e){}}
+  if(demo&&af.cam&&af.camMouv&&(af.cams||[]).length&&Date.now()-mouvDemo>40000){mouvDemo=Date.now();if(!document.getElementById('menucam'))montrerCamera(af.cams[0],15000)}
+  if(!demo&&af.cam&&af.camMouv&&R.mouvement){try{var mv=JSON.parse(R.mouvement());if(mv.t>mouvVu){mouvVu=mv.t;if((af.cams||[]).indexOf(mv.id)>=0&&!document.getElementById('menucam'))montrerCamera(mv.id,15000)}}catch(e){}}
   var tn=document.getElementById('tn');if(tn)tn.textContent=s.tension>0?'tension '+f1.format(s.tension)+' V':'- V';
   var tt=document.getElementById('tt'),hh=document.getElementById('hh'),thOn=affActuel().th!==false&&s.capteurOn;
   if(tt)tt.innerHTML=thOn&&s.temp!=null?f1.format(s.temp)+'<span class="thu">°C</span>':'';
