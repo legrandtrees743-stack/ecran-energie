@@ -1,5 +1,5 @@
 {
-  "web": 19,
+  "web": 20,
   "apk": 19,
   "nom": "19",
   "apkFichier": "ecran-energie.apk",
@@ -15,8 +15,9 @@
     "oxanium700.woff2"
   ],
   "nouveautes": [
-    "Correction : les compteurs ajoutaient des kWh fantômes (production qui montait la nuit)",
-    "Les bilans repartent de zéro une fois, pour effacer les valeurs fausses",
-    "Le mois et l'année de facturation changent à minuit"
+    "Page « Que voulez-vous voir » réorganisée : Général, Production, Bilans, Batterie, Caméras",
+    "Rien n'est activé par défaut sur une nouvelle installation",
+    "Réglage des caméras (affichage en cas de mouvement) — vidéo réelle à venir",
+    "Bilans corrigés (plus de kWh fantômes), facturation à minuit"
   ]
 }
