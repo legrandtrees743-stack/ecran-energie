@@ -1,6 +1,6 @@
 {
  "web": 25,
- "apk": 23,
+ "apk": 24,
  "nom": "22",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
@@ -15,10 +15,10 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
+  "Caméras : plus de fausse erreur « thread interrupted », reconnexion automatique toutes seules",
   "Caméra Poulailler retirée ; Portail et Terrasse cochées pour les alertes",
   "Caméra poulailler : si elle refuse l'abonnement, la tablette lui demande d'envoyer elle-même ses alertes",
   "Caméras : abonnement aux alertes adapté aux Tapo",
-  "Caméras : connexion aux alertes de mouvement corrigée (heure de la caméra, adresse des alertes)",
-  "Raison exacte affichée en cas d'erreur de caméra"
+  "Caméras : connexion aux alertes de mouvement corrigée (heure de la caméra, adresse des alertes)"
  ]
 }
