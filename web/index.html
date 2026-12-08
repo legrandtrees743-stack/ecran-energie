@@ -41,6 +41,11 @@ h1{margin:0;font-size:clamp(28px,3.4vw,38px);font-weight:700;letter-spacing:-.5p
 .portrait .menucam{flex-direction:row;width:auto;right:22px;left:auto !important}
 .bcam{display:flex;flex-direction:column;align-items:center;gap:4px;width:110px;padding:12px 0 10px;border-radius:22px;border:1px solid #2A2E36;background:#16181D;color:#C9CDD4;font:600 15px Inter,sans-serif}
 .bcam.on{border-color:#2FBF71;background:#13301F;color:#F2F3F5}
+.camgrand{position:absolute;left:30px;right:30px;top:150px;bottom:30px;z-index:2;background:#000;display:flex}
+.camgrand .camw{max-width:none;height:100%}
+.camgrand .camtitre{justify-content:flex-start;gap:24px}
+.grandmenu .menucam{flex-direction:row;width:auto;right:22px;left:auto !important}
+.camgrand .camv{flex:1;aspect-ratio:auto}
 .camw{width:100%;max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
 .camtitre{display:flex;justify-content:space-between;align-items:center;font-size:24px;font-weight:700;color:#F2F3F5;padding:0 6px}
 .camtitre .direct{color:#F0524F;font-size:18px;letter-spacing:1px}
@@ -386,11 +391,11 @@ var P={
      carteBat+='</div>'}
    var avecHc=modeReglage?plages(etat()).length>0:!!(saisies.avecHc&&saisies.hc&&saisies.hc.length), cams=camerasDispo();
    var carteCam='<div class="carte"><div class="groupe">Caméras</div>'+L('cam','Caméras','bouton à côté de l\'engrenage');
-   if(a.cam){carteCam+=L('camMouv','Activer en cas de mouvement','la vidéo s\'affiche 10 s à la place de la consommation');
+   if(a.cam){carteCam+=L('camGrand','Grand écran','à l\'horizontale, la vidéo prend tout l\'espace sous l\'heure');carteCam+=L('camMouv','Activer en cas de mouvement','la vidéo s\'affiche 10 s à la place de la consommation');
      if(a.camMouv){carteCam+='<div class="aide" style="padding:14px 0 4px">Caméras concernées</div>';
        if(!cams.length)carteCam+='<div class="aide" style="padding:6px 0">Aucune caméra trouvée pour l\'instant.</div>';
        cams.forEach(function(c){var on=(a.cams||[]).indexOf(c.id)>=0;
-         carteCam+='<div style="display:flex;align-items:center;gap:8px"><button class="coche'+(on?' on':'')+'" onclick="basculerCam(\''+esc(c.id)+'\')"><i>'+(on?SVG.ok('#06210F',18):'')+'</i><span>'+esc(c.nom)+'<small>Tapo · '+esc(c.ip||'')+(c.etat&&c.etat.indexOf('erreur')===0?' · '+esc(c.etat):'')+'</small></span></button>'
+         carteCam+='<div style="display:flex;align-items:center;gap:8px"><button class="coche'+(on?' on':'')+'" onclick="basculerCam(\''+esc(c.id)+'\')"><i>'+(on?SVG.ok('#06210F',18):'')+'</i><span>'+esc(c.nom)+'<small>Tapo · '+esc(c.ip||'')+etatCam(c)+'</small></span></button>'
            +'<button class="rond" style="margin:0;width:44px;height:44px;flex:none" aria-label="Retirer la caméra" onclick="retirerCam(\''+esc(c.id)+'\')">'+SVG.croix+'</button></div>'})}
      carteCam+='<button class="btn2" style="height:54px;margin-top:14px;width:100%" onclick="ajouterCamera()">Ajouter une caméra Tapo</button>'}
    carteCam+='</div>';
@@ -496,6 +501,10 @@ function camerasDispo(){
   if(!demo&&R.camerasListe){try{return JSON.parse(R.camerasListe()).map(function(c){return {id:c.id,nom:c.nom,type:'tapo',ip:c.ip,etat:c.etat}})}catch(e){return []}}
   var l=demo?[{id:'d-poul',nom:'Poulailler',type:'tapo',ip:'192.168.1.60'},{id:'d-port',nom:'Portail',type:'tapo',ip:'192.168.1.61'},{id:'d-terr',nom:'Terrasse',type:'tapo',ip:'192.168.1.62'}]:[];
   return l.concat(camerasExt().map(function(c){return {id:c.id,nom:c.nom,type:'tapo',ip:c.ip}}))}
+function etatCam(c){var t='';if(c.etat==='ok')t=' · <b style="color:#7DD3A8">alertes reçues</b>';else if(c.etat==='connexion')t=' · connexion aux alertes…';
+  else if(c.etat&&c.etat.indexOf('erreur')===0)t=' · <b style="color:#F0524F">'+esc(c.etat)+'</b>';else if(!demo&&R.camerasListe)t=' · alertes non suivies (case à cocher)';
+  try{var mv=JSON.parse(R.mouvement?R.mouvement():'{}');if(mv.id===c.id&&mv.t>0){var d=new Date(mv.t);t+=' · dernier mouvement '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2)}}catch(e){}
+  return t}
 function basculerCam(id){var l=affTemp.cams||[],i=l.indexOf(id);if(i>=0)l.splice(i,1);else l.push(id);affTemp.cams=l;redessiner()}
 function retirerCam(id){if(!demo&&R.retirerCamera)R.retirerCamera(id);else ecrireLS('camerasExt',camerasExt().filter(function(c){return c.id!==id}));
   affTemp.cams=(affTemp.cams||[]).filter(function(x){return x!==id});redessiner()}
@@ -667,13 +676,17 @@ function construire(s){
 var camMinuteur=null, mouvDemo=Date.now(), mouvVu=Date.now();
 function montrerCamera(id,duree){duree=duree||15000;var c=document.querySelector('#fond .centre');if(!c)return;
   var cam=camerasDispo().filter(function(x){return x.id===id})[0]||{nom:'Caméra'};
-  if(!c.dataset.normal)c.dataset.normal=c.innerHTML;
+  var grand=affActuel().camGrand&&!vertical;document.getElementById('fond').classList.toggle('grandmenu',!!grand);
+  var gw=document.getElementById('camgrand');if(gw)gw.remove();
+  if(grand){if(c.dataset.normal){c.innerHTML=c.dataset.normal;delete c.dataset.normal}
+    document.getElementById('fond').insertAdjacentHTML('beforeend','<div id="camgrand" class="camgrand"></div>');c=document.getElementById('camgrand')}
+  else if(!c.dataset.normal)c.dataset.normal=c.innerHTML;
   c.innerHTML='<div class="camw"><div class="camtitre"><span>'+esc(cam.nom)+'</span><span class="direct">● EN DIRECT</span></div><div class="camv" id="camv"></div><div class="camtemps"><div id="camt" style="width:100%"></div></div></div>';
   var t=document.getElementById('camt');requestAnimationFrame(function(){t.style.transition='width '+(duree/1000)+'s linear';t.style.width='0%'});
   setTimeout(function(){var v=document.getElementById('camv');if(v&&!demo&&R.montrerVideo){var r=v.getBoundingClientRect(),d=window.devicePixelRatio||1;
     R.montrerVideo(id,Math.round(r.left*d),Math.round(r.top*d),Math.round(r.width*d),Math.round(r.height*d),28*d*(r.width/v.offsetWidth||1))}},60);
   clearTimeout(camMinuteur);camMinuteur=setTimeout(finCamera,duree)}
-function finCamera(){clearTimeout(camMinuteur);fermerMenuCam();try{if(R.cacherVideo)R.cacherVideo()}catch(e){}
+function finCamera(){clearTimeout(camMinuteur);fermerMenuCam();var gw=document.getElementById('camgrand');if(gw)gw.remove();try{if(R.cacherVideo)R.cacherVideo()}catch(e){}
   var c2=document.querySelector('#fond .centre');if(c2&&c2.dataset.normal){c2.innerHTML=c2.dataset.normal;delete c2.dataset.normal}}
 function iconeCam(nom){var n=(nom||'').toLowerCase(),d;
   if(/poul|poule|coq|volaille/.test(n))d='<path d="M15 5.5a3 3 0 0 1 3 3V11a7 7 0 0 1-7 7H9.5A5.5 5.5 0 0 1 4 12.5c0-1 .6-1.9 1.5-2.3L9 12l2.5-3.5"/><path d="M18 8.3l2.6 1-2.6 1"/><path d="M14.6 5.6c-.3-1.2.4-2.3 1.4-2.6.4 1 .3 1.9-.2 2.6"/><path d="M9.5 18v3M13 18v3"/><circle cx="15.8" cy="8.2" r=".5" fill="#F2F3F5"/>';
@@ -682,6 +695,7 @@ function iconeCam(nom){var n=(nom||'').toLowerCase(),d;
   else d='<rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5 21 7.5v9l-5-3"/>';
   return '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'}
 function ouvrirCameras(){var m=document.getElementById('menucam');if(m){fermerMenuCam();return}
+  document.getElementById('fond').classList.toggle('grandmenu',!!(affActuel().camGrand&&!vertical));
   var l=camerasDispo(),bt=document.querySelector('[aria-label="Caméras"]');if(!l.length||!bt)return;
   var h='<div id="menucam" class="menucam">';
   l.forEach(function(c){h+='<button class="bcam" data-id="'+esc(c.id)+'" onclick="choisirCam(\''+esc(c.id)+'\')">'+iconeCam(c.nom)+'<span>'+esc(c.nom)+'</span></button>'});
@@ -731,7 +745,7 @@ function majEcran(s){
       +'<div style="text-align:left;line-height:1.05"><div style="font-size:30px;font-weight:700;color:'+c+'">'+f2.format(Math.max(0,m))+'</div><div style="font-size:20px;font-weight:600;color:#9AA0AA">'+f0.format(s.bat||0)+' kWh</div></div>'}
   if(pl.length){set('hpj',kwh(s.hp_j,f2,s.hp_je||0));set('hpm',kwh(s.hp_m,f1,s.hp_me||0));set('hpa',kwh(s.hp_a,fan(s.hp_a),s.hp_ae||0));set('hcj',kwh(s.hc_j,f2,s.hc_je||0));set('hcm',kwh(s.hc_m,f1,s.hc_me||0));set('hca',kwh(s.hc_a,fan(s.hc_a),s.hc_ae||0))}
   else{set('hpj',kwh(s.hp_j+s.hc_j,f2,(s.hp_je||0)+(s.hc_je||0)));set('hpm',kwh(s.hp_m+s.hc_m,f1,(s.hp_me||0)+(s.hc_me||0)));set('hpa',kwh(s.hp_a+s.hc_a,fan(s.hp_a+s.hc_a),(s.hp_ae||0)+(s.hc_ae||0)))}
-  document.getElementById('fond').className='fond'+(s.frais?'':' horsligne');
+  document.getElementById('fond').classList.toggle('horsligne',!s.frais);
   var mg=document.getElementById('msg');if(s.frais)mg.innerHTML='';else mg.innerHTML=(s.role==='s'?'tablette principale injoignable : recherche en cours…':'compteur injoignable : recherche en cours…')+(s.diag?'<div style="font-size:18px;opacity:.75;margin-top:4px;padding:0 20px">'+esc(s.diag)+'</div>':'');
   caser();
 }

@@ -1,5 +1,5 @@
 {
-  "web": 23,
+  "web": 24,
   "apk": 20,
   "nom": "20",
   "apkFichier": "ecran-energie.apk",
@@ -15,9 +15,9 @@
     "oxanium700.woff2"
   ],
   "nouveautes": [
+    "Caméras : grand écran à l'horizontale (option)",
+    "État des alertes de mouvement affiché sous chaque caméra",
     "Bouton caméra : menu déroulant avec un bouton par caméra (poule, portail, transat…)",
-    "Vidéo choisie : reste 1 minute après le dernier appui ; mouvement : 15 secondes",
-    "Caméras Tapo : vidéo en direct à côté de l'engrenage",
-    "En cas de mouvement, la vidéo remplace la consommation pendant 10 secondes"
+    "Vidéo choisie : reste 1 minute après le dernier appui ; mouvement : 15 secondes"
   ]
 }
