@@ -36,10 +36,14 @@ h1{margin:0;font-size:clamp(28px,3.4vw,38px);font-weight:700;letter-spacing:-.5p
 .coche i{width:26px;height:26px;border-radius:8px;border:2px solid #3A3E48;flex:none;display:flex;align-items:center;justify-content:center}
 .coche.on i{background:#2FBF71;border-color:#2FBF71}
 .coche small{display:block;font-size:13px;color:#9AA0AA}
-.camv{position:relative;width:100%;max-width:640px;margin:0 auto;aspect-ratio:16/9;border-radius:28px;overflow:hidden;background:#1B1E25}
+.camw{width:100%;max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.camtitre{display:flex;justify-content:space-between;align-items:center;font-size:24px;font-weight:700;color:#F2F3F5;padding:0 6px}
+.camtitre .direct{color:#F0524F;font-size:18px;letter-spacing:1px}
+.camtemps{height:6px;border-radius:3px;background:#23262D;overflow:hidden}.camtemps div{height:100%;background:#2FBF71}
+.camv{position:relative;width:100%;aspect-ratio:16/9;border-radius:28px;overflow:hidden;background:#1B1E25}
 .camv .bandeau{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:16px 22px;font-size:22px;font-weight:700;color:#F2F3F5;background:linear-gradient(#000a,#0000)}
 .camv .direct{color:#F0524F;font-size:18px;letter-spacing:1px}
-.portrait .camv{width:700px;max-width:700px}
+.portrait .camw{width:700px;max-width:700px}
 .camv .temps{position:absolute;left:0;bottom:0;height:6px;background:#2FBF71}
 .cote{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(20px,4vw,48px);align-items:start}
 .bas{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
@@ -183,11 +187,13 @@ body.endemo .page{padding-bottom:60px}
   <div class="bas" style="margin:0;justify-content:center"><button class="btn2" onclick="fermer('reinit')">Annuler</button><button class="btn" onclick="confirmerReinit()">Recommencer</button></div>
 </div></div>
 
-<div class="voile" id="camajout"><div class="boite" style="gap:16px">
-  <h2 style="margin:0">Ajouter une caméra externe</h2>
-  <label class="chp">Nom<input class="champ" id="camv-nom" placeholder="Garage"></label>
-  <label class="chp">Adresse du flux vidéo<input class="champ" id="camv-url" autocapitalize="off" spellcheck="false" placeholder="rtsp://utilisateur:motdepasse@192.168.1.50:554/stream1"></label>
-  <div class="aide">Elle se trouve dans la notice ou l'appli de la caméra (flux RTSP).</div><div class="err" id="camv-err"></div>
+<div class="voile" id="camajout"><div class="boite" style="gap:14px">
+  <h2 style="margin:0">Ajouter une caméra Tapo</h2>
+  <label class="chp">Nom<input class="champ" id="camv-nom" placeholder="Entrée"></label>
+  <label class="chp">Adresse IP<input class="champ" id="camv-ip" inputmode="decimal" placeholder="192.168.1.45"></label>
+  <label class="chp">Identifiant du compte caméra<input class="champ" id="camv-u" autocapitalize="off" spellcheck="false"></label>
+  <label class="chp">Mot de passe du compte caméra<input class="champ" id="camv-p" type="password" autocapitalize="off" spellcheck="false"></label>
+  <div class="aide">Dans l'appli Tapo : réglages de la caméra → Paramètres avancés → Compte de la caméra.</div><div class="err" id="camv-err"></div>
   <div class="bas" style="margin:0;justify-content:center"><button class="btn2" onclick="fermer('camajout')">Annuler</button><button class="btn" onclick="validerCamera()">Ajouter</button></div></div></div>
 <div class="voile" id="majv"><div class="boite">
   <div class="grosrond" style="background:#1E2230;width:96px;height:96px"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#A9B4D8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></div>
@@ -379,8 +385,9 @@ var P={
      if(a.camMouv){carteCam+='<div class="aide" style="padding:14px 0 4px">Caméras concernées</div>';
        if(!cams.length)carteCam+='<div class="aide" style="padding:6px 0">Aucune caméra trouvée pour l\'instant.</div>';
        cams.forEach(function(c){var on=(a.cams||[]).indexOf(c.id)>=0;
-         carteCam+='<button class="coche'+(on?' on':'')+'" onclick="basculerCam(\''+esc(c.id)+'\')"><i>'+(on?SVG.ok('#06210F',18):'')+'</i><span>'+esc(c.nom)+'<small>'+(c.type==='tuya'?'Smart Life':'caméra externe')+'</small></span></button>'})}
-     carteCam+='<button class="btn2" style="height:54px;margin-top:14px;width:100%" onclick="ajouterCamera()">Ajouter une caméra externe</button>'}
+         carteCam+='<div style="display:flex;align-items:center;gap:8px"><button class="coche'+(on?' on':'')+'" onclick="basculerCam(\''+esc(c.id)+'\')"><i>'+(on?SVG.ok('#06210F',18):'')+'</i><span>'+esc(c.nom)+'<small>Tapo · '+esc(c.ip||'')+(c.etat&&c.etat.indexOf('erreur')===0?' · '+esc(c.etat):'')+'</small></span></button>'
+           +'<button class="rond" style="margin:0;width:44px;height:44px;flex:none" aria-label="Retirer la caméra" onclick="retirerCam(\''+esc(c.id)+'\')">'+SVG.croix+'</button></div>'})}
+     carteCam+='<button class="btn2" style="height:54px;margin-top:14px;width:100%" onclick="ajouterCamera()">Ajouter une caméra Tapo</button>'}
    carteCam+='</div>';
    return (modeReglage?'':(sec?barre(2,2):barre(5)))+titre('Que voulez-vous voir à l\'écran ?','Touchez une ligne pour l\'afficher ou la masquer. Modifiable plus tard avec l\'engrenage.')
    +'<div class="grilleA">'
@@ -480,16 +487,21 @@ function nombre(v){v=String(v==null?'':v).replace(',','.').replace(/[^0-9.]/g,''
 function lireBat(){if(!batTemp)return;var a=document.getElementById('f-bat'),b=document.getElementById('f-bhp'),c=document.getElementById('f-bhc');
   if(a)batTemp.bat=a.value;if(b)batTemp.batPrixHp=b.value;if(c)batTemp.batPrixHc=c.value;var d=document.getElementById('f-babo');if(d)batTemp.aboStockJour=d.value;var g=document.getElementById('f-bcm');if(g)batTemp.consoMois=g.value}
 function camerasExt(){return lireLS('camerasExt',[])}
-function camerasDispo(){var s=etat(),l=(s.cameras||[]).map(function(c){return {id:c.id,nom:c.nom,type:'tuya'}});
-  if(demo&&!l.length)l=[{id:'t-entree',nom:'Entrée',type:'tuya'},{id:'t-jardin',nom:'Jardin',type:'tuya'}];
-  return l.concat(camerasExt().map(function(c){return {id:c.id,nom:c.nom,type:'ext'}}))}
+function camerasDispo(){
+  if(!demo&&R.camerasListe){try{return JSON.parse(R.camerasListe()).map(function(c){return {id:c.id,nom:c.nom,type:'tapo',ip:c.ip,etat:c.etat}})}catch(e){return []}}
+  var l=demo?[{id:'t-entree',nom:'Entrée',type:'tapo',ip:'192.168.1.60'},{id:'t-jardin',nom:'Jardin',type:'tapo',ip:'192.168.1.61'}]:[];
+  return l.concat(camerasExt().map(function(c){return {id:c.id,nom:c.nom,type:'tapo',ip:c.ip}}))}
 function basculerCam(id){var l=affTemp.cams||[],i=l.indexOf(id);if(i>=0)l.splice(i,1);else l.push(id);affTemp.cams=l;redessiner()}
-function ajouterCamera(){document.getElementById('camv-nom').value='';document.getElementById('camv-url').value='';document.getElementById('camv-err').textContent='';document.getElementById('camajout').style.display='flex'}
-function validerCamera(){var n=document.getElementById('camv-nom').value.trim(),u=document.getElementById('camv-url').value.trim();
-  if(!n)return document.getElementById('camv-err').textContent='Donnez un nom à la caméra.';
-  if(!/^(rtsp|https?):\/\//i.test(u))return document.getElementById('camv-err').textContent='L\'adresse commence par rtsp:// ou http://';
-  var l=camerasExt(),id='x'+Date.now();l.push({id:id,nom:n,url:u});ecrireLS('camerasExt',l);
+function retirerCam(id){if(!demo&&R.retirerCamera)R.retirerCamera(id);else ecrireLS('camerasExt',camerasExt().filter(function(c){return c.id!==id}));
+  affTemp.cams=(affTemp.cams||[]).filter(function(x){return x!==id});redessiner()}
+function ajouterCamera(){['camv-nom','camv-ip','camv-u','camv-p'].forEach(function(i){document.getElementById(i).value=''});document.getElementById('camv-err').textContent='';document.getElementById('camajout').style.display='flex'}
+function validerCamera(){var g=function(i){return document.getElementById(i).value.trim()},n=g('camv-nom'),ip=g('camv-ip'),u=g('camv-u'),pw=document.getElementById('camv-p').value,e=document.getElementById('camv-err');
+  if(!n)return e.textContent='Donnez un nom à la caméra.';
+  if(!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip))return e.textContent='L\'adresse IP ressemble à 192.168.1.45 (dans l\'appli Tapo : infos de l\'appareil).';
+  if(u.length<6||pw.length<6)return e.textContent='Identifiant et mot de passe du « compte de la caméra » (6 caractères minimum).';
+  var id;if(!demo&&R.ajouterCamera)id=R.ajouterCamera(n,ip,u,pw);else{var l=camerasExt();id='x'+Date.now();l.push({id:id,nom:n,ip:ip});ecrireLS('camerasExt',l)}
   (affTemp.cams=affTemp.cams||[]).push(id);fermer('camajout');redessiner()}
+function appliquerCameras(){try{var a=affActuel();if(!demo&&R.surveillerCameras)R.surveillerCameras(JSON.stringify(a.cam&&a.camMouv?(a.cams||[]):[]))}catch(e){}}
 function valAffichage(){lireBat();var sec=saisies.role==='s'||etat().role==='s';
   if(!sec&&batTemp.batOn){var n=nombre(batTemp.bat),p1=nombre(batTemp.batPrixHp),p2=nombre(batTemp.batPrixHc);
     if(n<0)return erreurChamp('Indiquez ce que contient la batterie, en kWh (0 si vous ne savez pas encore).');
@@ -501,6 +513,7 @@ function valAffichage(){lireBat();var sec=saisies.role==='s'||etat().role==='s';
     M().reglages(JSON.stringify({batOn:true,bat:n,batPrixHp:p1,batPrixHc:p2,aboStockJour:ps,consoMois:cm}))}
   else if(!sec)M().reglages(JSON.stringify({batOn:false}));
   if(demo)affDemo=affTemp;else{aff=affTemp;ecrireLS('affichage',aff)}
+  appliquerCameras();
   if(modeReglage){modeReglage=false;fermerReglages();return}
   M().terminer()}
 function enregistrerHc(){if(valHcSeul()===false)return;var hc=saisies.avecHc?saisies.hc.map(function(r){return [minutes(r[0]),minutes(r[1])]}):[];
@@ -616,6 +629,7 @@ function couleurBat(p){return p>=90?'#1E9E57':p>=50?'#7DD3A8':p>=25?'#F5A142':'#
 function dureeBat(j){if(!(j>0))return 'vide';if(j<1)return 'moins d\'un jour';if(j<14)return Math.round(j)+' jour'+(Math.round(j)>1?'s':'');return Math.round(j/7)+' semaines'}
 var sensApplique=null;
 function construire(s){
+  if(document.getElementById('camv'))finCamera();
   var a=affActuel(),avecHc=plages(s).length>0,sec=s.role==='s';
   if(a.sens!==sensApplique){sensApplique=a.sens;try{M().orientation(a.sens||'auto')}catch(e){}}
   vertical=window.innerHeight>window.innerWidth;
@@ -645,13 +659,19 @@ function construire(s){
   hr.addEventListener('touchstart',deb);hr.addEventListener('mousedown',deb);
   hr.addEventListener('touchend',function(){t0=0});hr.addEventListener('mouseup',function(){t0=0});
 }
-var camMinuteur=null, mouvDemo=Date.now();
-function montrerCamera(nom){var c=document.querySelector('#fond .centre');if(!c)return;
+var camMinuteur=null, mouvDemo=Date.now(), mouvVu=Date.now();
+function montrerCamera(id){var c=document.querySelector('#fond .centre');if(!c)return;
+  var cam=camerasDispo().filter(function(x){return x.id===id})[0]||{nom:'Caméra'};
   if(!c.dataset.normal)c.dataset.normal=c.innerHTML;
-  c.innerHTML='<div class="camv"><div class="bandeau"><span>'+esc(nom||'Caméra')+'</span><span class="direct">● EN DIRECT</span></div><div class="temps" id="camt" style="width:100%"></div></div>';
+  c.innerHTML='<div class="camw"><div class="camtitre"><span>'+esc(cam.nom)+'</span><span class="direct">● EN DIRECT</span></div><div class="camv" id="camv"></div><div class="camtemps"><div id="camt" style="width:100%"></div></div></div>';
   var t=document.getElementById('camt');requestAnimationFrame(function(){t.style.transition='width 10s linear';t.style.width='0%'});
-  clearTimeout(camMinuteur);camMinuteur=setTimeout(function(){var c2=document.querySelector('#fond .centre');if(c2&&c2.dataset.normal){c2.innerHTML=c2.dataset.normal;delete c2.dataset.normal}},10000)}
-function ouvrirCameras(){var l=camerasDispo(),sel=affActuel().cams||[];var c=l.filter(function(x){return sel.indexOf(x.id)>=0})[0]||l[0];montrerCamera(c?c.nom:'Caméra')}
+  setTimeout(function(){var v=document.getElementById('camv');if(v&&!demo&&R.montrerVideo){var r=v.getBoundingClientRect(),d=window.devicePixelRatio||1;
+    R.montrerVideo(id,Math.round(r.left*d),Math.round(r.top*d),Math.round(r.width*d),Math.round(r.height*d),28*d*(r.width/v.offsetWidth||1))}},60);
+  clearTimeout(camMinuteur);camMinuteur=setTimeout(finCamera,10000)}
+function finCamera(){clearTimeout(camMinuteur);try{if(R.cacherVideo)R.cacherVideo()}catch(e){}
+  var c2=document.querySelector('#fond .centre');if(c2&&c2.dataset.normal){c2.innerHTML=c2.dataset.normal;delete c2.dataset.normal}}
+var camIndex=0;
+function ouvrirCameras(){var l=camerasDispo();if(!l.length)return;if(document.getElementById('camv')){camIndex++;if(camIndex>=l.length){camIndex=0;finCamera();return}}else camIndex=0;montrerCamera(l[camIndex].id)}
 function aboOn(s){return (s.aboJour||0)+(s.aboStockJour||0)>0}
 function cleEcran(s){return [aboOn(s)||s.hp_me>0||s.hc_me>0,!!s.capteurOn,s.prod>=0,s.role,!!s.batOn,plages(s).length>0,s.prod>=0,JSON.stringify(affActuel())].join('|')}
 function ajuster(){var W=vertical?800:1280,H=vertical?1280:800,k=Math.min(innerWidth/W,innerHeight/H);document.getElementById('cadre').style.transform='translate(-50%,-50%) scale('+k+')';caser()}
@@ -677,7 +697,9 @@ function majEcran(s){
   else if(r<0&&!affActuel().prod){cs.innerHTML=f0.format(0)+'<span class="u">W</span>';cs.className='gros';lib.textContent='consommation';pp.innerHTML=''}
   else if(r<0){cs.innerHTML=f0.format(-r)+'<span class="u">W</span>';cs.className='gros vert';lib.textContent='production';pp.innerHTML=''}
   else{cs.innerHTML=f0.format(r)+'<span class="u">W</span>';cs.className='gros';lib.textContent='consommation';pp.innerHTML=affActuel().prod&&pan>=1?f0.format(pan)+'<span class="u">W</span>':''}
-  var af=affActuel();if(demo&&af.cam&&af.camMouv&&(af.cams||[]).length&&Date.now()-mouvDemo>40000){mouvDemo=Date.now();ouvrirCameras()}
+  var af=affActuel();
+  if(demo&&af.cam&&af.camMouv&&(af.cams||[]).length&&Date.now()-mouvDemo>40000){mouvDemo=Date.now();montrerCamera(af.cams[0])}
+  if(!demo&&af.cam&&af.camMouv&&R.mouvement){try{var mv=JSON.parse(R.mouvement());if(mv.t>mouvVu){mouvVu=mv.t;if((af.cams||[]).indexOf(mv.id)>=0)montrerCamera(mv.id)}}catch(e){}}
   var tn=document.getElementById('tn');if(tn)tn.textContent=s.tension>0?'tension '+f1.format(s.tension)+' V':'- V';
   var tt=document.getElementById('tt'),hh=document.getElementById('hh'),thOn=affActuel().th!==false&&s.capteurOn;
   if(tt)tt.innerHTML=thOn&&s.temp!=null?f1.format(s.temp)+'<span class="thu">°C</span>':'';
@@ -708,6 +730,7 @@ function confirmerReinit(){fermer('reinit');M().reinitialiser();if(demo){demo=fa
 window.addEventListener('resize',function(){if(enEcran)construire(etat())});
 
 // ======================= DEMARRAGE =======================
+appliquerCameras();
 (function(){var s=etat();if(s.phase==='ecran'){ouvrirEcran();majEcran(s)}else aller('accueil')})();
 setInterval(suivre,1000);
 </script></body></html>
