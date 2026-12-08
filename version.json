@@ -1,7 +1,7 @@
 {
   "web": 24,
-  "apk": 21,
-  "nom": "21",
+  "apk": 22,
+  "nom": "22",
   "apkFichier": "ecran-energie.apk",
   "fichiers": [
     "index.html",
@@ -15,8 +15,8 @@
     "oxanium700.woff2"
   ],
   "nouveautes": [
+    "Caméras : abonnement aux alertes adapté aux Tapo",
     "Caméras : connexion aux alertes de mouvement corrigée (heure de la caméra, adresse des alertes)",
-    "Raison exacte affichée en cas d'erreur de caméra",
-    "Option grand écran à l'horizontale"
+    "Raison exacte affichée en cas d'erreur de caméra"
   ]
 }
