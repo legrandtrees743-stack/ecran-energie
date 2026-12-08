@@ -1,22 +1,23 @@
 {
-  "web": 24,
-  "apk": 22,
-  "nom": "22",
-  "apkFichier": "ecran-energie.apk",
-  "fichiers": [
-    "index.html",
-    "qrcode.js",
-    "inter400.woff2",
-    "inter600.woff2",
-    "inter700.woff2",
-    "rajdhani.woff2",
-    "oxanium.woff2",
-    "rajdhani700.woff2",
-    "oxanium700.woff2"
-  ],
-  "nouveautes": [
-    "Caméras : abonnement aux alertes adapté aux Tapo",
-    "Caméras : connexion aux alertes de mouvement corrigée (heure de la caméra, adresse des alertes)",
-    "Raison exacte affichée en cas d'erreur de caméra"
-  ]
+ "web": 24,
+ "apk": 23,
+ "nom": "22",
+ "apkFichier": "ecran-energie.apk",
+ "fichiers": [
+  "index.html",
+  "qrcode.js",
+  "inter400.woff2",
+  "inter600.woff2",
+  "inter700.woff2",
+  "rajdhani.woff2",
+  "oxanium.woff2",
+  "rajdhani700.woff2",
+  "oxanium700.woff2"
+ ],
+ "nouveautes": [
+  "Caméra poulailler : si elle refuse l'abonnement, la tablette lui demande d'envoyer elle-même ses alertes",
+  "Caméras : abonnement aux alertes adapté aux Tapo",
+  "Caméras : connexion aux alertes de mouvement corrigée (heure de la caméra, adresse des alertes)",
+  "Raison exacte affichée en cas d'erreur de caméra"
+ ]
 }
