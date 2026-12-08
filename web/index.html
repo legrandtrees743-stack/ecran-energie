@@ -494,7 +494,7 @@ function lireBat(){if(!batTemp)return;var a=document.getElementById('f-bat'),b=d
 function camerasExt(){return lireLS('camerasExt',[])}
 function camerasDispo(){
   if(!demo&&R.camerasListe){try{return JSON.parse(R.camerasListe()).map(function(c){return {id:c.id,nom:c.nom,type:'tapo',ip:c.ip,etat:c.etat}})}catch(e){return []}}
-  var l=demo?[{id:'t-entree',nom:'Entrée',type:'tapo',ip:'192.168.1.60'},{id:'t-jardin',nom:'Jardin',type:'tapo',ip:'192.168.1.61'}]:[];
+  var l=demo?[{id:'d-poul',nom:'Poulailler',type:'tapo',ip:'192.168.1.60'},{id:'d-port',nom:'Portail',type:'tapo',ip:'192.168.1.61'},{id:'d-terr',nom:'Terrasse',type:'tapo',ip:'192.168.1.62'}]:[];
   return l.concat(camerasExt().map(function(c){return {id:c.id,nom:c.nom,type:'tapo',ip:c.ip}}))}
 function basculerCam(id){var l=affTemp.cams||[],i=l.indexOf(id);if(i>=0)l.splice(i,1);else l.push(id);affTemp.cams=l;redessiner()}
 function retirerCam(id){if(!demo&&R.retirerCamera)R.retirerCamera(id);else ecrireLS('camerasExt',camerasExt().filter(function(c){return c.id!==id}));
