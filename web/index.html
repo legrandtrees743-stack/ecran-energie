@@ -16,7 +16,7 @@ button{font-family:inherit;cursor:pointer}
 input{-webkit-user-select:text;user-select:text}
 
 /* ================= REGLAGES (style appli) ================= */
-#install{position:fixed;inset:0;overflow-y:auto;font-family:'Inter',sans-serif;font-size:20px;background:#0B0C0F}
+#install{position:fixed;top:0;right:0;bottom:0;left:0;overflow-y:auto;font-family:'Inter',sans-serif;font-size:20px;background:#0B0C0F}
 .page{min-height:100%;max-width:1180px;margin:0 auto;padding:clamp(22px,4vw,48px) clamp(18px,6vw,96px);display:flex;flex-direction:column;gap:30px;
   opacity:0;transform:translateY(14px);transition:opacity .35s,transform .35s}
 .page.visible{opacity:1;transform:none}
@@ -46,6 +46,7 @@ h1{margin:0;font-size:clamp(28px,3.4vw,38px);font-weight:700;letter-spacing:-.5p
 .camgrand .camtitre{justify-content:flex-start;gap:24px}
 .grandmenu .menucam{flex-direction:row;width:auto;right:22px;left:auto !important}
 .camgrand .camv{flex:1;aspect-ratio:auto}
+@supports not (aspect-ratio:1/1){.camv{height:0;padding-top:56.25%}.camgrand .camv{height:auto;padding-top:0}}
 .camw{width:100%;max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
 .camtitre{display:flex;justify-content:space-between;align-items:center;font-size:24px;font-weight:700;color:#F2F3F5;padding:0 6px}
 .camtitre .direct{color:#F0524F;font-size:18px;letter-spacing:1px}
@@ -123,7 +124,7 @@ body.endemo .page{padding-bottom:60px}
 }
 
 /* ================= ECRAN ENERGIE ================= */
-#ecran{position:fixed;inset:0;display:none;background:#000;opacity:0;transition:opacity 1.2s;font-family:'Rajdhani',sans-serif;color:#F2F3F5}
+#ecran{position:fixed;top:0;right:0;bottom:0;left:0;display:none;background:#000;opacity:0;transition:opacity 1.2s;font-family:'Rajdhani',sans-serif;color:#F2F3F5}
 #cadre{position:absolute;left:50%;top:50%;transform-origin:center center}
 .fond{position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;text-align:center}
 .heure{font-family:'Oxanium','Rajdhani',sans-serif;font-weight:700;line-height:1;color:#F2F3F5;letter-spacing:2px}
@@ -179,7 +180,7 @@ body.endemo .page{padding-bottom:60px}
 .portrait .col .titre{font-size:32px;margin-bottom:4px}.portrait .col .t{font-size:24px;margin-top:16px}.portrait .col .k{font-size:48px}
 
 /* fenetres par-dessus (jumelage, reinitialisation) */
-.voile{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;z-index:9;font-family:'Inter',sans-serif;padding:20px}
+.voile{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;z-index:9;font-family:'Inter',sans-serif;padding:20px}
 .boite{background:#16181D;border:1px solid #2A2D35;border-radius:28px;padding:36px 40px;text-align:center;max-width:94vw;max-height:94vh;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:20px}
 .boite h2{margin:0;font-size:30px}
 .qr{width:240px;height:240px;background:#F2F3F5;border-radius:20px;padding:16px;display:flex;align-items:center;justify-content:center}
@@ -224,6 +225,11 @@ body.endemo .page{padding-bottom:60px}
 </div></div>
 
 <script src="qrcode.js"></script>
+<script>
+// si un script plante, on l'affiche au lieu d'un ecran noir
+window.onerror=function(m,src,l,c){try{console.log('ERREUR '+m+' ligne '+l+':'+c);var d=document.getElementById('erreurjs');if(!d){d=document.createElement('div');d.id='erreurjs';d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99;background:#400;color:#fff;font:16px sans-serif;padding:10px';document.body.appendChild(d)}d.textContent='Erreur : '+m+' (ligne '+l+')'}catch(e){}};
+console.log('page chargee '+innerWidth+'x'+innerHeight+' '+navigator.userAgent);
+</script>
 <script>
 // ======================= PONTS =======================
 // R : l'appli Android (ou une simulation quand on ouvre la page dans un navigateur)
@@ -690,7 +696,7 @@ var tailleCadre='';
 function ajuster(){var iw=window.innerWidth||document.documentElement.clientWidth,ih=window.innerHeight||document.documentElement.clientHeight;
   if(!(iw>50&&ih>50)){tailleCadre='';return}            // la vue n'a pas encore sa taille : on reessaie a la prochaine seconde
   tailleCadre=iw+'x'+ih;var W=vertical?800:1280,H=vertical?1280:800,k=Math.min(iw/W,ih/H);
-  var c=document.getElementById('cadre');c.style.transform='translate(-50%,-50%) scale('+k+')';caser()}
+  var c=document.getElementById('cadre');c.style.left=(iw/2)+'px';c.style.top=(ih/2)+'px';c.style.transform='translate(-50%,-50%) scale('+k+')';caser()}
 /** Verifie chaque seconde que tout l'ecran est visible (taille de la tablette, rotation, chargement lent) et recadre sinon. */
 function verifierCadre(s){var iw=window.innerWidth||document.documentElement.clientWidth,ih=window.innerHeight||document.documentElement.clientHeight;
   if(!(iw>50&&ih>50))return;
@@ -760,6 +766,8 @@ window.addEventListener('resize',function(){if(enEcran)construire(etat())});
   l.forEach(function(c){if(/poulailler/i.test(c.nom||''))R.retirerCamera(c.id);else garde.push(c.id)});
   aff.cams=garde;ecrireLS('affichage',aff);ecrireLS('menagePoul',true)}catch(e){}})();
 appliquerCameras();
-(function(){var s=etat();if(s.phase==='ecran'){ouvrirEcran();majEcran(s)}else aller('accueil')})();
+setTimeout(function(){try{var c=document.getElementById('cadre').getBoundingClientRect(),e=document.getElementById('ecran'),s2=etat();
+  console.log('diag ecran display='+e.style.display+' opacity='+getComputedStyle(e).opacity+' cadre='+Math.round(c.left)+','+Math.round(c.top)+','+Math.round(c.width)+'x'+Math.round(c.height)+' fond='+document.getElementById('fond').innerHTML.length+' install='+getComputedStyle(install).display+' frais='+s2.frais+' conso='+s2.conso+' diag='+s2.diag+' cles='+Object.keys(s2).length)}catch(x){console.log('diag erreur '+x)}},4000);
+(function(){var s=etat();console.log('demarrage phase='+s.phase+' role='+s.role);if(s.phase==='ecran'){ouvrirEcran();majEcran(s)}else aller('accueil')})();
 setInterval(suivre,1000);
 </script></body></html>
