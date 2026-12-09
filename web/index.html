@@ -568,6 +568,8 @@ function maj(t){return t.charAt(0).toUpperCase()+t.slice(1)}
 var enEcran=false, majVue=false;
 function suivre(){
   var s=etat();
+  // nouvelles pages telechargees : appliquees tout de suite sur l'accueil aussi (rien n'est en cours de saisie)
+  if(!enReglages&&s.phase==='accueil'&&(pageActuelle==='accueil'||pageActuelle==='')&&R.majWebPrete&&R.majWebPrete()){R.rechargerWeb();return}
   if(enReglages){if(pageActuelle==='capteur')majCapteur();return}
   if(s.phase==='ecran'){if(!enEcran)ouvrirEcran();majEcran(s);if(R.majWebPrete&&R.majWebPrete()){R.rechargerWeb();return}if(!(R.majSilencieuse&&R.majSilencieuse()))proposerMaj(s);return}
   if(enEcran)fermerEcran();
