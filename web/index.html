@@ -614,10 +614,12 @@ function proposerMaj(s,force){if(!s.maj||(majVue&&!force))return;majVue=true;var
   document.getElementById('majv').style.display='flex'}
 function installerMaj(){M().installerMaj();var st=document.getElementById('majStatut');st.textContent='Téléchargement…';
   var n=0,t=setInterval(function(){var s=etat(),x=s.majStatut||'';n++;
-    if(x==='autoriser')st.textContent='Autorisez « Écran énergie » à installer des applis, revenez ici puis touchez à nouveau Installer.';
-    else if(x==='confirmation')st.textContent='Confirmez l\'installation dans la fenêtre d\'Android.';
+    if(x==='autoriser')st.textContent='Autorisez « Écran énergie » à installer des applis puis revenez ici : l\'installation continue toute seule.';
+    else if(x==='telechargement')st.textContent='Téléchargement…';
+    else if(x==='confirmation')st.textContent='Confirmez l\'installation dans la fenêtre d\'Android (si Play Protect demande, choisissez « Installer quand même »). L\'écran redémarre tout seul ensuite.';
+    else if(x==='installée')st.textContent='Mise à jour installée, redémarrage…';
     else if(x.indexOf('erreur')===0)st.textContent=x;
-    if(n>120||x==='confirmation'||x==='autoriser'||x.indexOf('erreur')===0)clearInterval(t)},1000)}
+    if(n>600||x.indexOf('erreur')===0)clearInterval(t)},1000)}
 
 // ======================= ECRAN ENERGIE =======================
 var vertical=false;
