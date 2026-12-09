@@ -1,0 +1,32 @@
+{
+ "web": 40,
+ "apk": 30,
+ "nom": "2.30",
+ "apkFichier": "ecran-energie.apk",
+ "fichiers": [
+  "index.html",
+  "qrcode.js",
+  "inter400.woff2",
+  "inter600.woff2",
+  "inter700.woff2",
+  "rajdhani.woff2",
+  "oxanium.woff2",
+  "rajdhani700.woff2",
+  "oxanium700.woff2"
+ ],
+ "nouveautes": [
+  "Nouvelle installation pas à pas (version client)"
+ ],
+ "hachages": {
+  "index.html": "367083123895f2ee69a8792be51823d9fe2e912e6de305e126d858bba0e650c2",
+  "qrcode.js": "79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c",
+  "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
+  "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
+  "inter700.woff2": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
+  "rajdhani.woff2": "23afdb9b5b89b878fab04d80cc30bf41bb4f3f7e8be88e5f16a7cc7671cdb2dc",
+  "oxanium.woff2": "8ad0e754c0e87a6f134d1e172377408bcbda29727a2bfe56e2f3fa976af1dc35",
+  "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
+  "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
+ },
+ "signature": "MEYCIQDoRqKDGv3FPrmUebNJwvclbeY146qQqtmptU4RHmc5HAIhANM5OjelUgDgu9W/pDNzL4gF6fdtEUsHLCWdYzQ7t3w7"
+}
