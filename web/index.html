@@ -524,7 +524,9 @@ function valAffichage(){lireBat();var sec=saisies.role==='s'||etat().role==='s';
     if(!(ps>=0&&ps<50))return erreurChamp('Indiquez l\'abonnement du stockage virtuel en euros par jour, par exemple 0,1302.');
     var cm=String(batTemp.consoMois||'').trim()?nombre(batTemp.consoMois):250;
     if(!(cm>=10&&cm<100000))return erreurChamp('Indiquez votre consommation moyenne par mois en kWh, par exemple 250.');
-    M().reglages(JSON.stringify({batOn:true,bat:n,batPrixHp:p1,batPrixHc:p2,aboStockJour:ps,consoMois:cm}))}
+    // la batterie n'est reecrite que si on a change le chiffre (sinon on garderait la valeur figee a l'ouverture de la page)
+    var rg={batOn:true,batPrixHp:p1,batPrixHc:p2,aboStockJour:ps,consoMois:cm};if(!batTemp.etaitOn||String(batTemp.bat).trim()!==String(batTemp.batInit).trim())rg.bat=n;
+    M().reglages(JSON.stringify(rg))}
   else if(!sec)M().reglages(JSON.stringify({batOn:false}));
   if(demo)affDemo=affTemp;else{aff=affTemp;ecrireLS('affichage',aff)}
   appliquerCameras();
@@ -555,7 +557,7 @@ function suivre(){
 function decimal(x){return x==null||x===''?'':String(Math.round(x*10000)/10000).replace('.',',')}
 var _aller=aller;aller=function(n,s){
   if(n==='affichage'){affTemp=JSON.parse(JSON.stringify(affActuel()));var e=etat();
-    batTemp={batOn:!!e.batOn,bat:e.batOn?decimal(Math.round((e.bat||0)*10)/10):'',batPrixHp:decimal(e.batPrixHp||''),batPrixHc:decimal(e.batPrixHc||''),aboStockJour:e.aboStockJour>0?decimal(e.aboStockJour):'',consoMois:decimal(e.consoMois||250)}}
+    batTemp={etaitOn:!!e.batOn,batOn:!!e.batOn,bat:e.batOn?decimal(Math.round((e.bat||0)*10)/10):'',batPrixHp:decimal(e.batPrixHp||''),batPrixHc:decimal(e.batPrixHc||''),aboStockJour:e.aboStockJour>0?decimal(e.aboStockJour):'',consoMois:decimal(e.consoMois||250)};batTemp.batInit=batTemp.bat}
   _aller(n,s)};
 
 // ======================= REGLAGES (engrenage) =======================
