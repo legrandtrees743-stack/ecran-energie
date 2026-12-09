@@ -400,7 +400,7 @@ var P={
  role:function(){var p=saisies.role==='p';return barre(2)+titre('Quel rôle pour cette tablette ?','Une seule tablette par maison lit le module. Les autres recopient son écran.')
    +'<div class="grille2">'
    +'<button class="choix'+(p?' on':'')+'" onclick="saisies.role=\'p\';redessiner()"><div class="ico v">'+SVG.eclair+'</div><div class="t">Tablette principale</div><div class="d">Elle se connecte au module. Vous entrerez les codes Tuya, les heures creuses et le prix du kWh.</div></button>'
-   +'<button class="choix'+(p?'':' on')+'" onclick="saisies.role=\'s\';redessiner()"><div class="ico b">'+SVG.ecrans+'</div><div class="t">Tablette secondaire</div><div class="d">Elle affiche le même écran que la principale. Il suffit de taper son code de duplication.</div></button>'
+   +'<button class="choix'+(p?'':' on')+'" onclick="saisies.role=\'s\';redessiner()"><div class="ico b">'+SVG.ecrans+'</div><div class="t">Tablette secondaire</div><div class="d">Elle affiche le même écran que la principale, à la maison comme à distance (téléphone). Il suffit de taper son code de duplication.</div></button>'
    +'</div>'+bas('aller(\'explic\')','valRole()')},
  codes:function(){var v=enVertical();
    var champs='<div style="display:flex;flex-direction:column;gap:24px">'
@@ -493,7 +493,7 @@ var P={
    +'<div class="err" id="e"></div></div>'+bas('aller(\'role\')','valCode()')},
  relie:function(){return '<div class="centrep"><div class="grosrond" style="background:#13301F">'+SVG.ok('#2FBF71',60)+'</div><h1>Tablette principale trouvée</h1>'
    +'<div class="sous" style="margin:0">Cette tablette affichera le même écran, en direct.</div></div>'},
- liaison:function(s){return titre('Recherche de la tablette principale','Elle doit afficher l\'écran énergie, sur le Wi-Fi de la maison.')+'<div class="carte etapes" id="liste">'+listeEtapes(s)+'</div>'},
+ liaison:function(s){return titre('Recherche de la tablette principale','Par Internet ou par le Wi-Fi de la maison.')+'<div class="carte etapes" id="liste">'+listeEtapes(s)+'</div>'},
  reglages:function(s){return pageReglages(s)},
  capteur:function(s){var h='<div style="display:flex;align-items:center;gap:18px"><button class="rond" style="margin:0" aria-label="Retour aux réglages" onclick="ouvrirReglages()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button><h1>Capteur température / humidité</h1></div>'
    +'<div class="sous" style="margin:0">L\'appli cherche les capteurs de votre compte Tuya. Choisissez ensuite le vôtre.</div><div class="cote"><div class="carte" style="display:flex;flex-direction:column;gap:18px">';
@@ -650,7 +650,8 @@ function fermerReglages(){enReglages=false;modeReglage=false;pageActuelle='';sui
 function reglagesPage(p){modeReglage=true;if(p==='hc'){var e=etat(),pl=plages(e);saisies.avecHc=pl.length>0;saisies.jourFact=e.jourFact||1;saisies.moisFact=e.moisFact||1;
     saisies.hc=pl.length?pl.map(function(r){return [hhmm(r[0]),hhmm(r[1])]}):[['22:00','06:00']]}aller(p)}
 function hhmm(m){return ('0'+Math.floor(m/60)).slice(-2)+':'+('0'+(m%60)).slice(-2)}
-function pageReglages(s){var sec=s.role==='s',h='<div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">'
+function jumInternet(){try{if(!demo&&M().jumelageInternet)M().jumelageInternet()}catch(e){}}
+function pageReglages(s){var sec=s.role==='s';if(!sec)jumInternet();var h='<div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">'
    +'<div style="display:flex;align-items:center;gap:18px"><button class="rond" style="margin:0" aria-label="Retour à l\'écran énergie" onclick="fermerReglages()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button><h1>Réglages</h1></div>'
    +'<div class="aide" style="text-align:right">Version '+esc(s.version||'')+(s.maj?' · <b style="color:#7DD3A8">mise à jour disponible</b>':' · à jour')+(M().majSilencieuse&&M().majSilencieuse()?'<br>Mises à jour automatiques':'')+'</div></div><div class="grille3">';
   if(!sec){
@@ -674,8 +675,8 @@ function pageReglages(s){var sec=s.role==='s',h='<div style="display:flex;align-
    +'<button class="appareil" onclick="reglagesPage(\'affichage\')">Données affichées<small>tension, bilans, kWh ou €, sens</small></button>'
    +(sec?'':'<button class="appareil" onclick="reglagesPage(\'hc\')">Heures creuses et facturation<small>'+(plages(s).length?plages(s).map(function(r){return hm(r[0])+'–'+hm(r[1])}).join(' · '):'aucune')+'</small></button>')+'</div>'
    +'<div class="carte" style="display:flex;flex-direction:column;gap:10px"><div class="groupe">Tablettes</div>'
-   +(sec?'<div style="font-size:19px">Tablette secondaire</div><div class="aide">Elle recopie l\'écran de la tablette principale.</div>'
-        :'<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:19px">Code de jumelage</span><span style="font:700 28px Rajdhani,sans-serif;letter-spacing:4px;white-space:nowrap">'+esc((s.code||'').slice(0,3)+' '+(s.code||'').slice(3))+'</span></div><div class="aide">À taper sur une tablette secondaire.</div>')
+   +(sec?'<div style="font-size:19px">Tablette secondaire</div><div class="aide">Elle recopie l\'écran de la tablette principale, même hors de la maison.</div>'
+        :'<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:19px">Code de jumelage</span><span style="font:700 28px Rajdhani,sans-serif;letter-spacing:4px;white-space:nowrap">'+esc((s.code||'').slice(0,3)+' '+(s.code||'').slice(3))+'</span></div><div class="aide">À taper sur une tablette secondaire ou un téléphone, même hors de la maison (dans les 15 minutes après l\'avoir affiché).</div>')
    +(M().estAccueil&&!M().estAccueil()?'<div class="aide" style="color:#F5A142;margin-top:6px">L\'écran ne se relance pas tout seul si la tablette redémarre.</div><button class="btn2" style="height:54px" onclick="M().choisirAccueil()">Démarrer avec la tablette</button>'
       :(M().estAccueil?'<div class="aide" style="color:#7DD3A8;margin-top:6px">Démarre tout seul avec la tablette.</div>':''))
    +(s.arret?'<div class="aide" style="margin-top:4px">Dernier arrêt : '+esc(s.arret)+'</div>':'')+'</div>'
@@ -852,7 +853,7 @@ function set(id,h){var e=document.getElementById(id);if(e)e.innerHTML=h}
 
 // ======================= JUMELAGE / REINITIALISATION =======================
 function codeJumelage(){var s=etat();return demo?'482715':(s.code||'------')}
-function ouvrirJumelage(){var c=codeJumelage();document.getElementById('code6').textContent=c.slice(0,3)+' '+c.slice(3);
+function ouvrirJumelage(){var c=codeJumelage();jumInternet();document.getElementById('code6').textContent=c.slice(0,3)+' '+c.slice(3);
   try{var q=qrcode(0,'M');q.addData('ECRAN-ENERGIE:'+c);q.make();document.getElementById('qr').innerHTML=q.createSvgTag(8,0)}catch(e){document.getElementById('qr').textContent=''}
   document.getElementById('jum').style.display='flex'}
 function fermer(id){document.getElementById(id).style.display='none'}
