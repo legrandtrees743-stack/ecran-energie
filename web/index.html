@@ -227,17 +227,7 @@ body.endemo .page{padding-bottom:60px}
 <script>
 // ======================= PONTS =======================
 // R : l'appli Android (ou une simulation quand on ouvre la page dans un navigateur)
-var coffreSim={statut:''};
-// hors tablette (navigateur, demo) : meme coffre chiffre que dans l'appli, ouvert avec WebCrypto
-var BLOC_COFFRE='v1.erTBD29eQLWbF9UF6sWO4w==.8YzMXXC2zwhceluX.+0QbsYzinrDMBx8MYyoGTmPyqQeHLj2X4T/yFTo3EVt8xjSEklTFd0NoZgwcroHJHRYZA6oOfv9dtkCSfliwpGWIIj+7rXsu4sBgN57h7A50gEnqosgpzYo=';
-function ouvrirCoffreNav(u,p){
-  function d(b){var t=atob(b),a=new Uint8Array(t.length);for(var i=0;i<t.length;i++)a[i]=t.charCodeAt(i);return a}
-  try{var x=BLOC_COFFRE.split('.'),enc=new TextEncoder(),c=crypto.subtle;
-    c.importKey('raw',enc.encode(u.trim().toLowerCase()+'\n'+p),'PBKDF2',false,['deriveKey'])
-    .then(function(b){return c.deriveKey({name:'PBKDF2',salt:d(x[1]),iterations:200000,hash:'SHA-1'},b,{name:'AES-GCM',length:256},false,['decrypt'])})
-    .then(function(k){return c.decrypt({name:'AES-GCM',iv:d(x[2])},k,d(x[3]))})
-    .then(function(r){var o=JSON.parse(new TextDecoder().decode(r));coffreSim={statut:'test'};setTimeout(function(){coffreSim={statut:'ok',id:o.id,secret:o.secret}},900)})
-    .catch(function(){coffreSim={statut:'mdp'}})}catch(e){coffreSim={statut:'mdp'}}}
+
 var R = window.Android || (function(){
   var s={phase:'accueil',role:'p',etapes:[],erreur:'',erreurPage:'',choix:[],hc:[],prixHp:0,prixHc:0,nom:'compteur test',ip:'192.168.1.40',code:'482715',
          conso:832,tension:226,prod:-1,frais:true,hp_j:4.12,hp_m:41.3,hp_a:412,hc_j:1.17,hc_m:12.4,hc_a:124,hp_je:0.85,hp_me:8.54,hp_ae:85.2,hc_je:0.19,hc_me:1.97,hc_ae:19.7,
@@ -250,8 +240,6 @@ var R = window.Android || (function(){
     reglages:function(j){var r=JSON.parse(j);for(var k in r)s[k]=r[k];if(r.batOn){s.batMois=(s.bat||0)/(s.consoMois||250)}},
     relier:function(c){s.phase='liaison';s.etapes=['écoute du Wi-Fi'];setTimeout(function(){s.role='s';s.phase='ecran'},2500)},
     orientation:function(){},installerMaj:function(){},
-    ouvrirCoffre:function(u,p){coffreSim={statut:'calcul'};ouvrirCoffreNav(u,p)},
-    etatCoffre:function(){return JSON.stringify(coffreSim)},
     chercherCapteur:function(){s.capteurStatut='recherche';s.capteurMessage='recherche des capteurs dans le compte…';setTimeout(function(){s.capteurStatut='choix';s.capteurChoix=[{id:'x1',nom:'Prévisions météo',temp:19.6,hum:52}]},1500)},
     choisirCapteur:function(){s.capteurStatut='ok';s.capteurOn=true;s.capteurNom='Prévisions météo';s.temp=19.6;s.hum=52},
     retirerCapteur:function(){s.capteurOn=false;delete s.temp;delete s.hum;s.capteurStatut=''}};
@@ -455,19 +443,6 @@ function commencer(d){demo=d;document.getElementById('badgeDemo').style.display=
   saisies={role:'p',id:'',secret:'',avecHc:true,hc:[['00:56','06:56'],['14:26','16:26']],prixHp:'',prixHc:'',code:'',jourFact:1,moisFact:1};
   if(d){saisies.id='demo-access-id-0001';saisies.secret='demo-secret-00000000000000000000';saisies.prixHp='0,2068';saisies.prixHc='0,1586';affDemo=null}
   M().saisie();aller('role')}
-var suiviCoffre=null;
-function connexion(){var u=document.getElementById('f-u').value.trim(),p=document.getElementById('f-mdp').value;
-  if(!u||!p)return erreurChamp('Entrez le nom d\'utilisateur et le mot de passe.');
-  var b=document.getElementById('b-cx');b.disabled=true;b.textContent='Vérification…';erreurChamp('');
-  R.ouvrirCoffre(u,p);clearInterval(suiviCoffre);
-  suiviCoffre=setInterval(function(){var c=JSON.parse(R.etatCoffre()||'{}'),bt=document.getElementById('b-cx');
-    if(c.statut==='calcul'||c.statut==='test'){if(bt)bt.textContent=c.statut==='test'?'Connexion à Tuya…':'Vérification…';return}
-    clearInterval(suiviCoffre);if(bt){bt.disabled=false;bt.textContent='Se connecter'}
-    if(c.statut==='ok'){demo=false;document.getElementById('badgeDemo').style.display='none';document.body.classList.remove('endemo');
-      saisies={role:'p',id:c.id,secret:c.secret,avecHc:true,hc:[['00:56','06:56'],['14:26','16:26']],prixHp:'',prixHc:'',code:'',jourFact:1,moisFact:1};
-      M().saisie();aller('bonjour')}
-    else if(c.statut==='mdp')erreurChamp('Nom d\'utilisateur ou mot de passe incorrect.');
-    else erreurChamp('Identifiants corrects, mais Tuya ne répond pas : '+String(c.statut||'').replace(/^tuya:/,'')+'. Vérifiez la connexion Internet.')},500)}
 function secondaireDirect(){demo=false;saisies={role:'s',id:'',secret:'',avecHc:true,hc:[],prixHp:'',prixHc:'',code:'',jourFact:1,moisFact:1};M().saisie();aller('secondaire')}
 function valRole(){if(saisies.role==='p')aller('codes');else{saisies.code='';aller('secondaire')}}
 function valCodes(){var i=document.getElementById('f-id').value.trim(),k=document.getElementById('f-secret').value.trim();
@@ -711,7 +686,18 @@ function fermerMenuCam(){var m=document.getElementById('menucam');if(m)m.remove(
 function choisirCam(id){montrerCamera(id,60000);var b=document.querySelectorAll('.bcam');for(var i=0;i<b.length;i++)b[i].classList.toggle('on',b[i].dataset.id===id)}
 function aboOn(s){return (s.aboJour||0)+(s.aboStockJour||0)>0}
 function cleEcran(s){return [aboOn(s)||s.hp_me>0||s.hc_me>0,!!s.capteurOn,s.prod>=0,s.role,!!s.batOn,plages(s).length>0,s.prod>=0,JSON.stringify(affActuel())].join('|')}
-function ajuster(){var W=vertical?800:1280,H=vertical?1280:800,k=Math.min(innerWidth/W,innerHeight/H);document.getElementById('cadre').style.transform='translate(-50%,-50%) scale('+k+')';caser()}
+var tailleCadre='';
+function ajuster(){var iw=window.innerWidth||document.documentElement.clientWidth,ih=window.innerHeight||document.documentElement.clientHeight;
+  if(!(iw>50&&ih>50)){tailleCadre='';return}            // la vue n'a pas encore sa taille : on reessaie a la prochaine seconde
+  tailleCadre=iw+'x'+ih;var W=vertical?800:1280,H=vertical?1280:800,k=Math.min(iw/W,ih/H);
+  var c=document.getElementById('cadre');c.style.transform='translate(-50%,-50%) scale('+k+')';caser()}
+/** Verifie chaque seconde que tout l'ecran est visible (taille de la tablette, rotation, chargement lent) et recadre sinon. */
+function verifierCadre(s){var iw=window.innerWidth||document.documentElement.clientWidth,ih=window.innerHeight||document.documentElement.clientHeight;
+  if(!(iw>50&&ih>50))return;
+  if((ih>iw)!==vertical){construire(s);return}
+  if(iw+'x'+ih!==tailleCadre){ajuster();return}
+  var c=document.getElementById('cadre');if(!c)return;var r=c.getBoundingClientRect();
+  if(r.left<-3||r.top<-3||r.right>iw+3||r.bottom>ih+3||(r.width<iw*0.9&&r.height<ih*0.9)){tailleCadre='';ajuster()}}
 function caser(){var els=document.querySelectorAll('.chiffres,.col .k,.ligtarif,.prodbilan .pv');for(var i=0;i<els.length;i++){var e=els[i];e.style.transform='';
   var dispo=e.parentElement.clientWidth-12,besoin=e.scrollWidth;if(e.classList.contains('k')||e.classList.contains('chiffres'))besoin=e.offsetWidth;
   if(e.classList.contains('pv'))besoin=e.scrollWidth;
@@ -720,6 +706,7 @@ function ouvrirEcran(){enEcran=true;var s=etat();install.style.display='none';va
 function fermerEcran(){enEcran=false;var e=document.getElementById('ecran');e.style.display='none';e.style.opacity=0;install.style.display='block';pageActuelle=''}
 function majEcran(s){
   var v=window.innerHeight>window.innerWidth;if(v!==vertical||document.getElementById('fond').dataset.cle!==cleEcran(s))construire(s);
+  verifierCadre(s);
   var d=new Date(),n=d.getHours()*60+d.getMinutes();
   var hr=document.getElementById('hr');if(affActuel().heure)hr.textContent=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
   var pl=plages(s);

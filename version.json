@@ -1,7 +1,7 @@
 {
- "web": 27,
- "apk": 28,
- "nom": "28",
+ "web": 28,
+ "apk": 29,
+ "nom": "29",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -15,10 +15,22 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
+  "Sécurité renforcée (pages signées, jumelage protégé par le code, appli non inspectable)",
+  "Écran toujours recadré en entier, même si la tablette charge lentement",
   "Mise à jour par le bouton : continue toute seule après l'autorisation et affiche le résultat",
   "Bilan du jour remis à zéro à minuit (comme le mois et l'année)",
-  "Réglages : enregistrer l'affichage ne réécrit plus la batterie virtuelle avec une valeur figée",
-  "Vidéo caméra fluide : son coupé à la source et lecture en direct",
-  "Caméras : les alertes de mouvement des Tapo sont maintenant reconnues et affichent la vidéo"
- ]
+  "Réglages : enregistrer l'affichage ne réécrit plus la batterie virtuelle avec une valeur figée"
+ ],
+ "hachages": {
+  "index.html": "ad1e31ed0507ccdae05e12ae67e3200eb3d1a308aaaa7aaca01e555ac7257de2",
+  "qrcode.js": "79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c",
+  "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
+  "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
+  "inter700.woff2": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
+  "rajdhani.woff2": "23afdb9b5b89b878fab04d80cc30bf41bb4f3f7e8be88e5f16a7cc7671cdb2dc",
+  "oxanium.woff2": "8ad0e754c0e87a6f134d1e172377408bcbda29727a2bfe56e2f3fa976af1dc35",
+  "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
+  "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
+ },
+ "signature": "MEUCIQDOl8tdRrQnYVwLPKKZpprXcT8nwETFnpR5AdFD4z2kbgIgGphLO8lpI9c8cyVFslnzOM/14hzsrUz5S9PKguJkOqo="
 }
