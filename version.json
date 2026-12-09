@@ -1,5 +1,5 @@
 {
- "web": 29,
+ "web": 30,
  "apk": 29,
  "nom": "29",
  "apkFichier": "ecran-energie.apk",
@@ -15,14 +15,14 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
+  "Pages de configuration aérées aussi sur les tablettes plus anciennes",
   "Écran correctement centré sur les tablettes plus anciennes (Android 7)",
   "Sécurité renforcée (pages signées, jumelage protégé par le code, appli non inspectable)",
   "Écran toujours recadré en entier, même si la tablette charge lentement",
-  "Mise à jour par le bouton : continue toute seule après l'autorisation et affiche le résultat",
-  "Bilan du jour remis à zéro à minuit (comme le mois et l'année)"
+  "Mise à jour par le bouton : continue toute seule après l'autorisation et affiche le résultat"
  ],
  "hachages": {
-  "index.html": "2f559269e3cc6f219e7a30395c5d77f99957b0722c5edd2ccfa0297bd7e61666",
+  "index.html": "61711a2c12922577d0af0ae805aa4de0fc9b6135d7ff805cdff66873f8bb9596",
   "qrcode.js": "79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c",
   "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
   "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
@@ -32,5 +32,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEUCIQC8+lfPkCWSz6vSbZJL6FU/+3rHbzZJlMrxI1eXJ8wWjgIgTfDeLDOB4jJsycSGxjLRVk62yCiRfj7kycueB/qbqUY="
+ "signature": "MEYCIQDDG8JHVxYJlg59PXwv50ow9l8uu3QvNJDJPhjwiSUOkQIhAIAlLteNl5EvHKWryDF1UY1owVdEKVbNNRnMv+YQb+N7"
 }

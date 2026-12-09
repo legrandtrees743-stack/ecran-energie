@@ -231,6 +231,46 @@ window.onerror=function(m,src,l,c){try{console.log('ERREUR '+m+' ligne '+l+':'+c
 console.log('page chargee '+innerWidth+'x'+innerHeight+' '+navigator.userAgent);
 </script>
 <script>
+// ===== Compatibilite vieilles tablettes (moteur d'affichage < Chrome 84) =====
+// "gap" des boites flex et "clamp()" n'existent pas : on les recalcule en marges et tailles fixes.
+(function(){
+  function gapOk(){try{var d=document.createElement('div');d.style.display='flex';d.style.flexDirection='column';d.style.rowGap='1px';
+    d.appendChild(document.createElement('div'));d.appendChild(document.createElement('div'));document.body.appendChild(d);var ok=d.scrollHeight===1;d.remove();return ok}catch(e){return true}}
+  function clampOk(){try{var d=document.createElement('div');d.style.width='clamp(1px,2px,3px)';return d.style.width!==''}catch(e){return true}}
+  function px(v){v=v.trim();var m;if((m=/^(-?[\d.]+)vw$/.exec(v)))return parseFloat(m[1])*innerWidth/100;if((m=/^(-?[\d.]+)vh$/.exec(v)))return parseFloat(m[1])*innerHeight/100;return parseFloat(v)||0}
+  function evalue(v){return v.replace(/clamp\(([^,()]+),([^,()]+),([^,()]+)\)/g,function(x,a,b,c){return Math.max(px(a),Math.min(px(b),px(c)))+'px'})}
+  var regles=null;
+  function lire(){regles=[];var st=document.getElementsByTagName('style');for(var k=0;k<st.length;k++){
+    var t=st[k].textContent.replace(/\/\*[\s\S]*?\*\//g,''),re=/([^{}@]+)\{([^{}]*)\}/g,m;
+    while((m=re.exec(t))){var d={},vu=false;m[2].split(';').forEach(function(x){var i=x.indexOf(':');if(i<0)return;var p=x.slice(0,i).trim(),v=x.slice(i+1).trim();
+      if(v.indexOf('!important')<0&&(/^(gap|row-gap|column-gap)$/.test(p)||v.indexOf('clamp(')>=0)){d[p]=v;vu=true}});if(vu)regles.push({sel:m[1].trim(),d:d})}}}
+  function decl(el){var o={},st=el.getAttribute('style')||'';st.split(';').forEach(function(x){var i=x.indexOf(':');if(i<0)return;var p=x.slice(0,i).trim(),v=x.slice(i+1).trim();
+    if(/^(gap|row-gap|column-gap)$/.test(p)||v.indexOf('clamp(')>=0)o[p]=v});return o}
+  function marge(c,cote,v){var k='margin'+cote;if(c.dataset['cg'+cote]===undefined){if(parseFloat(getComputedStyle(c)[k])!==0)return;c.dataset['cg'+cote]='1'}c.style[k]=v+'px'}
+  function ecarts(el,g){var r=px(evalue(g[0])),co=px(evalue(g[1]||g[0])),cs=getComputedStyle(el);
+    if(cs.display.indexOf('grid')>=0){el.style.gridRowGap=r+'px';el.style.gridColumnGap=co+'px';return}
+    if(cs.display.indexOf('flex')<0)return;var col=cs.flexDirection.indexOf('column')===0,wrap=cs.flexWrap!=='nowrap',n=0;
+    for(var i=0;i<el.children.length;i++){var c=el.children[i],cc=getComputedStyle(c);if(cc.display==='none'||cc.position==='absolute'||cc.position==='fixed')continue;
+      if(col){if(n)marge(c,'Top',r)}else if(wrap){marge(c,'Right',co);marge(c,'Bottom',r)}else{if(n)marge(c,'Left',co)}n++}}
+  function appliquer(sansGap,sansClamp){var cibles=[];
+    regles.forEach(function(R){var l;try{l=document.querySelectorAll(R.sel)}catch(e){return}for(var i=0;i<l.length;i++)cibles.push([l[i],R.d])});
+    var l=document.querySelectorAll('[style*="gap"],[style*="clamp("]');for(var i=0;i<l.length;i++)cibles.push([l[i],decl(l[i])]);
+    cibles.forEach(function(t){var el=t[0],d=t[1],g=null;for(var p in d){var v=d[p];
+      if(p==='gap')g=v.replace(/clamp\([^)]*\)/g,function(x){return evalue(x)}).split(/\s+/);
+      else if(p==='row-gap')g=[v,(g&&g[1])||v];else if(p==='column-gap')g=[(g&&g[0])||v,v];
+      else if(sansClamp)el.style.setProperty(p,evalue(v))}
+      if(g&&sansGap)ecarts(el,g)})}
+  var attente=false;
+  function lancer(){var sansGap=!gapOk(),sansClamp=!clampOk();if(!sansGap&&!sansClamp)return;
+    document.documentElement.classList.add('ancien');lire();
+    var go=function(){attente=false;try{appliquer(sansGap,sansClamp)}catch(e){console.log('compat '+e)}};
+    go();new MutationObserver(function(){if(!attente){attente=true;requestAnimationFrame(go)}}).observe(document.body,{childList:true,subtree:true});
+    addEventListener('resize',function(){requestAnimationFrame(go)});console.log('mode compatibilite : gap='+sansGap+' clamp='+sansClamp)}
+  window.__compatForce=function(){regles=null;var sansGap=true,sansClamp=true;lire();appliquer(true,true)};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',lancer);else lancer();
+})();
+</script>
+<script>
 // ======================= PONTS =======================
 // R : l'appli Android (ou une simulation quand on ouvre la page dans un navigateur)
 
