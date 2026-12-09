@@ -1,7 +1,7 @@
 {
  "web": 40,
- "apk": 30,
- "nom": "2.30",
+ "apk": 31,
+ "nom": "2.31",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -28,5 +28,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEYCIQDoRqKDGv3FPrmUebNJwvclbeY146qQqtmptU4RHmc5HAIhANM5OjelUgDgu9W/pDNzL4gF6fdtEUsHLCWdYzQ7t3w7"
+ "signature": "MEQCIFyHFqSy0ihx4ExZDEYj1TgN6TJsGkyiXt8C7bbcFWPhAiBpCRXT1GWIbyCLBebe4+jzAiGh0C/AyahsY4Nb9OI2tA=="
 }
