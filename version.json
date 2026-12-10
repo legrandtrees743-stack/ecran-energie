@@ -1,7 +1,7 @@
 {
- "web": 42,
- "apk": 33,
- "nom": "2.33",
+ "web": 44,
+ "apk": 35,
+ "nom": "2.35",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -15,12 +15,12 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
-  "Mises à jour vérifiées toutes les 10 minutes (principale) ou toutes les heures (secondaire)",
-  "Dernière vérification affichée dans l’engrenage",
-  "Écran visible à distance sur les téléphones jumelés"
+  "Onglets Conso, Chauffage, Caméras et Courbe sur la tablette principale",
+  "Courbe du jour sur la page Conso, courbes jour, mois et année",
+  "Modules Tuya affichés (lecture seule)"
  ],
  "hachages": {
-  "index.html": "ae59271fbc18ccce506995a0ddcf28de42f460f979177807d48b2104b8ca106c",
+  "index.html": "777b94778ef48de16f625f93ce36105d7c7acf8d08c92fd08641968bd0fc8160",
   "qrcode.js": "79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c",
   "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
   "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
@@ -30,5 +30,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEQCIQCCATJy0jAqZZ+rj3eaw4Fr0QI2IcRif8JGqLo22Rz5iwIfabXYLW6+Ss9t+dM6Xyp/xUusgWH2Xyj6E3w5rnkraw=="
+ "signature": "MEUCIQDRbhQTqtitBmHthL4aOpveAKU1Fa7QV99WbOsyzZRnPAIgPKqRwNaCCb594MiYoV6sQ9WNg3hX3m5PRx6cDrxeAps="
 }
