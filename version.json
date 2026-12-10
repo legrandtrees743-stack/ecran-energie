@@ -1,7 +1,7 @@
 {
- "web": 32,
- "apk": 30,
- "nom": "2.30",
+ "web": 42,
+ "apk": 33,
+ "nom": "2.33",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -15,14 +15,12 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
-  "Les nouvelles pages s’appliquent aussi tout de suite sur l’écran d’accueil",
-  "Page des heures creuses mieux espacée sur les tablettes plus anciennes",
-  "La mise à jour intégrée s’installe enfin (APK non « test »)",
-  "Pages de configuration aérées aussi sur les tablettes plus anciennes",
-  "Écran correctement centré sur les tablettes plus anciennes (Android 7)"
+  "Mises à jour vérifiées toutes les 10 minutes (principale) ou toutes les heures (secondaire)",
+  "Dernière vérification affichée dans l’engrenage",
+  "Écran visible à distance sur les téléphones jumelés"
  ],
  "hachages": {
-  "index.html": "434eac7ddc63b0c06032a73faff4675663851f56b9a03197c4fc26b90b872c80",
+  "index.html": "ae59271fbc18ccce506995a0ddcf28de42f460f979177807d48b2104b8ca106c",
   "qrcode.js": "79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c",
   "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
   "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
@@ -32,5 +30,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEQCICN1Ny7Bu1Azfo7UK8x5JlsB5TGo/omPPWzHh3q87xpJAiAS6sh10Q1FqQTkliROD8/DYnxujV4l1qEGVzkchQJ82w=="
+ "signature": "MEQCIQCCATJy0jAqZZ+rj3eaw4Fr0QI2IcRif8JGqLo22Rz5iwIfabXYLW6+Ss9t+dM6Xyp/xUusgWH2Xyj6E3w5rnkraw=="
 }

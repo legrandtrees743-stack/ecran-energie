@@ -355,63 +355,102 @@ var SVG={
   scan:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#06210F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg>',
   qr:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9AA0AA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h7v-4"/></svg>'
 };
-function barre(n,total){total=total||5;var h='<div class="barre"><div class="n">Étape '+n+' sur '+total+'</div><div class="segs" style="grid-template-columns:repeat('+total+',minmax(0,1fr))">';
+function barre(n,total){total=total||6;var h='<div class="barre"><div class="n">Étape '+n+' sur '+total+'</div><div class="segs" style="grid-template-columns:repeat('+total+',minmax(0,1fr))">';
   for(var i=0;i<total;i++)h+='<i'+(i<n?' class="ok"':'')+'></i>';return h+'</div></div>'}
 function titre(t,s){return '<div><h1>'+t+'</h1>'+(s?'<div class="sous">'+s+'</div>':'')+'</div>'}
 function bas(retour,suite,libelle){return '<div class="bas'+(retour?'':' droite')+'">'+(retour?'<button class="btn2" onclick="'+retour+'">Retour</button>':'')
   +'<button class="btn" onclick="'+suite+'">'+(libelle||'Continuer')+'</button></div>'}
 
+function enVertical(){return (window.innerHeight||0)>(window.innerWidth||0)}
+var SAISON=(function(){var m=new Date().getMonth();return m<2||m===11?'hiver':m<5?'printemps':m<8?'ete':'automne'})();
+var LOGOS={
+hiver:['#9FD4F5','<rect width="58" height="58" rx="16" fill="#0E2433"/><path d="M32 12 20 32h9l-3 15 13-21h-9l3-14z" fill="none" stroke="#9FD4F5" stroke-width="2.6" stroke-linejoin="round"/><path d="M19 13c3-2 7-2 9 0" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"/><g stroke="#DDEFFC" stroke-width="1.6" stroke-linecap="round"><path d="M45 40v10M40 45h10M41.5 41.5l7 7M48.5 41.5l-7 7"/></g>'],
+printemps:['#7FDB9A','<rect width="58" height="58" rx="16" fill="#11301B"/><path d="M30 12 18 32h9l-3 15 13-21h-9l3-14z" fill="none" stroke="#7FDB9A" stroke-width="2.6" stroke-linejoin="round"/><path d="M44 46c0-8 4-12 9-13-1 6-4 11-9 13z" fill="#7FDB9A"/><path d="M44 46c0-5-3-8-7-9 0 5 3 8 7 9z" fill="#B8EFC6"/><circle cx="14" cy="44" r="2.4" fill="#F7B6D2"/><circle cx="11" cy="40" r="1.6" fill="#F7B6D2"/>'],
+ete:['#FFC94D','<rect width="58" height="58" rx="16" fill="#33260A"/><g stroke="#FFC94D" stroke-width="2" stroke-linecap="round"><path d="M29 5v5M29 48v5M5 29h5M48 29h5M12 12l3.5 3.5M42.5 42.5 46 46M46 12l-3.5 3.5M15.5 42.5 12 46"/></g><circle cx="29" cy="29" r="15" fill="none" stroke="#FFC94D" stroke-width="2"/><path d="M31 18 23 31h6l-2 10 9-14h-6l2-9z" fill="#FFC94D"/>'],
+automne:['#F29A4A','<rect width="58" height="58" rx="16" fill="#341C0B"/><path d="M28 12 16 32h9l-3 15 13-21h-9l3-14z" fill="none" stroke="#F29A4A" stroke-width="2.6" stroke-linejoin="round"/><path d="M44 30c5 1 8 5 8 10-5 0-9-3-10-8l2-2z" fill="#E0643A"/><path d="M42 32l-4 4" stroke="#E0643A" stroke-width="1.6" stroke-linecap="round"/><path d="M40 46c3 0 6 2 6 5-3 0-6-2-6-5z" fill="#F2C14A"/>']};
+var pluieId=0;
+function arreterPluie(){pluieId++}
+function lancerPluie(){var cv=document.getElementById('pluie');if(!cv||!cv.getContext)return;var id=++pluieId,W=window.innerWidth,H=window.innerHeight,v=H>W,cx=cv.getContext('2d'),col=LOGOS[SAISON][0];
+  cv.width=W;cv.height=H;var mots=['0,42 kWh','1,8 kW','230 V','HC','HP','12,6 €','3204 W','0,1749 €','kWh','5,2','HC 0h56','€','W','2,4 kW','0,08 €'];
+  function nv(haut){return {x:Math.random()*W-20,y:haut?-30:Math.random()*H,v:.4+Math.random()*.9,t:mots[Math.random()*mots.length|0],s:(v?13:16)+Math.random()*(v?9:12),a:.06+Math.random()*.15,p:Math.random()*6}}
+  var pts=[];for(var i=0;i<(v?30:38);i++)pts.push(nv(false));
+  (function pas(){if(id!==pluieId)return;cx.clearRect(0,0,W,H);for(var i=0;i<pts.length;i++){var q=pts[i];q.y+=q.v;q.p+=.01;cx.globalAlpha=q.a;cx.fillStyle=col;cx.font='600 '+q.s+'px Inter,sans-serif';cx.fillText(q.t,q.x+Math.sin(q.p)*10,q.y);if(q.y>H+30)pts[i]=nv(true)}cx.globalAlpha=1;requestAnimationFrame(pas)})()}
 var P={
- accueil:function(){return '<div class="centrep">'
-   +'<div class="ico v" style="width:96px;height:96px;border-radius:28px">'+SVG.eclair.replace(/34/g,'52')+'</div>'
-   +'<div class="aide" style="font-size:18px;letter-spacing:2px;text-transform:uppercase;font-weight:600">Écran énergie</div>'
-   +'<h1 style="font-size:clamp(40px,5vw,60px)">Bonjour</h1>'
-   +'<div class="sous" style="margin:0;max-width:640px">Installons votre écran en quelques étapes. Comptez environ 5 minutes.</div>'
-   +'<div class="bas" style="margin:12px 0 0;justify-content:center"><button class="btn" onclick="commencer(false)">Commencer</button><button class="btn2" onclick="commencer(true)">Mode démo</button></div></div>'},
+ accueil:function(){var v=enVertical(),t=v?96:124;return '<canvas id="pluie" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none"></canvas><div class="centrep" style="position:relative;gap:'+(v?16:22)+'px">'
+   +'<svg viewBox="0 0 58 58" width="'+t+'" height="'+t+'">'+LOGOS[SAISON][1]+'</svg>'
+   +'<div class="aide" style="font-size:'+(v?15:18)+'px;letter-spacing:2px;text-transform:uppercase;font-weight:600">Écran énergie</div>'
+   +'<h1 style="font-size:'+(v?'44px':'clamp(48px,5.6vw,68px)')+'">Bonjour</h1>'
+   +'<div class="sous" style="margin:0;max-width:640px;font-size:'+(v?'18px':'22px')+'">Installons votre écran en quelques étapes.</div>'
+   +'<div class="bas" style="margin:12px 0 0;justify-content:center"><button class="btn" onclick="commencer(false)">Commencer</button></div></div>'},
+ explic:function(){var etape=function(n,t){return '<div style="display:flex;gap:14px;align-items:flex-start;font-size:19px;line-height:1.4;color:#D3D6DB"><span style="width:32px;height:32px;border-radius:50%;background:#2FBF71;color:#06210F;font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;flex:none">'+n+'</span><span>'+t+'</span></div>'};
+   var carte=function(ico,t,d){return '<div class="carte" style="display:flex;gap:16px;align-items:flex-start"><div class="ico v" style="flex:none">'+ico+'</div><div><div style="font-size:22px;font-weight:600">'+t+'</div><div class="aide" style="font-size:18px;line-height:1.45">'+d+'</div></div></div>'};
+   return barre(1)+titre('Comment ça marche','')
+   +'<div class="cote"><div style="display:flex;flex-direction:column;gap:16px">'
+   +carte(SVG.eclair,'Le module mesure','Un boîtier sur le tableau électrique suit votre consommation.')
+   +carte(SVG.ecrans,'La tablette affiche','En direct : ce que vous consommez et ce que ça coûte.')+'</div>'
+   +'<div class="carte" style="display:flex;flex-direction:column;gap:14px"><div class="groupe">À faire avant</div>'
+   +etape(1,'Installer l\'appli Smart Life sur votre téléphone')+etape(2,'Y ajouter le module : il se connecte au Wi-Fi')+etape(3,'Créer un compte Tuya et un projet')+etape(4,'Lier le compte Smart Life au projet')
+   +'<div style="background:#3A2A08;border:1.5px solid #8A6414;border-radius:18px;padding:14px 18px;display:flex;gap:12px;align-items:center;font-size:18px;color:#FFD98A">'+SVG.alerte.replace(/#[0-9A-Fa-f]{6}/g,'#FFD98A')+'<span>La tablette et le module doivent être sur le même réseau Wi-Fi.</span></div></div></div>'
+   +bas('aller(\'accueil\')','aller(\'role\')')},
  bonjour:function(){return '<div class="centrep">'
    +'<div class="ico v" style="width:96px;height:96px;border-radius:28px">'+SVG.ok('#7DD3A8',52)+'</div>'
    +'<h1 style="font-size:clamp(40px,5vw,60px)">Bonjour</h1>'
    +'<div class="sous" style="margin:0;max-width:640px">Accès vérifié. Installons votre écran en quelques étapes : heures creuses, prix du kWh, puis la tablette trouve votre compteur.</div>'
    +'<div class="bas" style="margin:12px 0 0;justify-content:center"><button class="btn" onclick="aller(\'hc\')">Commencer</button></div></div>'},
- role:function(){var p=saisies.role==='p';return barre(1)+titre('Quel rôle pour cette tablette ?','Une seule tablette par maison lit le compteur. Les autres recopient son écran.')
+ role:function(){var p=saisies.role==='p';return barre(2)+titre('Quel rôle pour cette tablette ?','Une seule tablette par maison lit le module. Les autres recopient son écran.')
    +'<div class="grille2">'
-   +'<button class="choix'+(p?' on':'')+'" onclick="saisies.role=\'p\';redessiner()"><div class="ico v">'+SVG.eclair+'</div><div class="t">Tablette principale</div><div class="d">Elle se connecte au compteur. Vous entrerez les codes Tuya, les heures creuses et le prix du kWh.</div><div class="aide">À choisir pour la première tablette</div></button>'
-   +'<button class="choix'+(p?'':' on')+'" onclick="saisies.role=\'s\';redessiner()"><div class="ico b">'+SVG.ecrans+'</div><div class="t">Tablette secondaire</div><div class="d">Elle affiche le même écran que la principale. Il suffit de scanner son QR code ou de taper son code.</div><div class="aide">Aucun code Tuya à saisir</div></button>'
-   +'</div>'+bas('aller(\'accueil\')','valRole()')},
- codes:function(){return barre(2)+titre('Codes Tuya','Ils permettent à la tablette de reconnaître votre compteur.')
-   +'<div class="cote"><div style="display:flex;flex-direction:column;gap:24px">'
-   +'<label class="chp">Access ID<input class="champ" id="f-id" autocomplete="off" autocapitalize="off" spellcheck="false" value="'+esc(saisies.id)+'"><span class="aide" style="font-weight:400">20 caractères, lettres et chiffres</span></label>'
-   +'<label class="chp">Access Secret<input class="champ" id="f-secret" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" value="'+esc(saisies.secret)+'"><span class="aide" style="font-weight:400">32 caractères. Appui long dans le champ pour coller.</span></label>'
-   +'<div class="err" id="e"></div></div>'
-   +'<div class="carte" style="display:flex;flex-direction:column;gap:16px"><div style="display:flex;align-items:center;gap:12px">'+SVG.info+'<div style="font-size:21px;font-weight:600">Où les trouver ?</div></div>'
-   +'<ol style="margin:0;padding-left:24px;font-size:18px;color:#C9CDD4;line-height:1.6"><li>Ouvrez platform.tuya.com</li><li>Cloud, puis Development</li><li>Cliquez sur votre projet</li><li>Onglet Overview : copiez les deux codes</li></ol></div></div>'
+   +'<button class="choix'+(p?' on':'')+'" onclick="saisies.role=\'p\';redessiner()"><div class="ico v">'+SVG.eclair+'</div><div class="t">Tablette principale</div><div class="d">Elle se connecte au module. Vous entrerez les codes Tuya, les heures creuses et le prix du kWh.</div></button>'
+   +'<button class="choix'+(p?'':' on')+'" onclick="saisies.role=\'s\';redessiner()"><div class="ico b">'+SVG.ecrans+'</div><div class="t">Tablette secondaire</div><div class="d">Elle affiche le même écran que la principale, à la maison comme à distance (téléphone). Il suffit de taper son code de duplication.</div></button>'
+   +'</div>'+bas('aller(\'explic\')','valRole()')},
+ codes:function(){var v=enVertical();
+   var champs='<div style="display:flex;flex-direction:column;gap:24px">'
+   +'<label class="chp">Access ID<input class="champ" id="f-id" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="20 caractères" value="'+esc(saisies.id)+'" oninput="verifCodes()"></label>'
+   +'<label class="chp">Access Secret<span style="position:relative;display:block"><input class="champ" id="f-secret" type="'+(voirSecret?'text':'password')+'" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="32 caractères" value="'+esc(saisies.secret)+'" oninput="verifCodes()" style="padding-right:64px">'
+   +'<button aria-label="Afficher ou masquer" onclick="lireCodes();voirSecret=!voirSecret;redessiner()" style="position:absolute;right:10px;top:50%;margin-top:-22px;width:44px;height:44px;background:none;border:0"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#9AA0AA" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'+(voirSecret?'':'<path d="M4 4l16 16"/>')+'</svg></button></span><span class="aide" style="font-weight:400">Appui long dans le champ pour coller.</span></label>'
+   +'<div id="verif" class="aide" style="font-size:18px;font-weight:600">'+texteVerif()+'</div><div class="err" id="e"></div></div>';
+   var aideC='<div class="carte" style="display:flex;flex-direction:column;gap:16px"><div style="display:flex;align-items:center;gap:12px">'+SVG.info+'<div style="font-size:21px;font-weight:600">Où les trouver ?</div></div>'
+   +'<ol style="margin:0;padding-left:24px;font-size:18px;color:#C9CDD4;line-height:1.6"><li>Ouvrez platform.tuya.com</li><li>Cloud, puis Development</li><li>Cliquez sur votre projet</li><li>Onglet Overview : copiez les deux codes</li></ol></div>';
+   return barre(3)+titre('Codes Tuya','Ils permettent à la tablette de reconnaître votre module.')
+   +(v?aideC+champs:'<div class="cote">'+champs+aideC+'</div>')
    +bas('aller(\'role\')','valCodes()')},
- hc:function(){var h=barre(3)+titre('Vos heures creuses','Elles sont écrites sur votre facture ou sur le compteur Linky.')+'<div class="cote"><div class="carte" style="display:flex;flex-direction:column;gap:22px'+(saisies.avecHc?'':';opacity:.35;pointer-events:none')+'">';
-   saisies.hc.forEach(function(p,i){h+='<div class="plage"><label>Début<input class="heure-in" type="time" value="'+esc(p[0])+'" onchange="saisies.hc['+i+'][0]=this.value"></label><div style="font-size:22px;color:#9AA0AA;padding-bottom:18px">à</div>'
-     +'<label>Fin<input class="heure-in" type="time" value="'+esc(p[1])+'" onchange="saisies.hc['+i+'][1]=this.value"></label><button class="rond" aria-label="Supprimer cette plage" onclick="saisies.hc.splice('+i+',1);redessiner()">'+SVG.croix+'</button></div>'});
-   h+='<button class="lien" onclick="saisies.hc.push([\'22:00\',\'06:00\']);redessiner()">+ Ajouter une plage</button></div>'
-   +'<div style="display:flex;flex-direction:column;gap:16px"><button class="option'+(saisies.avecHc?' on':'')+'" onclick="saisies.avecHc=true;redessiner()">J\'ai des heures creuses</button>'
-   +'<button class="option'+(saisies.avecHc?'':' on')+'" onclick="saisies.avecHc=false;redessiner()">Pas d\'heures creuses</button>'
-   +'<div class="aide" style="font-size:16px">Sans heures creuses, l\'écran affiche un seul bilan au lieu de deux colonnes.</div><div class="err" id="e"></div></div></div>'+carteFacturation();
+ hc:function(){var c=saisies.avecHc,h=(modeReglage?'':barre(4))+titre('Vos heures creuses','')
+   +'<div class="grille2"><button class="option'+(c===true?' on':'')+'" onclick="saisies.avecHc=true;if(!saisies.hc.length)saisies.hc=[[\'\',\'\']];redessiner()">J\'ai des heures creuses</button>'
+   +'<button class="option'+(c===false?' on':'')+'" onclick="saisies.avecHc=false;redessiner()">Pas d\'heures creuses</button></div>';
+   if(c===true){h+='<div class="carte" style="display:flex;flex-direction:column;gap:22px"><div class="aide" style="font-size:17px">Elles sont sur votre facture, à la ligne « Heures creuses », ou dans votre espace client.</div>';
+     saisies.hc.forEach(function(p,i){h+='<div class="plage"><label>Début<input class="heure-in" type="time" value="'+esc(p[0])+'" onchange="saisies.hc['+i+'][0]=this.value"></label><div style="font-size:22px;color:#9AA0AA;padding-bottom:18px">à</div>'
+       +'<label>Fin<input class="heure-in" type="time" value="'+esc(p[1])+'" onchange="saisies.hc['+i+'][1]=this.value"></label><button class="rond" aria-label="Supprimer cette plage" onclick="saisies.hc.splice('+i+',1);redessiner()">'+SVG.croix+'</button></div>'});
+     h+='<button class="lien" onclick="saisies.hc.push([\'\',\'\']);redessiner()">+ Ajouter une plage</button></div>'}
+   else if(c===false)h+='<div class="aide" style="font-size:17px">Sans heures creuses, l\'écran affiche un seul bilan au lieu de deux colonnes.</div>';
+   h+='<div class="err" id="e"></div>'+carteFacturation();
    return h+(modeReglage?bas('ouvrirReglages()','enregistrerHc()','Enregistrer'):bas('aller(\'codes\')','valHc()'))},
- prix:function(){var h=barre(4)+titre('Prix du kWh','Pour afficher vos dépenses en euros. Vous le trouvez sur votre facture.');
-   if(saisies.avecHc)h+='<div class="grille2"><div class="carte"><div class="pastille hp">Heures pleines</div><div class="prixl"><input id="f-p1" inputmode="decimal" value="'+esc(saisies.prixHp)+'"><span>€ / kWh</span></div></div>'
-     +'<div class="carte"><div class="pastille hc">Heures creuses</div><div class="prixl"><input id="f-p2" inputmode="decimal" value="'+esc(saisies.prixHc)+'"><span>€ / kWh</span></div></div></div>';
-   else h+='<div class="carte" style="max-width:560px"><div class="pastille hc" style="background:#1E2230;color:#A9B4D8">Prix unique</div><div class="prixl"><input id="f-p1" inputmode="decimal" value="'+esc(saisies.prixHp)+'"><span>€ / kWh</span></div></div>';
-   h+='<div class="carte" style="max-width:560px"><div class="pastille" style="background:#1E2230;color:#C9CDD4">Abonnement par jour (facultatif)</div><div class="prixl"><input id="f-ab" inputmode="decimal" value="'+esc(saisies.aboJour||'')+'"><span>€ / jour</span></div></div>';
-   return h+'<div class="aide" style="font-size:17px">Prix TTC. L\'abonnement est le prix d\'un jour, écrit sur la facture (nombre de jours × prix unitaire). La virgule ou le point conviennent.</div><div class="err" id="e"></div>'+bas('aller(\'hc\')','valPrix()')},
- chargement:function(s){return titre('Recherche du compteur','Laissez la tablette faire, cela peut prendre une minute.')
+ prix:function(){var v=enVertical(),b=saisies;var ch=function(id,val,ph,uni){return '<div class="prixl"><input id="'+id+'" inputmode="decimal" placeholder="'+ph+'" value="'+esc(val||'')+'" oninput="lireTarifs();majParJour()"><span>'+uni+'</span></div>'};
+   var prixC='<div class="carte" style="display:flex;flex-direction:column;gap:14px"><div class="pastille" style="background:#1E2230;color:#C9CDD4">Prix du kWh TTC</div>'
+   +(saisies.avecHc?'<div class="grille2"><div><div class="pastille hp">Heures pleines</div>'+ch('f-p1',b.prixHp,'0,2516','€ / kWh')+'</div><div><div class="pastille hc">Heures creuses</div>'+ch('f-p2',b.prixHc,'0,1836','€ / kWh')+'</div></div>':ch('f-p1',b.prixHp,'0,2516','€ / kWh'))
+   +'<div class="aide" style="font-size:16px">Sur votre facture, dans le détail de la consommation.</div></div>';
+   var aboC='<div class="carte" style="display:flex;flex-direction:column;gap:14px"><div class="pastille" style="background:#1E2230;color:#C9CDD4">Abonnement</div>'
+   +'<div class="grille2">'+ch('f-abm',b.aboMontant,'12,58','€')+ch('f-abj',b.aboJours,'30','jours')+'</div><div class="aide" style="font-size:16px" id="f-abr">'+parJour(b.aboMontant,b.aboJours,'Montant et nombre de jours écrits sur la facture.')+'</div></div>';
+   var batC='<div class="carte" style="display:flex;flex-direction:column;gap:14px'+(b.batOn?';box-shadow:inset 0 0 0 2px #1F4A66':'')+'"><button class="inter'+(b.batOn?' on':'')+'" onclick="lireTarifs();saisies.batOn=!saisies.batOn;redessiner()"><span>Batterie virtuelle<small>le surplus des panneaux est stocké et réutilisé plus tard</small></span><span class="sw"></span></button>';
+   if(b.batOn)batC+='<div class="grille2"><div><div class="pastille" style="background:#102536;color:#8EC8F2">Prix sortie HP</div>'+ch('f-bhp',b.batPrixHp,'0,0811','€ / kWh')+'</div><div><div class="pastille" style="background:#102536;color:#8EC8F2">Prix sortie HC</div>'+ch('f-bhc',b.batPrixHc,'0,0433','€ / kWh')+'</div></div>'
+     +'<div class="aide" style="font-size:16px">Abonnement stockage</div><div class="grille2">'+ch('f-bsm',b.stockMontant,'3,25','€')+ch('f-bsj',b.stockJours,'30','jours')+'</div><div class="aide" style="font-size:16px" id="f-bsr">'+parJour(b.stockMontant,b.stockJours,'')+'</div>'
+     +'<div class="grille2"><div><div class="aide" style="font-size:16px">Niveau actuel</div>'+ch('f-bat',b.bat,'0','kWh')+'</div><div><div class="aide" style="font-size:16px">Conso moyenne / mois</div>'+ch('f-bcm',b.consoMois,'250','kWh')+'</div></div>';
+   batC+='</div>';
+   return barre(5)+titre('Vos tarifs','')+(v?prixC+aboC+batC:'<div class="cote"><div style="display:flex;flex-direction:column;gap:18px">'+prixC+aboC+'</div>'+batC+'</div>')
+   +'<div class="err" id="e"></div>'+bas('aller(\'hc\')','valPrix()')},
+ chargement:function(s){return titre('Recherche du module','Laissez la tablette faire, cela peut prendre une minute.')
    +'<div class="carte etapes" id="liste">'+listeEtapes(s)+'</div><div class="prog" style="margin-top:auto"><i id="pg" style="width:'+avance(s)+'%"></i></div>'},
- choix:function(s){var h=titre('Quel compteur afficher ?','Plusieurs appareils mesurent la consommation sur ce compte.')+'<div style="display:flex;flex-direction:column;gap:14px;max-width:760px">';
+ choix:function(s){var h=titre('Quel module afficher ?','Plusieurs appareils mesurent la consommation sur ce compte.')+'<div style="display:flex;flex-direction:column;gap:14px;max-width:760px">';
    (s.choix||[]).forEach(function(c){h+='<button class="appareil" onclick="M().choisir(\''+esc(c.id)+'\')">'+esc(c.nom)+'<small>'+esc(c.produit||'')+' · '+esc(c.ip)+'</small></button>'});return h+'</div>'},
- trouve:function(s){return '<div class="centrep"><div class="grosrond" style="background:#13301F">'+SVG.ok('#2FBF71',60)+'</div><h1 style="font-size:clamp(34px,4vw,48px)">Compteur trouvé</h1>'
-   +'<div class="carte infos"><div><small>NOM</small>'+esc(s.nom)+'</div><div><small>ADRESSE</small>'+esc(s.ip)+'</div>'
+ trouve:function(s){return '<div class="centrep"><div class="grosrond" style="background:#13301F">'+SVG.ok('#2FBF71',60)+'</div><h1 style="font-size:clamp(34px,4vw,48px)">Module trouvé</h1>'
+   +'<div class="carte infos"><div><small>NOM</small>'+esc(s.nom)+'</div>'
    +(s.conso>=0?'<div><small>MESURE</small><span style="font:700 26px Rajdhani,sans-serif;color:#F0524F">'+fmt0(s.conso)+' W</span></div>':'')+'</div>'
    +'<div class="sous" style="margin:0">Dernière étape : choisir ce qui s\'affiche à l\'écran.</div><button class="btn" onclick="aller(\'affichage\')">Continuer</button></div>'},
  erreur:function(s){if(s.erreurPage==='code')return '<div class="centrep"><div class="grosrond" style="background:#3A1716">'+SVG.alerte+'</div><h1>Tablette principale introuvable</h1><div class="sous" style="margin:0;max-width:760px">'+esc(s.erreur)+'</div><div class="bas" style="margin:0;justify-content:center"><button class="btn" onclick="aller(\'secondaire\')">Corriger le code</button></div></div>';
-   var cles=s.erreurPage!=='recherche';return '<div class="centrep"><div class="grosrond" style="background:#3A1716">'+SVG.alerte+'</div>'
-   +'<h1>'+(cles?'Les codes posent problème':'Le compteur ne répond pas')+'</h1><div class="sous" style="margin:0;max-width:760px">'+esc(s.erreur)+'</div>'
-   +'<div class="bas" style="margin:0;justify-content:center"><button class="btn2" onclick="corrigerCodes()">Modifier les codes</button>'+(cles?'':'<button class="btn" onclick="reessayer()">Réessayer</button>')+'</div></div>'},
+   var cles=s.erreurPage!=='recherche',lst=cles?['Copiez les deux codes en entier, sans espace.','Vérifiez que le compte Smart Life est bien lié au projet Tuya.','Vérifiez que l\'essai du service IoT Core du projet n\'a pas expiré.']
+     :['Vérifiez que le module est allumé.','Vérifiez que la tablette et le module sont sur le même Wi-Fi.','Rapprochez la tablette de la box si le signal est faible.'];
+   var h='';lst.forEach(function(t,i){h+='<div style="display:flex;gap:14px;align-items:flex-start;font-size:19px;line-height:1.4;color:#D3D6DB;text-align:left"><span style="width:32px;height:32px;border-radius:50%;background:#3A1716;color:#F7A3A1;font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;flex:none">'+(i+1)+'</span><span>'+t+'</span></div>'});
+   return '<div class="centrep"><div class="grosrond" style="background:#3A1716">'+SVG.alerte+'</div>'
+   +'<h1>'+(cles?'Les codes ne sont pas acceptés':'Le module ne répond pas')+'</h1><div class="carte" style="display:flex;flex-direction:column;gap:14px;max-width:720px">'+h+'</div>'
+   +'<div class="bas" style="margin:0;justify-content:center"><button class="btn2" onclick="corrigerCodes()">Modifier les codes</button><button class="btn" onclick="reessayer()">Réessayer</button></div></div>'},
  affichage:function(){var a=affTemp,sec=saisies.role==='s'||etat().role==='s',b=batTemp;
    function L(k,nom,aide){return '<button class="inter'+(a[k]?' on':'')+'" onclick="affTemp.'+k+'=!affTemp.'+k+';redessiner()"><span>'+nom+(aide?'<small>'+aide+'</small>':'')+'</span><span class="sw"></span></button>'}
    function U(k,t,cle){return '<button class="'+(a[cle]===k?'on':'')+'" onclick="affTemp.'+cle+'=\''+k+'\';redessiner()">'+t+'</button>'}
@@ -435,8 +474,9 @@ var P={
            +'<button class="rond" style="margin:0;width:44px;height:44px;flex:none" aria-label="Retirer la caméra" onclick="retirerCam(\''+esc(c.id)+'\')">'+SVG.croix+'</button></div>'})}
      carteCam+='<button class="btn2" style="height:54px;margin-top:14px;width:100%" onclick="ajouterCamera()">Ajouter une caméra Tapo</button>'}
    carteCam+='</div>';
-   return (modeReglage?'':(sec?barre(2,2):barre(5)))+titre('Que voulez-vous voir à l\'écran ?','Touchez une ligne pour l\'afficher ou la masquer. Modifiable plus tard avec l\'engrenage.')
-   +'<div class="grilleA">'
+   carteBat='';
+   return (modeReglage?'':(sec?barre(2,2):barre(6)))+titre('Que voulez-vous voir à l\'écran ?','Touchez une ligne pour l\'afficher ou la masquer. Modifiable plus tard avec l\'engrenage.')
+   +'<div class="grilleA">'+apercuAff(a,avecHc)
    +'<div class="carte"><div class="groupe">Général</div>'+L('heure','Heure','')+L('tension','Tension','en volts')+(avecHc?L('badge','Heures pleines / creuses','avec la prochaine heure'):'')+L('th','Température / humidité','si capteur ajouté')+'</div>'
    +'<div class="carte"><div class="groupe">Production</div>'+L('prod','Production','panneaux solaires')+(a.prod?L('prodbilan','Bilan de production','jour, mois, année'):'')+'</div>'
    +'<div class="carte"><div class="groupe">Bilans</div>'+(avecHc?L('hp','Colonne heures pleines','')+L('hc','Colonne heures creuses',''):L('hp','Bilan de consommation','une seule colonne'))+L('jour','Jour','')+L('mois','Mois','')+L('annee','Année','')+'</div>'
@@ -444,16 +484,16 @@ var P={
    +'<div class="err" id="e"></div><div class="bas"><div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center"><span class="aide" style="font-size:16px">Bilans en</span><div class="seg">'+U('kwh','kWh','unite')+U('eur','€','unite')+U('deux','kWh / €','unite')+'</div>'
    +'<span class="aide" style="font-size:16px">Sens</span><div class="seg">'+U('auto','Auto','sens')+U('h','Horizontal','sens')+U('v','Vertical','sens')+'</div></div>'
    +(modeReglage?'<div style="display:flex;gap:12px"><button class="btn2" onclick="ouvrirReglages()">Annuler</button><button class="btn" onclick="valAffichage()">Enregistrer</button></div>':'<button class="btn" onclick="valAffichage()">Terminer</button>')+'</div>'},
- secondaire:function(){var c=saisies.code,h='';for(var i=0;i<6;i++)h+='<div'+(i===c.length?' class="ici"':'')+'>'+esc(c.charAt(i))+'</div>';
-   return barre(1,2)+titre('Relier à la tablette principale','Sur la tablette principale, touchez le petit bouton en haut à droite de l\'écran énergie.')
-   +'<div class="carte" style="display:flex;flex-direction:column;gap:24px;max-width:760px">'
-   +'<button class="btn" style="height:72px;display:flex;align-items:center;justify-content:center;gap:12px" onclick="scanner()">'+SVG.scan+'Scanner le QR code</button>'
-   +'<div class="ou">ou tapez le code</div><div class="cases" onclick="document.getElementById(\'f-code\').focus()">'+h+'</div>'
-   +'<input id="f-code" class="codecache" inputmode="numeric" maxlength="6" value="'+esc(c)+'" oninput="saisieCode(this)">'
+ secondaire:function(){var c=saisies.code,h='',k='';for(var i=0;i<6;i++)h+='<div'+(i===c.length?' class="ici"':'')+'>'+esc(c.charAt(i))+'</div>';
+   [1,2,3,4,5,6,7,8,9,'',0,'x'].forEach(function(t){k+=t===''?'<span></span>':'<button onclick="touche(\''+t+'\')" style="height:76px;border-radius:20px;border:0;background:#1A1E24;color:#F2F3F5;font-size:30px;font-weight:600">'+(t==='x'?'⌫':t)+'</button>'});
+   return barre(1,2)+titre('Relier à la tablette principale','')
+   +'<div class="sous" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0">Sur la tablette principale, touchez l\'icône <span style="display:inline-flex;width:48px;height:48px;border-radius:14px;background:#1E2230;align-items:center;justify-content:center">'+SVG.ecrans+'</span> en haut à droite : le code de duplication s\'affiche.</div>'
+   +'<div class="carte" style="display:flex;flex-direction:column;gap:24px;max-width:760px;align-self:center;width:100%"><div class="cases">'+h+'</div>'
+   +'<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:420px;width:100%;align-self:center">'+k+'</div>'
    +'<div class="err" id="e"></div></div>'+bas('aller(\'role\')','valCode()')},
  relie:function(){return '<div class="centrep"><div class="grosrond" style="background:#13301F">'+SVG.ok('#2FBF71',60)+'</div><h1>Tablette principale trouvée</h1>'
-   +'<div class="sous" style="margin:0">Cette tablette affichera le même écran, en direct.</div><button class="btn" onclick="aller(\'affichage\')">Continuer</button></div>'},
- liaison:function(s){return titre('Recherche de la tablette principale','Elle doit afficher l\'écran énergie, sur le Wi-Fi de la maison.')+'<div class="carte etapes" id="liste">'+listeEtapes(s)+'</div>'},
+   +'<div class="sous" style="margin:0">Cette tablette affichera le même écran, en direct.</div></div>'},
+ liaison:function(s){return titre('Recherche de la tablette principale','Par Internet ou par le Wi-Fi de la maison.')+'<div class="carte etapes" id="liste">'+listeEtapes(s)+'</div>'},
  reglages:function(s){return pageReglages(s)},
  capteur:function(s){var h='<div style="display:flex;align-items:center;gap:18px"><button class="rond" style="margin:0" aria-label="Retour aux réglages" onclick="ouvrirReglages()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button><h1>Capteur température / humidité</h1></div>'
    +'<div class="sous" style="margin:0">L\'appli cherche les capteurs de votre compte Tuya. Choisissez ensuite le vôtre.</div><div class="cote"><div class="carte" style="display:flex;flex-direction:column;gap:18px">';
@@ -482,39 +522,58 @@ function carteFacturation(){var j=+saisies.jourFact||1,m=+saisies.moisFact||1,oj
    +'<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:20px">L\'année commence en <select class="heure-in sel" style="width:190px" onchange="saisies.moisFact=+this.value;redessiner()">'+om+'</select></div>'
    +'<div class="aide" style="font-size:16px">Comme sur votre facture. Les bilans du mois et de l\'année repartent de zéro ce jour-là.</div></div>'}
 
-function aller(nom,s){pageActuelle=nom;var html=P[nom](s||etat());install.innerHTML='<div class="page" id="pg0">'+html+'</div>';install.scrollTop=0;
+function aller(nom,s){pageActuelle=nom;arreterPluie();if(nom==='accueil')setTimeout(lancerPluie,30);if(nom==='relie')setTimeout(function(){if(pageActuelle==='relie')aller('affichage')},3000);var html=P[nom](s||etat());install.innerHTML='<div class="page" id="pg0">'+html+'</div>';install.scrollTop=0;
   var p=document.getElementById('pg0');requestAnimationFrame(function(){requestAnimationFrame(function(){p.classList.add('visible')})})}
 function redessiner(){var y=install.scrollTop;install.innerHTML='<div class="page visible">'+P[pageActuelle](etat())+'</div>';install.scrollTop=y}
 function erreurChamp(t){var e=document.getElementById('e');if(e)e.textContent=t}
 
+var voirSecret=false;
 function commencer(d){demo=d;document.getElementById('badgeDemo').style.display=d?'block':'none';document.body.classList.toggle('endemo',d);
-  saisies={role:'p',id:'',secret:'',avecHc:true,hc:[['00:56','06:56'],['14:26','16:26']],prixHp:'',prixHc:'',code:'',jourFact:1,moisFact:1};
+  saisies={role:'p',id:'',secret:'',avecHc:null,hc:[],prixHp:'',prixHc:'',code:'',jourFact:1,moisFact:1,batOn:false,consoMois:''};
   if(d){saisies.id='demo-access-id-0001';saisies.secret='demo-secret-00000000000000000000';saisies.prixHp='0,2068';saisies.prixHc='0,1586';affDemo=null}
-  M().saisie();aller('role')}
+  M().saisie();aller(d?'role':'explic')}
 function secondaireDirect(){demo=false;saisies={role:'s',id:'',secret:'',avecHc:true,hc:[],prixHp:'',prixHc:'',code:'',jourFact:1,moisFact:1};M().saisie();aller('secondaire')}
 function valRole(){if(saisies.role==='p')aller('codes');else{saisies.code='';aller('secondaire')}}
+function lireCodes(){var a=document.getElementById('f-id'),b=document.getElementById('f-secret');if(a)saisies.id=a.value.trim();if(b)saisies.secret=b.value.trim()}
+function texteVerif(){var i=saisies.id,k=saisies.secret;if(!i&&!k)return '<span style="color:#6E747D">Collez les deux codes : la tablette vérifie leur format.</span>';
+  if(/^[a-z0-9]{20}$/i.test(i)&&/^[a-z0-9]{32}$/i.test(k))return '<span style="color:#2FBF71">✓ Codes au bon format</span>';
+  return '<span style="color:#F0A35E">'+(i.length!==20?'L\'Access ID doit faire 20 caractères ('+i.length+' pour l\'instant).':'L\'Access Secret doit faire 32 caractères ('+k.length+' pour l\'instant).')+'</span>'}
+function verifCodes(){lireCodes();var v=document.getElementById('verif');if(v)v.innerHTML=texteVerif()}
 function valCodes(){var i=document.getElementById('f-id').value.trim(),k=document.getElementById('f-secret').value.trim();
   if(i.length<10)return erreurChamp('L\'Access ID semble trop court.');if(k.length<10)return erreurChamp('L\'Access Secret semble trop court.');
   saisies.id=i;saisies.secret=k;aller('hc')}
 function minutes(t){var m=/^(\d{1,2}):(\d{2})/.exec(t||'');return m?(+m[1])*60+(+m[2]):-1}
-function valHcSeul(){if(saisies.avecHc){if(!saisies.hc.length){erreurChamp('Ajoutez une plage, ou choisissez « Pas d\'heures creuses ».');return false}
+function valHcSeul(){if(saisies.avecHc===null){erreurChamp('Choisissez si vous avez des heures creuses.');return false}if(saisies.avecHc){if(!saisies.hc.length){erreurChamp('Ajoutez une plage, ou choisissez « Pas d\'heures creuses ».');return false}
   for(var i=0;i<saisies.hc.length;i++){if(minutes(saisies.hc[i][0])<0||minutes(saisies.hc[i][1])<0){erreurChamp('Une heure est incomplète.');return false}}}return true}
-function valHc(){if(saisies.avecHc){if(!saisies.hc.length)return erreurChamp('Ajoutez une plage, ou choisissez « Pas d\'heures creuses ».');
+function valHc(){if(saisies.avecHc===null)return erreurChamp('Choisissez si vous avez des heures creuses.');if(saisies.avecHc){if(!saisies.hc.length)return erreurChamp('Ajoutez une plage, ou choisissez « Pas d\'heures creuses ».');
   for(var i=0;i<saisies.hc.length;i++){if(minutes(saisies.hc[i][0])<0||minutes(saisies.hc[i][1])<0)return erreurChamp('Une heure est incomplète.')}}aller('prix')}
 function prix(v){v=String(v||'').replace(',','.').replace(/[^0-9.]/g,'');var n=parseFloat(v);return isNaN(n)?-1:n}
 var derniere=null;
-function valPrix(){var e1=document.getElementById('f-p1'),e2=document.getElementById('f-p2');saisies.prixHp=e1.value;if(e2)saisies.prixHc=e2.value;
-  var p1=prix(e1.value),p2=e2?prix(e2.value):p1;
-  if(!(p1>0&&p1<5)||!(p2>0&&p2<5))return erreurChamp('Indiquez un prix en euros, par exemple 0,2068.');
+function parJour(m,j,defaut){var a=prix(m),n=parseFloat(String(j||'').replace(',','.'));return a>0&&n>0?'→ <b style="color:#F2F3F5">'+(a/n).toFixed(4).replace('.',',')+' € par jour</b>':defaut}
+function lireTarifs(){var g=function(i){var e=document.getElementById(i);return e?e.value:null},m={prixHp:'f-p1',prixHc:'f-p2',aboMontant:'f-abm',aboJours:'f-abj',batPrixHp:'f-bhp',batPrixHc:'f-bhc',stockMontant:'f-bsm',stockJours:'f-bsj',bat:'f-bat',consoMois:'f-bcm'};
+  for(var k in m){var v=g(m[k]);if(v!==null)saisies[k]=v}}
+function majParJour(){var a=document.getElementById('f-abr'),b=document.getElementById('f-bsr');if(a)a.innerHTML=parJour(saisies.aboMontant,saisies.aboJours,'Montant et nombre de jours écrits sur la facture.');if(b)b.innerHTML=parJour(saisies.stockMontant,saisies.stockJours,'')}
+function valPrix(){lireTarifs();var p1=prix(saisies.prixHp),p2=saisies.avecHc?prix(saisies.prixHc):p1;
+  if(!(p1>0&&p1<5)||!(p2>0&&p2<5))return erreurChamp('Indiquez le prix du kWh en euros, par exemple 0,2516.');
+  var am=prix(saisies.aboMontant),aj=parseFloat(String(saisies.aboJours||'').replace(',','.'));
+  if(!(am>0)||!(aj>0&&aj<400))return erreurChamp('Indiquez le montant de l\'abonnement et le nombre de jours, écrits sur la facture.');
+  var rg={jourFact:+saisies.jourFact||1,moisFact:+saisies.moisFact||1,aboJour:am/aj};
+  if(saisies.batOn){var b1=prix(saisies.batPrixHp),b2=prix(saisies.batPrixHc),n=String(saisies.bat||'').trim()?nombre(saisies.bat):0,cm=String(saisies.consoMois||'').trim()?nombre(saisies.consoMois):250;
+    if(!(b1>=0&&b1<5)||!(b2>=0&&b2<5))return erreurChamp('Indiquez les prix de sortie de la batterie, par exemple 0,0811.');
+    if(n<0)return erreurChamp('Indiquez le niveau actuel de la batterie en kWh (0 si vous ne savez pas).');
+    if(!(cm>=10&&cm<100000))return erreurChamp('Indiquez votre consommation moyenne par mois en kWh, par exemple 250.');
+    var sm=prix(saisies.stockMontant),sj=parseFloat(String(saisies.stockJours||'').replace(',','.'));
+    rg.batOn=true;rg.batPrixHp=b1;rg.batPrixHc=b2;rg.bat=n;rg.consoMois=cm;rg.aboStockJour=sm>0&&sj>0?sm/sj:0}
+  else rg.batOn=false;
   var hc=saisies.avecHc?saisies.hc.map(function(r){return [minutes(r[0]),minutes(r[1])]}):[];
   derniere=[saisies.id,saisies.secret,JSON.stringify(hc),p1,p2];M().installer(derniere[0],derniere[1],derniere[2],derniere[3],derniere[4]);
-  var fab=document.getElementById('f-ab');saisies.aboJour=fab?fab.value:'';var fx=saisies.aboJour.trim()?prix(saisies.aboJour):0;
-  M().reglages(JSON.stringify({jourFact:+saisies.jourFact||1,moisFact:+saisies.moisFact||1,aboJour:fx>0&&fx<50?fx:0}));
+  M().reglages(JSON.stringify(rg));
   aller('chargement')}
 function corrigerCodes(){M().saisie&&!demo&&M().saisie();aller('codes')}
 function reessayer(){if(derniere){M().installer(derniere[0],derniere[1],derniere[2],derniere[3],derniere[4]);aller('chargement')}else aller('codes')}
 function saisieCode(el){el.value=el.value.replace(/\D/g,'').slice(0,6);saisies.code=el.value;var y=install.scrollTop;redessiner();install.scrollTop=y;var n=document.getElementById('f-code');if(n){n.focus();try{n.setSelectionRange(n.value.length,n.value.length)}catch(e){}}}
 function scanner(){if(demo){saisies.code='482715';redessiner();setTimeout(function(){valCode()},700)}else erreurChamp('Tapez le code à 6 chiffres affiché par la tablette principale (le scan de QR code arrive dans une prochaine version).')}
+function touche(t){if(t==='x')saisies.code=saisies.code.slice(0,-1);else if(saisies.code.length<6)saisies.code+=t;redessiner();if(saisies.code.length===6)setTimeout(function(){if(saisies.code.length===6&&pageActuelle==='secondaire')valCode()},400)}
 function valCode(){if(saisies.code.length<6)return erreurChamp('Le code fait 6 chiffres.');M().relier(saisies.code);aller('liaison')}
 function nombre(v){v=String(v==null?'':v).replace(',','.').replace(/[^0-9.]/g,'');var n=parseFloat(v);return isNaN(n)?-1:n}
 function lireBat(){if(!batTemp)return;var a=document.getElementById('f-bat'),b=document.getElementById('f-bhp'),c=document.getElementById('f-bhc');
@@ -539,18 +598,7 @@ function validerCamera(){var g=function(i){return document.getElementById(i).val
   var id;if(!demo&&R.ajouterCamera)id=R.ajouterCamera(n,ip,u,pw);else{var l=camerasExt();id='x'+Date.now();l.push({id:id,nom:n,ip:ip});ecrireLS('camerasExt',l)}
   (affTemp.cams=affTemp.cams||[]).push(id);fermer('camajout');redessiner()}
 function appliquerCameras(){try{var a=affActuel();if(!demo&&R.surveillerCameras)R.surveillerCameras(JSON.stringify(a.cam&&a.camMouv?(a.cams||[]):[]))}catch(e){}}
-function valAffichage(){lireBat();var sec=saisies.role==='s'||etat().role==='s';
-  if(!sec&&batTemp.batOn){var n=nombre(batTemp.bat),p1=nombre(batTemp.batPrixHp),p2=nombre(batTemp.batPrixHc);
-    if(n<0)return erreurChamp('Indiquez ce que contient la batterie, en kWh (0 si vous ne savez pas encore).');
-    if(!(p1>=0&&p1<5)||!(p2>=0&&p2<5))return erreurChamp('Indiquez les prix de la batterie en euros, par exemple 0,2516.');
-    var ps=String(batTemp.aboStockJour||'').trim()?nombre(batTemp.aboStockJour):0;
-    if(!(ps>=0&&ps<50))return erreurChamp('Indiquez l\'abonnement du stockage virtuel en euros par jour, par exemple 0,1302.');
-    var cm=String(batTemp.consoMois||'').trim()?nombre(batTemp.consoMois):250;
-    if(!(cm>=10&&cm<100000))return erreurChamp('Indiquez votre consommation moyenne par mois en kWh, par exemple 250.');
-    // la batterie n'est reecrite que si on a change le chiffre (sinon on garderait la valeur figee a l'ouverture de la page)
-    var rg={batOn:true,batPrixHp:p1,batPrixHc:p2,aboStockJour:ps,consoMois:cm};if(!batTemp.etaitOn||String(batTemp.bat).trim()!==String(batTemp.batInit).trim())rg.bat=n;
-    M().reglages(JSON.stringify(rg))}
-  else if(!sec)M().reglages(JSON.stringify({batOn:false}));
+function valAffichage(){
   if(demo)affDemo=affTemp;else{aff=affTemp;ecrireLS('affichage',aff)}
   appliquerCameras();
   if(modeReglage){modeReglage=false;fermerReglages();return}
@@ -558,10 +606,20 @@ function valAffichage(){lireBat();var sec=saisies.role==='s'||etat().role==='s';
 function enregistrerHc(){if(valHcSeul()===false)return;var hc=saisies.avecHc?saisies.hc.map(function(r){return [minutes(r[0]),minutes(r[1])]}):[];
   M().reglages(JSON.stringify({hc:hc,jourFact:+saisies.jourFact||1,moisFact:+saisies.moisFact||1}));modeReglage=false;ouvrirReglages()}
 
+function apercuAff(a,avecHc){var col=function(t,c){return '<div style="flex:1;background:#15181D;border-radius:10px;padding:6px 10px;font:600 15px Rajdhani,Inter,sans-serif;color:'+c+'">'+t+(a.jour?'<br>Jour 3,4':'')+(a.mois?'<br>Mois 82':'')+(a.annee?'<br>Année 1204':'')+'</div>'};
+  return '<div class="carte" style="display:flex;flex-direction:column;gap:8px;font-family:Rajdhani,Inter,sans-serif"><div class="groupe">Aperçu</div>'
+  +'<div style="display:flex;justify-content:space-between;font-size:20px;color:#C9CDD4"><span>'+(a.heure?'14:32':'')+'</span><span>'+(a.tension?'231 V ':'')+(a.th?'19,5 °C':'')+'</span></div>'
+  +(a.badge&&avecHc?'<span class="pastille hp" style="align-self:flex-start;font-size:13px">Heures pleines</span>':'')
+  +'<div style="text-align:center;font:700 46px Rajdhani,Inter,sans-serif;color:#F0524F">1 240 W</div>'+(a.prod?'<div style="text-align:center;font-size:20px;color:#7DD3A8">Production 860 W</div>':'')
+  +'<div style="display:flex;gap:8px">'+(a.hp?col(avecHc?'HP':'Conso','#F7A3A1'):'')+(a.hc&&avecHc?col('HC','#7DD3A8'):'')+(a.prodbilan?col('Prod','#7DD3A8'):'')+'</div>'
+  +(a.cam?'<div class="aide" style="font-size:14px">Bouton caméras à côté de l\'engrenage</div>':'')+'</div>'}
 function avance(s){return Math.min(96,Math.round(((s.etapes||[]).length+0.5)/7*100))}
-function listeEtapes(s){var e=s.etapes||[],h='';
-  for(var i=0;i<e.length;i++)h+='<div class="et"><div class="m">'+SVG.ok('#2FBF71',26)+'</div>'+esc(maj(e[i]))+'</div>';
-  return h+'<div class="et cours"><div class="m"><div class="spin"></div></div>'+(e.length?'Suite en cours…':'Connexion à Tuya…')+'</div>'}
+var ETAPES_FIXES=['Connexion à Tuya','Recherche du module','Connexion sur le Wi-Fi','Première mesure'];
+function listeEtapes(s){var fait=Math.min(3,Math.floor(avance(s)/25)),h='';
+  for(var i=0;i<ETAPES_FIXES.length;i++){if(i<fait)h+='<div class="et"><div class="m">'+SVG.ok('#2FBF71',26)+'</div>'+ETAPES_FIXES[i]+'</div>';
+    else if(i===fait)h+='<div class="et cours"><div class="m"><div class="spin"></div></div>'+ETAPES_FIXES[i]+'…</div>';
+    else h+='<div class="et" style="color:#5E646D"><div class="m" style="width:26px;height:26px;border-radius:50%;border:2px solid #343941"></div>'+ETAPES_FIXES[i]+'</div>'}
+  return h}
 function maj(t){return t.charAt(0).toUpperCase()+t.slice(1)}
 
 // ======================= SUIVI DE L'APPLI =======================
@@ -592,9 +650,10 @@ function fermerReglages(){enReglages=false;modeReglage=false;pageActuelle='';sui
 function reglagesPage(p){modeReglage=true;if(p==='hc'){var e=etat(),pl=plages(e);saisies.avecHc=pl.length>0;saisies.jourFact=e.jourFact||1;saisies.moisFact=e.moisFact||1;
     saisies.hc=pl.length?pl.map(function(r){return [hhmm(r[0]),hhmm(r[1])]}):[['22:00','06:00']]}aller(p)}
 function hhmm(m){return ('0'+Math.floor(m/60)).slice(-2)+':'+('0'+(m%60)).slice(-2)}
-function pageReglages(s){var sec=s.role==='s',h='<div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">'
+function jumInternet(){try{if(!demo&&M().jumelageInternet)M().jumelageInternet()}catch(e){}}
+function pageReglages(s){var sec=s.role==='s';if(!sec)jumInternet();var h='<div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">'
    +'<div style="display:flex;align-items:center;gap:18px"><button class="rond" style="margin:0" aria-label="Retour à l\'écran énergie" onclick="fermerReglages()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button><h1>Réglages</h1></div>'
-   +'<div class="aide" style="text-align:right">Version '+esc(s.version||'')+(s.maj?' · <b style="color:#7DD3A8">mise à jour disponible</b>':' · à jour')+(M().majSilencieuse&&M().majSilencieuse()?'<br>Mises à jour automatiques':'')+'</div></div><div class="grille3">';
+   +'<div class="aide" style="text-align:right">Version '+esc(s.version||'')+(s.maj?' · <b style="color:#7DD3A8">mise à jour disponible</b>':' · à jour')+(M().majSilencieuse&&M().majSilencieuse()?'<br>Mises à jour automatiques':'<br><span style="color:#F5A142">Mises à jour à confirmer à l\'écran</span>')+(s.majVerif?'<br>Vérifiée à '+hm(Math.floor((new Date(s.majVerif)).getHours()*60+(new Date(s.majVerif)).getMinutes()))+' · '+esc(s.majRes||''):'')+'</div></div><div class="grille3">';
   if(!sec){
     h+='<div class="carte" style="display:flex;flex-direction:column;gap:14px"><div class="groupe">Prix du kWh (réseau)</div>'
      +'<label class="chp" style="font-size:15px;color:#F7A3A1">Heures pleines<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-hp" inputmode="decimal" value="'+decimal(s.prixHp)+'"><span class="aide" style="white-space:nowrap">€/kWh</span></span></label>'
@@ -616,8 +675,8 @@ function pageReglages(s){var sec=s.role==='s',h='<div style="display:flex;align-
    +'<button class="appareil" onclick="reglagesPage(\'affichage\')">Données affichées<small>tension, bilans, kWh ou €, sens</small></button>'
    +(sec?'':'<button class="appareil" onclick="reglagesPage(\'hc\')">Heures creuses et facturation<small>'+(plages(s).length?plages(s).map(function(r){return hm(r[0])+'–'+hm(r[1])}).join(' · '):'aucune')+'</small></button>')+'</div>'
    +'<div class="carte" style="display:flex;flex-direction:column;gap:10px"><div class="groupe">Tablettes</div>'
-   +(sec?'<div style="font-size:19px">Tablette secondaire</div><div class="aide">Elle recopie l\'écran de la tablette principale.</div>'
-        :'<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:19px">Code de jumelage</span><span style="font:700 28px Rajdhani,sans-serif;letter-spacing:4px;white-space:nowrap">'+esc((s.code||'').slice(0,3)+' '+(s.code||'').slice(3))+'</span></div><div class="aide">À taper sur une tablette secondaire.</div>')
+   +(sec?'<div style="font-size:19px">Tablette secondaire</div><div class="aide">Elle recopie l\'écran de la tablette principale, même hors de la maison.</div>'
+        :'<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:19px">Code de jumelage</span><span style="font:700 28px Rajdhani,sans-serif;letter-spacing:4px;white-space:nowrap">'+esc((s.code||'').slice(0,3)+' '+(s.code||'').slice(3))+'</span></div><div class="aide">À taper sur une tablette secondaire ou un téléphone, même hors de la maison (dans les 15 minutes après l\'avoir affiché).</div>')
    +(M().estAccueil&&!M().estAccueil()?'<div class="aide" style="color:#F5A142;margin-top:6px">L\'écran ne se relance pas tout seul si la tablette redémarre.</div><button class="btn2" style="height:54px" onclick="M().choisirAccueil()">Démarrer avec la tablette</button>'
       :(M().estAccueil?'<div class="aide" style="color:#7DD3A8;margin-top:6px">Démarre tout seul avec la tablette.</div>':''))
    +(s.arret?'<div class="aide" style="margin-top:4px">Dernier arrêt : '+esc(s.arret)+'</div>':'')+'</div>'
@@ -794,7 +853,7 @@ function set(id,h){var e=document.getElementById(id);if(e)e.innerHTML=h}
 
 // ======================= JUMELAGE / REINITIALISATION =======================
 function codeJumelage(){var s=etat();return demo?'482715':(s.code||'------')}
-function ouvrirJumelage(){var c=codeJumelage();document.getElementById('code6').textContent=c.slice(0,3)+' '+c.slice(3);
+function ouvrirJumelage(){var c=codeJumelage();jumInternet();document.getElementById('code6').textContent=c.slice(0,3)+' '+c.slice(3);
   try{var q=qrcode(0,'M');q.addData('ECRAN-ENERGIE:'+c);q.make();document.getElementById('qr').innerHTML=q.createSvgTag(8,0)}catch(e){document.getElementById('qr').textContent=''}
   document.getElementById('jum').style.display='flex'}
 function fermer(id){document.getElementById(id).style.display='none'}
