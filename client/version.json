@@ -1,7 +1,7 @@
 {
- "web": 41,
- "apk": 32,
- "nom": "2.32",
+ "web": 43,
+ "apk": 34,
+ "nom": "2.34",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -15,11 +15,12 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
-  "Écran visible à distance : téléphone ou tablette secondaire, même hors de la maison",
-  "Jumelage par Internet avec le code de duplication"
+  "Les codes Tuya sont vérifiés auprès de Tuya dès qu’ils sont collés",
+  "Mises à jour vérifiées toutes les 10 minutes",
+  "Dernière vérification affichée dans l’engrenage"
  ],
  "hachages": {
-  "index.html": "bd2b7afd391add6206a2baa3dc1676565493da2144eea843333d9e717f85d881",
+  "index.html": "961a202818a3dc4d52331876b23cefbf345a16a30ab0fadf3fe7ff29c7077938",
   "qrcode.js": "79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c",
   "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
   "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
@@ -29,5 +30,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEQCIDv/GgTDrH1moy7l4yfqOtdCTD/YRWlwmJ8ljy7zQ1TyAiBIF90Xck9BVef0uJerukcfm26cSTzz3jqeVntdLabHuA=="
+ "signature": "MEYCIQCO8MPOjQqWwJQm7fjy+7e8EumAbNDivW6ZGYGWSFakbAIhAIWBGJLGwzsqIRzwLtANzI96253yw8n7OeGy90kuul7q"
 }

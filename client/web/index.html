@@ -535,13 +535,34 @@ function commencer(d){demo=d;document.getElementById('badgeDemo').style.display=
 function secondaireDirect(){demo=false;saisies={role:'s',id:'',secret:'',avecHc:true,hc:[],prixHp:'',prixHc:'',code:'',jourFact:1,moisFact:1};M().saisie();aller('secondaire')}
 function valRole(){if(saisies.role==='p')aller('codes');else{saisies.code='';aller('secondaire')}}
 function lireCodes(){var a=document.getElementById('f-id'),b=document.getElementById('f-secret');if(a)saisies.id=a.value.trim();if(b)saisies.secret=b.value.trim()}
-function texteVerif(){var i=saisies.id,k=saisies.secret;if(!i&&!k)return '<span style="color:#6E747D">Collez les deux codes : la tablette vérifie leur format.</span>';
-  if(/^[a-z0-9]{20}$/i.test(i)&&/^[a-z0-9]{32}$/i.test(k))return '<span style="color:#2FBF71">✓ Codes au bon format</span>';
+var codesTest={cle:'',etat:''},minTest=null,boucleTest=null;
+function formatOk(){return /^[a-z0-9]{20}$/i.test(saisies.id)&&/^[a-z0-9]{32}$/i.test(saisies.secret)}
+function testDispo(){try{return !demo&&!!M().testerCodes}catch(e){return false}}
+var MSG_TEST={cours:['#9AA0AA','Vérification auprès de Tuya…'],ok:['#2FBF71','✓ Codes acceptés par Tuya'],
+  refuse:['#F0A35E','✗ Tuya refuse ces codes. Recopiez-les depuis l\'onglet Overview de votre projet.'],
+  vide:['#F0A35E','Codes bons, mais aucun module n\'est relié au projet. Sur platform.tuya.com, onglet Devices, puis « Link App Account », et scannez le QR code avec Smart Life.'],
+  reseau:['#F0A35E','Tuya ne répond pas : vérifiez que la tablette est connectée à Internet.'],
+  autre:['#F0A35E','Tuya a répondu une erreur inattendue.']};
+function texteVerif(){var i=saisies.id,k=saisies.secret;if(!i&&!k)return '<span style="color:#6E747D">Collez les deux codes : la tablette les vérifie auprès de Tuya.</span>';
+  if(formatOk()){var m=testDispo()&&codesTest.cle===i+'|'+k&&MSG_TEST[codesTest.etat];
+    return m?'<span style="color:'+m[0]+'">'+m[1]+'</span>':'<span style="color:#2FBF71">✓ Codes au bon format</span>'}
   return '<span style="color:#F0A35E">'+(i.length!==20?'L\'Access ID doit faire 20 caractères ('+i.length+' pour l\'instant).':'L\'Access Secret doit faire 32 caractères ('+k.length+' pour l\'instant).')+'</span>'}
-function verifCodes(){lireCodes();var v=document.getElementById('verif');if(v)v.innerHTML=texteVerif()}
+function majVerif(){var v=document.getElementById('verif');if(v)v.innerHTML=texteVerif()}
+function lancerTest(){var cle=saisies.id+'|'+saisies.secret;if(!testDispo()||!formatOk()||codesTest.cle===cle&&codesTest.etat&&codesTest.etat!=='reseau')return;
+  codesTest={cle:cle,etat:'cours'};try{M().testerCodes(saisies.id,saisies.secret)}catch(e){codesTest.etat='';return}majVerif();
+  clearInterval(boucleTest);boucleTest=setInterval(function(){var r={};try{r=JSON.parse(M().resultatCodes()||'{}')}catch(e){}
+    if(codesTest.cle!==cle){clearInterval(boucleTest);return}
+    if(r.etat&&r.etat!=='cours'){codesTest.etat=r.etat;clearInterval(boucleTest);majVerif();
+      if(r.etat==='ok'&&codesTest.suivre&&pageActuelle==='codes'){codesTest.suivre=false;aller('hc')}}},800)}
+function verifCodes(){lireCodes();majVerif();clearTimeout(minTest);if(formatOk())minTest=setTimeout(lancerTest,500)}
 function valCodes(){var i=document.getElementById('f-id').value.trim(),k=document.getElementById('f-secret').value.trim();
   if(i.length<10)return erreurChamp('L\'Access ID semble trop court.');if(k.length<10)return erreurChamp('L\'Access Secret semble trop court.');
-  saisies.id=i;saisies.secret=k;aller('hc')}
+  saisies.id=i;saisies.secret=k;
+  if(testDispo()&&formatOk()){var cle=i+'|'+k;
+    if(codesTest.cle!==cle||!codesTest.etat){lancerTest();codesTest.suivre=true;return erreurChamp('Vérification des codes auprès de Tuya…')}
+    if(codesTest.etat==='cours'){codesTest.suivre=true;return erreurChamp('Vérification des codes auprès de Tuya…')}
+    if(codesTest.etat==='refuse'||codesTest.etat==='vide')return erreurChamp(MSG_TEST[codesTest.etat][1])}
+  aller('hc')}
 function minutes(t){var m=/^(\d{1,2}):(\d{2})/.exec(t||'');return m?(+m[1])*60+(+m[2]):-1}
 function valHcSeul(){if(saisies.avecHc===null){erreurChamp('Choisissez si vous avez des heures creuses.');return false}if(saisies.avecHc){if(!saisies.hc.length){erreurChamp('Ajoutez une plage, ou choisissez « Pas d\'heures creuses ».');return false}
   for(var i=0;i<saisies.hc.length;i++){if(minutes(saisies.hc[i][0])<0||minutes(saisies.hc[i][1])<0){erreurChamp('Une heure est incomplète.');return false}}}return true}
@@ -653,7 +674,7 @@ function hhmm(m){return ('0'+Math.floor(m/60)).slice(-2)+':'+('0'+(m%60)).slice(
 function jumInternet(){try{if(!demo&&M().jumelageInternet)M().jumelageInternet()}catch(e){}}
 function pageReglages(s){var sec=s.role==='s';if(!sec)jumInternet();var h='<div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">'
    +'<div style="display:flex;align-items:center;gap:18px"><button class="rond" style="margin:0" aria-label="Retour à l\'écran énergie" onclick="fermerReglages()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button><h1>Réglages</h1></div>'
-   +'<div class="aide" style="text-align:right">Version '+esc(s.version||'')+(s.maj?' · <b style="color:#7DD3A8">mise à jour disponible</b>':' · à jour')+(M().majSilencieuse&&M().majSilencieuse()?'<br>Mises à jour automatiques':'')+'</div></div><div class="grille3">';
+   +'<div class="aide" style="text-align:right">Version '+esc(s.version||'')+(s.maj?' · <b style="color:#7DD3A8">mise à jour disponible</b>':' · à jour')+(M().majSilencieuse&&M().majSilencieuse()?'<br>Mises à jour automatiques':'<br><span style="color:#F5A142">Mises à jour à confirmer à l\'écran</span>')+(s.majVerif?'<br>Vérifiée à '+hm(Math.floor((new Date(s.majVerif)).getHours()*60+(new Date(s.majVerif)).getMinutes()))+' · '+esc(s.majRes||''):'')+'</div></div><div class="grille3">';
   if(!sec){
     h+='<div class="carte" style="display:flex;flex-direction:column;gap:14px"><div class="groupe">Prix du kWh (réseau)</div>'
      +'<label class="chp" style="font-size:15px;color:#F7A3A1">Heures pleines<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-hp" inputmode="decimal" value="'+decimal(s.prixHp)+'"><span class="aide" style="white-space:nowrap">€/kWh</span></span></label>'
