@@ -1,7 +1,7 @@
 {
- "web": 45,
- "apk": 36,
- "nom": "2.36",
+ "web": 46,
+ "apk": 37,
+ "nom": "2.37",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -15,9 +15,8 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
-  "Onglets Conso, Chauffage, Caméras et Courbe sur la tablette principale",
-  "Courbes jour, mois et année",
-  "Raison affichée si la vérification des mises à jour échoue"
+  "Mises à jour réparées sur les tablettes anciennes (certificats à jour)",
+  "Onglets Conso, Chauffage, Caméras et Courbe sur la tablette principale"
  ],
  "hachages": {
   "index.html": "4311e41064c9eecd03b46c845980067119f41dd89f294d372beaeb924cf8a02f",
@@ -30,5 +29,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEUCIQCMcRP0LD4mifXiEmodjRtOXGonag2bJ9qoNOF10T5PfAIgFsnRnNYVruD1lsBzNpiIpzCzeDFeVkdQdH0QqBquQ8c="
+ "signature": "MEUCIQD7pIwN6PtuWkTZJFPCPKodcjT3WDHqNGy+TiiGEZtuWwIgBpDEep/tCiGWL+LcBh7TGJflcZqNfZvwfjtiBu4aAn4="
 }
