@@ -855,8 +855,10 @@ function cleEcran(s){return [aboOn(s)||s.hp_me>0||s.hc_me>0,!!s.capteurOn,s.prod
 var tailleCadre='';
 function ajuster(){var iw=window.innerWidth||document.documentElement.clientWidth,ih=window.innerHeight||document.documentElement.clientHeight;
   if(!(iw>50&&ih>50)){tailleCadre='';return}            // la vue n'a pas encore sa taille : on reessaie a la prochaine seconde
-  tailleCadre=iw+'x'+ih;var W=vertical?800:1280,H=vertical?1280:800,k=Math.min(iw/W,ih/H);
-  var c=document.getElementById('cadre');c.style.left=(iw/2)+'px';c.style.top=(ih/2)+'px';c.style.transform='translate(-50%,-50%) scale('+k+')';caser()}
+  tailleCadre=iw+'x'+ih;var W=vertical?800:1280,H=vertical?1280:800;
+  if(ongletsOn&&vertical)W=Math.max(720,Math.min(1100,Math.round(H*iw/ih)));   // onglets : la page prend toute la largeur de la tablette
+  var k=Math.min(iw/W,ih/H);
+  var c=document.getElementById('cadre');c.style.width=ongletsOn&&vertical?W+'px':'';c.style.left=(iw/2)+'px';c.style.top=(ih/2)+'px';c.style.transform='translate(-50%,-50%) scale('+k+')';caser();if(ongletsOn)courbesT=0}
 /** Verifie chaque seconde que tout l'ecran est visible (taille de la tablette, rotation, chargement lent) et recadre sinon. */
 function verifierCadre(s){var iw=window.innerWidth||document.documentElement.clientWidth,ih=window.innerHeight||document.documentElement.clientHeight;
   if(!(iw>50&&ih>50))return;
@@ -960,7 +962,8 @@ function majOnglets(s,force){if(!ongletsOn)return;
   if(force){if(ongletActif==='ch')pageChauffage();if(ongletActif==='co')pageCourbe();if(ongletActif==='ca')pageCameras()}}
 // --- courbes ---
 function niceMax(v){var t=[0.5,1,1.5,2,3,4,5,6,8,10,15,20];for(var i=0;i<t.length;i++)if(v<=t[i])return t[i];return Math.ceil(v)}
-function svgCourbe(o,h,lbls,auto){var W=690,x0=40,y0=22,H=h-46,w=W-x0-8,c=o.c||[],p=o.p||[],n=Math.max(1,o.cases||c.length||1),mx=0,i;
+function largeurCourbe(){var p=document.getElementById('opan');return p&&p.clientWidth>200?p.clientWidth-44:690}
+function svgCourbe(o,h,lbls,auto){var W=largeurCourbe(),x0=40,y0=22,H=h-46,w=W-x0-8,c=o.c||[],p=o.p||[],n=Math.max(1,o.cases||c.length||1),mx=0,i;
   for(i=0;i<c.length;i++){if(c[i]!=null&&c[i]/1000>mx)mx=c[i]/1000;if(p[i]!=null&&p[i]/1000>mx)mx=p[i]/1000}
   var top=auto?niceMax(mx):(mx<=6?6:Math.min(9,Math.ceil(mx))),X=function(k){return x0+k/(n-1||1)*w},Y=function(v){return y0+H-Math.min(top,v/1000)/top*H};
   var g='<text x="'+(x0-8)+'" y="12" fill="#9AA0AA" font-size="13" text-anchor="end">kW</text>',st=top/3;

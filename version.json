@@ -1,5 +1,5 @@
 {
- "web": 47,
+ "web": 48,
  "apk": 38,
  "nom": "2.38",
  "apkFichier": "ecran-energie.apk",
@@ -15,11 +15,10 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
-  "Mises à jour réparées sur les tablettes anciennes (certificats à jour)",
-  "Onglets Conso, Chauffage, Caméras et Courbe sur la tablette principale"
+  "La page prend toute la largeur de l’écran de la tablette"
  ],
  "hachages": {
-  "index.html": "4311e41064c9eecd03b46c845980067119f41dd89f294d372beaeb924cf8a02f",
+  "index.html": "ea398bb7eff9e9f74af032d55b03af8b657b2b955b885f6f94bb1aae23f9f765",
   "qrcode.js": "79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c",
   "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
   "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
@@ -29,5 +28,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEQCIHo6aWjDwXMsbTVyvaN77J/W99RgUS4iSEJv2/ii5TovAiBdRPRAjoU5hC1mPoJ8Z4YPW7q2rNX66LES8WYvgUltLQ=="
+ "signature": "MEUCIQDUHlzAd82+NIFckJGs4+mIZ4tWuD/BB1ss4Y5kRtpEggIgJfisKHpSul1vuIPyB01bFIsQ5YiihfPKZ4mVr9Fhw7M="
 }
