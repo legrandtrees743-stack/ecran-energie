@@ -1,11 +1,10 @@
 {
- "web": 50,
- "apk": 38,
- "nom": "2.38",
+ "web": 51,
+ "apk": 39,
+ "nom": "2.39",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
-  "qrcode.js",
   "inter400.woff2",
   "inter600.woff2",
   "inter700.woff2",
@@ -15,11 +14,15 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
-  "Courbes de 0 à 3 kW, puis +1 kW à chaque dépassement"
+  "Onglet Météo",
+  "Suivi des tablettes clients et signalements",
+  "Batterie en haut de l'écran, alertes à 15 % et 5 %",
+  "Démarrage direct sans écran de verrouillage",
+  "Code d'appairage avec l'icône maillon",
+  "Courbe du jour aussi sur les tablettes secondaires"
  ],
  "hachages": {
-  "index.html": "665d5ee46dea9a1f8b79c9caf5c8d89c5255afe82a54978c9e2049dd0e59c41f",
-  "qrcode.js": "79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c",
+  "index.html": "726d104f714c6efc673fef3eb0a19131ff004d2f35568977a7360c577a7feb2f",
   "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
   "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
   "inter700.woff2": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
@@ -28,5 +31,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEYCIQCbRJ8bF0A+QoppTtal972jdCsIbapsitbCRfkkTDLasAIhAPNw7/MFjHkiOnMZK1BsHgovTwqxMFAMqLiYAr3WNHrq"
+ "signature": "MEUCIQDxs2lzAihfH/pvNAELqZVZCHZv7F2L5EXiQ5Co6o4rJgIgL1wmUSiEPLLgzTgAB/teQ4bUgeamySz1+pgGGlX3Ecc="
 }
