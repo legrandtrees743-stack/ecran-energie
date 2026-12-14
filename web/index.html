@@ -711,7 +711,7 @@ function valPrix(){lireTarifs();var p1=prix(saisies.prixHp),p2=saisies.avecHc?pr
 function corrigerCodes(){M().saisie&&!demo&&M().saisie();aller('codes')}
 function reessayer(){if(derniere){M().installer(derniere[0],derniere[1],derniere[2],derniere[3],derniere[4]);aller('chargement')}else aller('codes')}
 function saisieCode(el){el.value=el.value.replace(/\D/g,'').slice(0,6);saisies.code=el.value;var y=install.scrollTop;redessiner();install.scrollTop=y;var n=document.getElementById('f-code');if(n){n.focus();try{n.setSelectionRange(n.value.length,n.value.length)}catch(e){}}}
-function scanner(){if(demo){saisies.code='482715';redessiner();setTimeout(function(){valCode()},700)}else erreurChamp('Tapez le code à 6 chiffres affiché par la tablette principale (le scan de QR code arrive dans une prochaine version).')}
+function scanner(){if(demo){saisies.code='482715';redessiner();setTimeout(function(){valCode()},700)}else erreurChamp('Tapez le code à 6 chiffres affiché par la tablette principale.')}
 function touche(t){if(t==='x')saisies.code=saisies.code.slice(0,-1);else if(saisies.code.length<6)saisies.code+=t;redessiner();if(saisies.code.length===6)setTimeout(function(){if(saisies.code.length===6&&pageActuelle==='secondaire')valCode()},400)}
 function valCode(){if(saisies.code.length<6)return erreurChamp('Le code fait 6 chiffres.');M().relier(saisies.code);aller('liaison')}
 function nombre(v){v=String(v==null?'':v).replace(',','.').replace(/[^0-9.]/g,'');var n=parseFloat(v);return isNaN(n)?-1:n}
@@ -1207,7 +1207,7 @@ function choixVille(){return '<div class="mtville"><div class="mtlieu">Météo</
  +'<div class="mtcherche"><input id="mtin" placeholder="Ex. : Provins" onkeydown="if(event.keyCode===13)MT.chercher()"><button onclick="MT.chercher()">Rechercher</button></div><div id="mtres"></div>'
  +(R.meteoAuto?'<button class="mtvl" style="text-align:center;margin-top:22px" onclick="R.meteoAuto();setTimeout(MT.rafraichir,500)">Utiliser la position de la tablette</button>':'')+'</div>'}
 function chercher(){var v=(document.getElementById('mtin')||{}).value||'';if(v.trim().length<2)return;var r=document.getElementById('mtres');r.innerHTML='<div class="mtvs2">Recherche…</div>';
- if(!R.meteoChercher){r.innerHTML='<div class="mtvs2">Disponible avec la prochaine mise à jour de l\'application.</div>';return}
+ if(!R.meteoChercher){r.innerHTML='<div class="mtvs2">Recherche indisponible pour le moment.</div>';return}
  R.meteoChercher(v);clearInterval(vTimer);var n=0;vTimer=setInterval(function(){var t=R.meteoVilles();n++;if(!t&&n<30)return;clearInterval(vTimer);var o={};try{o=JSON.parse(t)}catch(e){}
   vRes=o.results||[];r.innerHTML=o.erreur?'<div class="mtvs2">'+esc(o.erreur)+'</div>':!vRes.length?'<div class="mtvs2">Aucune ville trouvée.</div>':vRes.map(function(x,i){return '<button class="mtvl" onclick="MT.prendre('+i+')">'+esc(x.name)+'<small>'+esc([x.postcodes&&x.postcodes[0],x.admin2||x.admin1,x.country].filter(Boolean).join(' · '))+'</small></button>'}).join('')},400)}
 function prendre(i){var x=vRes[i];if(!x)return;R.meteoVille(x.name,x.latitude,x.longitude);redessinerPage();setTimeout(redessinerPage,3000);setTimeout(redessinerPage,8000)}
