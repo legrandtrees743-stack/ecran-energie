@@ -1,11 +1,10 @@
 {
- "web": 43,
- "apk": 34,
- "nom": "2.34",
+ "web": 44,
+ "apk": 40,
+ "nom": "2.40",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
-  "qrcode.js",
   "inter400.woff2",
   "inter600.woff2",
   "inter700.woff2",
@@ -15,13 +14,15 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
-  "Les codes Tuya sont vérifiés auprès de Tuya dès qu’ils sont collés",
-  "Mises à jour vérifiées toutes les 10 minutes",
-  "Dernière vérification affichée dans l’engrenage"
+  "Météo",
+  "Page d'aide et signalement d'un problème",
+  "Autres appareils",
+  "Tablette verrouillée sur l'appli (maintenance par code)",
+  "Batterie en haut de l'écran, alertes à 15 % et 5 %",
+  "L'écran se remet tout seul s'il disparaît"
  ],
  "hachages": {
-  "index.html": "961a202818a3dc4d52331876b23cefbf345a16a30ab0fadf3fe7ff29c7077938",
-  "qrcode.js": "79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c",
+  "index.html": "3bd099b8ec693ac2407fff48c28944e4330c229f90fdb012f061b7c25acf9709",
   "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
   "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
   "inter700.woff2": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
@@ -30,5 +31,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEYCIQCO8MPOjQqWwJQm7fjy+7e8EumAbNDivW6ZGYGWSFakbAIhAIWBGJLGwzsqIRzwLtANzI96253yw8n7OeGy90kuul7q"
+ "signature": "MEYCIQD082RUsTjTzDiQPNNGzr8C7SaI6gbHSR3lwSo0TgYAfwIhAL/ZxPSyCDroMhFUH+B/gLsqSYOXODL+Rdy1ZBlbA/L+"
 }
