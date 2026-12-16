@@ -827,6 +827,7 @@ function pageReglages(s){var sec=s.role==='s';if(!sec)jumInternet();var h='<div 
   if(!sec)h+='<div class="carte" style="display:flex;flex-direction:column;gap:14px"><div class="groupe">Température / humidité</div>'
      +(s.capteurOn?'<div style="font-size:19px">'+esc(s.capteurNom||'Capteur')+'</div><div class="aide">'+(s.temp!=null?f1.format(s.temp)+' °C':'— °C')+' · '+(s.hum!=null?f0.format(s.hum)+' %':'— %')+'</div><button class="btn2" style="height:54px" onclick="M().retirerCapteur();redessiner()">Retirer le capteur</button>'
        :'<div class="aide">Ajoutez un capteur Tuya pour afficher la température et l\'humidité à côté de l\'heure.</div><button class="btn2" style="height:54px" onclick="capCodes=false;aller(\'capteur\')">Ajouter un capteur T/H</button>')+'</div>';
+  if(sec&&carteVerrou())h+='<div class="carte" style="display:flex;flex-direction:column;gap:12px"><div class="groupe">Options avancées</div>'+carteVerrou()+'</div>';
   if(!sec)h+='<div class="carte" style="display:flex;flex-direction:column;gap:12px"><div class="groupe">Options avancées</div>'+carteVerrou()
      +'<button class="appareil" onclick="basculerOnglets()">Onglets en haut de l\'écran<small>'+(ongletsActifs()?'Activés':'Désactivés')+' · Conso, Chauffage, Caméras, Courbe et Météo (écran à la verticale)</small></button></div>';
   h+='<div style="display:flex;flex-direction:column;gap:16px"><div class="carte" style="display:flex;flex-direction:column;gap:12px"><div class="groupe">Écran</div>'
