@@ -294,6 +294,10 @@ body.endemo .page{padding-bottom:60px}
 @keyframes batpuls{50%{box-shadow:0 18px 50px rgba(229,72,77,.45)}}
 .batal .bt{font-size:21px;font-weight:700}.batal .bd{font-size:16px;opacity:.85;margin-top:2px}
 .batal button{margin-left:18px;height:46px;border-radius:14px;border:0;background:rgba(255,255,255,.14);color:#fff;font:600 16px Inter,sans-serif;padding:0 16px}
+.kpad{display:grid;grid-template-columns:repeat(3,84px);gap:12px;justify-content:center;margin-top:8px}
+.kpad button{height:72px;border-radius:20px;border:0;background:#1A1E24;color:#F2F3F5;font:600 28px Inter,sans-serif}
+.kpts{display:flex;justify-content:center;margin:10px 0}.kpts i{width:16px;height:16px;border-radius:8px;border:2px solid #5E646D;margin:0 7px}.kpts i.on{background:#2FBF71;border-color:#2FBF71}
+.kmsg{text-align:center;min-height:22px;font-size:16px;color:#F28B82}
 </style></head><body>
 
 <div id="install"></div>
@@ -331,6 +335,19 @@ body.endemo .page{padding-bottom:60px}
   <button class="btn" style="align-self:center" onclick="signalementLu()">Vu</button>
 </div></div>
 
+<div class="voile" id="kpv" onclick="fermerCode()"><div class="boite" onclick="event.stopPropagation()" style="max-width:420px;align-items:stretch">
+  <h2 style="text-align:center">Code de maintenance</h2>
+  <div class="kpts" id="kpts"></div><div class="kmsg" id="kmsg"></div>
+  <div class="kpad" id="kpad"></div>
+</div></div>
+<div class="voile" id="kmv"><div class="boite" style="max-width:560px;align-items:stretch">
+  <h2 style="text-align:center">Mode maintenance</h2>
+  <div class="sous" style="margin:0;text-align:center" id="kreste"></div>
+  <button class="appareil" onclick="R.kioskParametres('reglages')">Paramètres Android<small>tout le reste de la tablette</small></button>
+  <button class="appareil" onclick="R.kioskParametres('wifi')">Wi-Fi<small>réseaux de la tablette</small></button>
+  <button class="appareil" onclick="changerCodeKiosque()">Changer le code de maintenance<small>chiffres uniquement, 4 à 8</small></button>
+  <button class="appareil" onclick="libererTablette(event)">Libérer la tablette<small>la rend normale pour de bon (revente, retour)</small></button>
+  <button class="btn" onclick="reverrouiller()">Reverrouiller maintenant</button>
 <div class="voile" id="parcv" onclick="fermerParc()"><div class="boite" onclick="event.stopPropagation()" style="width:min(760px,94vw);text-align:left;align-items:stretch">
   <h2 style="text-align:center">Tablettes clients</h2>
   <div id="parcListe" style="display:flex;flex-direction:column;gap:12px"></div>
@@ -617,10 +634,7 @@ var P={
    +'<div class="sous" style="margin:0">L\'appli cherche les capteurs de votre compte Tuya. Choisissez ensuite le vôtre.</div><div class="cote"><div class="carte" style="display:flex;flex-direction:column;gap:18px">';
    if(s.clesEnregistrees&&!capCodes)h+='<div style="font-size:19px">Vos codes Tuya sont déjà enregistrés.</div><button class="btn" onclick="M().chercherCapteur(\'\',\'\');majCapteur()">Rechercher mes capteurs</button><button class="btn2" onclick="capCodes=true;redessiner()">Utiliser d\'autres codes</button>';
    else h+='<label class="chp">Access ID<input class="champ" id="c-id" autocomplete="off" autocapitalize="off" spellcheck="false"></label><label class="chp">Access Secret<input class="champ" id="c-secret" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button class="btn" onclick="chercherCapteur()">Rechercher les capteurs</button>';
-   return h+'</div><div class="carte" id="capst" style="display:flex;flex-direction:column;gap:12px"></div></div>'},
- bientot:function(){return '<div class="centrep"><div class="grosrond" style="background:#1E2230">'+SVG.ecrans+'</div><h1>Bientôt disponible</h1>'
-   +'<div class="sous" style="margin:0;max-width:640px">Le jumelage des tablettes secondaires arrive dans la prochaine version. Essayez-le dès maintenant avec le mode démo.</div>'
-   +'<button class="btn2" onclick="aller(\'role\')">Retour</button></div>'}
+   return h+'</div><div class="carte" id="capst" style="display:flex;flex-direction:column;gap:12px"></div></div>'}
 };
 var affTemp=null, capCodes=false;
 function chercherCapteur(){var a=document.getElementById('c-id').value.trim(),b=document.getElementById('c-secret').value.trim();if(a.length<10||b.length<10){document.getElementById('capst').innerHTML='<div class="err">Les deux codes semblent trop courts.</div>';return}M().chercherCapteur(a,b);majCapteur()}
@@ -799,6 +813,7 @@ function pageReglages(s){var sec=s.role==='s';if(!sec)jumInternet();var h='<div 
     h+='<div class="carte" style="display:flex;flex-direction:column;gap:14px"><div class="groupe">Prix du kWh (réseau)</div>'
      +'<label class="chp" style="font-size:15px;color:#F7A3A1">Heures pleines<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-hp" inputmode="decimal" value="'+decimal(s.prixHp)+'"><span class="aide" style="white-space:nowrap">€/kWh</span></span></label>'
      +(plages(s).length?'<label class="chp" style="font-size:15px;color:#7DD3A8">Heures creuses<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-hc" inputmode="decimal" value="'+decimal(s.prixHc)+'"><span class="aide" style="white-space:nowrap">€/kWh</span></span></label>':'')
+     +'<label class="chp" style="font-size:15px">Taxes par kWh pris à EDF (accise)<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-tx" inputmode="decimal" value="'+decimal(s.taxeKwh!=null?s.taxeKwh:0.0367)+'"><span class="aide" style="white-space:nowrap">€/kWh</span></span></label>'
      +'<label class="chp" style="font-size:15px">Abonnement par jour<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-ab" inputmode="decimal" value="'+(s.aboJour>0?decimal(s.aboJour):'')+'"><span class="aide" style="white-space:nowrap">€/jour</span></span></label>'
      +(s.prod>=0||s.batOn||s.aboStockJour>0?'<label class="chp" style="font-size:15px">Abonnement stockage virtuel par jour<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-abs" inputmode="decimal" value="'+(s.aboStockJour>0?decimal(s.aboStockJour):'')+'"><span class="aide" style="white-space:nowrap">€/jour</span></span></label>':'')
      +'<div class="aide">Prix d\'un jour, TTC, comme sur la facture. Compté chaque jour dans la facture estimée.</div>'
@@ -812,7 +827,7 @@ function pageReglages(s){var sec=s.role==='s';if(!sec)jumInternet();var h='<div 
   if(!sec)h+='<div class="carte" style="display:flex;flex-direction:column;gap:14px"><div class="groupe">Température / humidité</div>'
      +(s.capteurOn?'<div style="font-size:19px">'+esc(s.capteurNom||'Capteur')+'</div><div class="aide">'+(s.temp!=null?f1.format(s.temp)+' °C':'— °C')+' · '+(s.hum!=null?f0.format(s.hum)+' %':'— %')+'</div><button class="btn2" style="height:54px" onclick="M().retirerCapteur();redessiner()">Retirer le capteur</button>'
        :'<div class="aide">Ajoutez un capteur Tuya pour afficher la température et l\'humidité à côté de l\'heure.</div><button class="btn2" style="height:54px" onclick="capCodes=false;aller(\'capteur\')">Ajouter un capteur T/H</button>')+'</div>';
-  if(!sec)h+='<div class="carte" style="display:flex;flex-direction:column;gap:12px"><div class="groupe">Options avancées</div>'
+  if(!sec)h+='<div class="carte" style="display:flex;flex-direction:column;gap:12px"><div class="groupe">Options avancées</div>'+carteVerrou()
      +'<button class="appareil" onclick="basculerOnglets()">Onglets en haut de l\'écran<small>'+(ongletsActifs()?'Activés':'Désactivés')+' · Conso, Chauffage, Caméras, Courbe et Météo (écran à la verticale)</small></button></div>';
   h+='<div style="display:flex;flex-direction:column;gap:16px"><div class="carte" style="display:flex;flex-direction:column;gap:12px"><div class="groupe">Écran</div>'
    +'<button class="appareil" onclick="reglagesPage(\'affichage\')">Données affichées<small>tension, bilans, kWh ou €, sens</small></button>'
@@ -830,7 +845,8 @@ function enregistrerPrix(){var a=document.getElementById('r-hp'),b=document.getE
   var e=document.getElementById('e-prix');if(!(p1>0&&p1<5)||!(p2>0&&p2<5)){e.textContent='Indiquez un prix en euros, par exemple 0,2068.';return}
   var ab=document.getElementById('r-ab'),fx=ab&&ab.value.trim()?nombre(ab.value):0,as=document.getElementById('r-abs'),fs=as&&as.value.trim()?nombre(as.value):0;
   if(!(fx>=0&&fx<50)||!(fs>=0&&fs<50)){e.textContent='Indiquez l\'abonnement en euros par jour, par exemple 0,5032.';return}
-  var r={prixHp:p1,prixHc:p2,aboJour:fx};if(as)r.aboStockJour=fs;
+  var tx=document.getElementById('r-tx'),tv=tx&&tx.value.trim()?nombre(tx.value):0;if(!(tv>=0&&tv<1)){e.textContent='Indiquez les taxes en euros par kWh, par exemple 0,0367.';return}
+  var r={prixHp:p1,prixHc:p2,aboJour:fx,taxeKwh:tv};if(as)r.aboStockJour=fs;
   M().reglages(JSON.stringify(r));e.style.color='#7DD3A8';e.textContent='Prix enregistrés.'}
 
 // ======================= BATTERIE =======================
@@ -917,7 +933,7 @@ function construire(s){
   document.getElementById('fond').dataset.cle=cleEcran(s);
   ajuster();
   var hr=document.getElementById('hr'),t0=0,duree=demo?2000:6000;  // appui long sur l'heure : recommencer
-  function deb(){t0=Date.now();setTimeout(function(){if(t0&&Date.now()-t0>=duree-100)ouvrirReinit()},duree)}
+  function deb(){if(kEtat().code){t0=0;return}t0=Date.now();setTimeout(function(){if(t0&&Date.now()-t0>=duree-100)ouvrirReinit()},duree)}
   hr.addEventListener('touchstart',deb);hr.addEventListener('mousedown',deb);
   hr.addEventListener('touchend',function(){t0=0});hr.addEventListener('mouseup',function(){t0=0});
   if(ongletsOn)majOnglets(s,true);
@@ -935,7 +951,7 @@ function montrerCamera(id,duree){duree=duree||15000;var c=document.querySelector
   setTimeout(function(){var v=document.getElementById('camv');if(v&&!demo&&R.montrerVideo){var r=v.getBoundingClientRect(),d=window.devicePixelRatio||1;
     R.montrerVideo(id,Math.round(r.left*d),Math.round(r.top*d),Math.round(r.width*d),Math.round(r.height*d),28*d*(r.width/v.offsetWidth||1))}},60);
   clearTimeout(camMinuteur);camMinuteur=setTimeout(finCamera,duree)}
-function finCamera(){clearTimeout(camMinuteur);fermerMenuCam();var gw=document.getElementById('camgrand');if(gw)gw.remove();try{if(R.cacherVideo)R.cacherVideo()}catch(e){}
+function finCamera(){clearTimeout(camMinuteur);fermerMenuCam();var gw=document.getElementById('camgrand');if(gw)gw.remove();try{if(R.masquerVideo){R.masquerVideo();camsPrech=false;setTimeout(prechargerCams,500)}else if(R.cacherVideo)R.cacherVideo()}catch(e){}
   var c2=document.querySelector('#fond .centre');if(c2&&c2.dataset.normal){c2.innerHTML=c2.dataset.normal;delete c2.dataset.normal}}
 function iconeCam(nom){var n=(nom||'').toLowerCase(),d;
   if(/poul|poule|coq|volaille/.test(n))d='<path d="M15 5.5a3 3 0 0 1 3 3V11a7 7 0 0 1-7 7H9.5A5.5 5.5 0 0 1 4 12.5c0-1 .6-1.9 1.5-2.3L9 12l2.5-3.5"/><path d="M18 8.3l2.6 1-2.6 1"/><path d="M14.6 5.6c-.3-1.2.4-2.3 1.4-2.6.4 1 .3 1.9-.2 2.6"/><path d="M9.5 18v3M13 18v3"/><circle cx="15.8" cy="8.2" r=".5" fill="#F2F3F5"/>';
@@ -987,12 +1003,12 @@ function majEcran(s){
     else{var proch=null,best=1e9;for(var i=0;i<pl.length;i++){var e=(pl[i][0]-n+1440)%1440;if(e<best){best=e;proch=pl[i][0]}}
       tf.className='tarif hp';tf.textContent='heures pleines';ih.innerHTML='prochaine heure creuse à <b>'+hm(proch)+'</b>'}}
   // comme la tablette 1 : surplus seul en vert, sinon consommation en rouge + production a cote
-  var r=(s.reseau!=null&&s.reseau!==-1&&s.prod>=0)?s.reseau:s.conso, pan=s.prod>0?s.prod:0, cs=document.getElementById('cs'), pp=document.getElementById('pp'), lib=document.getElementById('lib');
+  // C = ce que consomme toute la maison, P = panneaux. Production seule si P > C et C <= 100 W, sinon conso + production
+  var ec=conPro(s), C=ec[0], pan=ec[1], cs=document.getElementById('cs'), pp=document.getElementById('pp'), lib=document.getElementById('lib');
   if(!cs){}  // video camera affichee a la place de la consommation
-  else if(r==null||(r<0&&s.prod<0)){cs.innerHTML='-';pp.innerHTML=''}
-  else if(r<0&&!affActuel().prod){cs.innerHTML=f0.format(0)+'<span class="u">W</span>';cs.className='gros';lib.textContent='consommation';pp.innerHTML=''}
-  else if(r<0){cs.innerHTML=f0.format(-r)+'<span class="u">W</span>';cs.className='gros vert';lib.textContent='production';pp.innerHTML=''}
-  else{cs.innerHTML=f0.format(r)+'<span class="u">W</span>';cs.className='gros';lib.textContent='consommation';pp.innerHTML=affActuel().prod&&pan>=1?f0.format(pan)+'<span class="u">W</span>':''}
+  else if(C==null){cs.innerHTML='-';pp.innerHTML=''}
+  else if(pan>C&&C<=100&&affActuel().prod){cs.innerHTML=f0.format(pan)+'<span class="u">W</span>';cs.className='gros vert';lib.textContent='production';pp.innerHTML=''}
+  else{cs.innerHTML=f0.format(C)+'<span class="u">W</span>';cs.className='gros';lib.textContent='consommation';pp.innerHTML=affActuel().prod&&pan>=1?f0.format(pan)+'<span class="u">W</span>':''}
   var af=affActuel();
   if(demo&&af.cam&&af.camMouv&&(af.cams||[]).length&&Date.now()-mouvDemo>40000){mouvDemo=Date.now();if(!document.getElementById('menucam')&&!(ongletsOn&&ongletActif==='ca')){retourConso();montrerCamera(af.cams[0],15000)}}
   if(!demo&&af.cam&&af.camMouv&&R.mouvement){try{var mv=JSON.parse(R.mouvement());if(mv.t>mouvVu){mouvVu=mv.t;if((af.cams||[]).indexOf(mv.id)>=0&&!document.getElementById('menucam')&&!(ongletsOn&&ongletActif==='ca')){retourConso();montrerCamera(mv.id,15000)}}}catch(e){}}
@@ -1054,22 +1070,22 @@ function allerOnglet(o){if(o===ongletActif&&document.getElementById('pg-'+o).sty
   if(ongletActif==='ca'&&o!=='ca')arreterCamOng();
   if(ongletActif==='en'&&o!=='en')finCamera();
   ongletActif=o;toucheT=Date.now();majOnglets(etat(),true)}
+function conPro(s){var pan=s.prod>0?s.prod:0;if(s.conso==null||s.conso<0)return [null,pan];return [Math.max(0,s.conso),pan]}
 function retourConso(){if(ongletsOn&&ongletActif!=='en'&&ongletActif!=='ca')allerOnglet('en')}
-function majOnglets(s,force){if(!ongletsOn)return;
+function majOnglets(s,force){setTimeout(prechargerCams,4000);if(!ongletsOn)return;
   ['en','ch','ca','co','me'].forEach(function(o){var p=document.getElementById('pg-'+o),b=document.getElementById('ong-'+o);if(p)p.style.display=o===ongletActif?'flex':'none';if(b)b.classList.toggle('on',o===ongletActif)});
   var pan=document.getElementById('opan');if(pan)pan.classList.toggle('premier',ongletActif==='en'&&ongletsActifs());
   var pm=document.getElementById('pg-me');if(ongletActif==='me'&&pm){if(!MT.ouvert()){MT.ouvrir(pm);if(!document.querySelector('.obarre'))pm.insertAdjacentHTML('beforeend','<button class="mtx" onclick="allerOnglet(&quot;en&quot;)">×</button>')}}else if(MT.ouvert()&&!mtCouv)MT.fermer();
   // onglet Conso vu d'ailleurs : conso en rouge, ou surplus en vert
-  var r=(s.reseau!=null&&s.reseau!==-1&&s.prod>=0)?s.reseau:s.conso,ov=document.getElementById('oval'),on=document.getElementById('ong-en');
+  var ec2=conPro(s),C2=ec2[0],P2=ec2[1],r=C2==null?null:(P2>C2&&C2<=100?-P2:C2),ov=document.getElementById('oval'),on=document.getElementById('ong-en');
   if(on)on.classList.toggle('avecv',ongletActif!=='en'&&r!=null&&r>-1e9);
-  if(ov&&r!=null){var sur=r<0;document.getElementById('ovp').textContent=sur?'surplus':'conso';
+  if(ov&&r!=null){var sur=r<0;document.getElementById('ovp').textContent=sur?'prod':'conso';
     document.getElementById('ovv').textContent=sur?'+'+f1.format(-r/1000)+' kW':f0.format(Math.max(0,r))+' W';ov.style.color=sur?'#2FBF71':'#F0524F'}
   // retour sur Conso après 1 minute sans toucher l'écran (sauf réglages ou menus ouverts)
   if(ongletActif!=='en'&&!enReglages&&!document.getElementById('menucam')&&Date.now()-toucheT>60000)allerOnglet('en');
   var now=Date.now();
   if((ongletActif==='en'||ongletActif==='co')&&(force||now-courbesT>30000)&&R.courbes){courbesT=now;try{courbesData=JSON.parse(R.courbes())}catch(e){}
     if(courbesData){var gj=document.getElementById('gj');if(gj&&courbesData.jour)gj.innerHTML=svgCourbe(courbesData.jour,vertical?160:150,lblJour(),false,gj.clientWidth>200?gj.clientWidth:0);if(ongletActif==='co')pageCourbe()}}
-  if(!R.courbes){var gj2=document.getElementById('gj');if(gj2&&!gj2.innerHTML)gj2.innerHTML='<div class="ovide">La courbe apparaîtra après la mise à jour de l\'appli.</div>'}
   if(R.modules){var vis=ongletActif==='ch'||ongletActif==='co';try{var t=R.modules(vis);var md=JSON.parse(t);if(!modulesData||md.t!==modulesData.t||force){modulesData=md;if(ongletActif==='ch')pageChauffage();if(ongletActif==='co')pageCourbe();majMeteo()}}catch(e){}}
   if(force){if(ongletActif==='ch')pageChauffage();if(ongletActif==='co')pageCourbe();if(ongletActif==='ca')pageCameras()}}
 // --- courbes ---
@@ -1114,7 +1130,7 @@ function tuileModule(m){var st=m.st||{},k='pg',val='',sous=m.en?'en ligne':'hors
   else{var sw=stv(st,['switch_1','switch']),pw=stv(st,['cur_power']);if(sw!=null)val=sw?'ON':'OFF';if(m.en&&sw)sous=pw!=null&&pw>0?f1.format(pw/10000)+' kW':'allumé';else if(m.en&&sw===false)sous='coupé'}
   return '<div class="otuile'+(m.en?'':' off')+'">'+ologo(k,40,22)+'<span class="otn"><b>'+esc(m.nom)+'</b><small'+(m.en?'':' class="ko"')+'>'+sous+'</small></span><span class="otv">'+(m.en?val:'—')+'</span></div>'}
 function pageChauffage(){var e=document.getElementById('pg-ch');if(!e)return;var l=mods(),h='<div class="ostitre">Chauffage</div>';
-  if(!R.modules){e.innerHTML=h+'<div class="ovide">Cette page fonctionnera après la mise à jour de l\'appli.</div>';return}
+  if(!R.modules){e.innerHTML=h+'<div class="ovide">Chauffage indisponible pour le moment.</div>';return}
   if(!l.length){e.innerHTML=h+'<div class="ovide">Lecture des modules Tuya…</div>';return}
   var rad=l.filter(estRad),eau=l.filter(estEau),hors=rad.filter(function(m){return !m.en}).length;
   h+='<div class="osous"><span>Radiateurs</span><small>'+(hors?hors+' hors ligne':'')+'</small></div><div class="ogrille">'+rad.map(tuileModule).join('')+'</div>';
@@ -1278,12 +1294,9 @@ return {rafraichir:redessinerPage,ouvrir:ouvrir,fermer:fermer,chercher:chercher,
 // --- caméras ---
 function pageCameras(){var e=document.getElementById('pg-ca');if(!e)return;var l=camerasDispo();
   if(!l.length){e.innerHTML='<div class="ostitre">Caméras</div><div class="ovide">Aucune caméra ajoutée (bouton engrenage).</div>';return}
-  if(!camOng||!l.some(function(c){return c.id===camOng}))camOng=l[0].id;
-  var autre=null;for(var i=0;i<l.length;i++)if(l[i].id!==camOng){autre=l[i];break}
-  var deux=!!(autre&&R.montrerVideo2);
-  var h='<div class="ostitre">Caméras</div><div class="ocams">';l.forEach(function(c){h+='<button class="ocb'+(c.id===camOng?' on':'')+'" onclick="camOng=\''+c.id+'\';pageCameras()">'+esc(c.nom)+'</button>'});
-  h+='</div><div class="ocamv" id="ocamv"></div>'+(deux?'<div class="ocaml">'+esc(autre.nom)+'</div><div class="ocamv" id="ocamv2"></div>':'')
-    +'<div class="ovide">Touchez un nom pour le mettre en grand. Les mouvements s\'affichent toujours sur la page Conso.</div>';e.innerHTML=h;
+  camOng=l[0].id;var autre=l.length>1?l[1]:null,deux=!!(autre&&R.montrerVideo2);
+  var h='<div class="ostitre">Caméras</div><div class="ocaml">'+esc(l[0].nom)+'</div><div class="ocamv" id="ocamv"></div>'+(deux?'<div class="ocaml">'+esc(autre.nom)+'</div><div class="ocamv" id="ocamv2"></div>':'')
+    +'<div class="ovide">Les mouvements s\'affichent toujours sur la page Conso.</div>';e.innerHTML=h;
   // taille des vidéos en 16/9, les deux tiennent dans la page
   var p=document.getElementById('opan'),lw=(p?p.clientWidth-44:690),hd=(p?p.clientHeight:1000)-(deux?230:160),vh=Math.min(lw*9/16,deux?hd/2:hd),vw=vh*16/9;
   ['ocamv','ocamv2'].forEach(function(id){var v=document.getElementById(id);if(v){v.style.width=Math.round(vw)+'px';v.style.height=Math.round(vh)+'px';v.style.alignSelf='center'}});
@@ -1291,12 +1304,50 @@ function pageCameras(){var e=document.getElementById('pg-ca');if(!e)return;var l
     function rect(id){var v=document.getElementById(id);if(!v)return null;var r=v.getBoundingClientRect();return [Math.round(r.left*d),Math.round(r.top*d),Math.round(r.width*d),Math.round(r.height*d),22*d*(r.width/v.offsetWidth||1)]}
     var a=rect('ocamv');if(a&&R.montrerVideo)R.montrerVideo(camOng,a[0],a[1],a[2],a[3],a[4]);
     var b=deux?rect('ocamv2'):null;if(b)R.montrerVideo2(autre.id,b[0],b[1],b[2],b[3],b[4])},80)}
-function arreterCamOng(){try{if(R.cacherVideo)R.cacherVideo()}catch(e){}}
+// les flux restent en marche en arrière-plan : la page Caméras s'affiche sans temps de chargement
+function arreterCamOng(){try{if(R.masquerVideo)R.masquerVideo();else if(R.cacherVideo)R.cacherVideo()}catch(e){}}
+var camsPrech=false;
+function prechargerCams(){if(camsPrech||demo||!ongletsOn||!R.masquerVideo||!R.montrerVideo)return;var l=camerasDispo();if(!l.length)return;camsPrech=true;
+  try{R.montrerVideo(l[0].id,-4000,0,640,360,0);if(l.length>1&&R.montrerVideo2)R.montrerVideo2(l[1].id,-4000,400,640,360,0);setTimeout(function(){if(ongletActif!=='ca')R.masquerVideo()},300)}catch(e){}}
 
 // ======================= JUMELAGE / REINITIALISATION =======================
 function codeJumelage(){var s=etat();return demo?'482715':(s.code||'------')}
 function ouvrirJumelage(){if(ongletsOn&&ongletActif==='ca')arreterCamOng();var c=codeJumelage();jumInternet();document.getElementById('code6').textContent=c.slice(0,3)+' '+c.slice(3);
   document.getElementById('jum').style.display='flex'}
+var appuiT=0,kcode='',kTimer=0;
+function kEtat(){try{return JSON.parse(R.kioskEtat())}catch(e){return {}}}
+document.addEventListener('touchstart',function(ev){var t=ev.target;if(t&&t.id==='hr'){clearTimeout(appuiT);appuiT=setTimeout(ouvrirCode,3000)}},{passive:true});
+document.addEventListener('mousedown',function(ev){var t=ev.target;if(t&&t.id==='hr'){clearTimeout(appuiT);appuiT=setTimeout(ouvrirCode,3000)}});
+['touchend','touchcancel','mouseup','mouseleave'].forEach(function(n){document.addEventListener(n,function(){clearTimeout(appuiT)},{passive:true})});
+function ouvrirCode(){var k=kEtat();if(kPremier)return;if(k.maintenance){ouvrirMaintenancePanneau();return}if(!k.code){return}kcode='';dessinerCode('');document.getElementById('kpv').style.display='flex'}
+function fermerCode(){fermer('kpv');if(kPremier){kPremier=0;kPremier1='';document.querySelector('#kpv h2').textContent='Code de maintenance';return}if(kNouveau){kNouveau=false;document.querySelector('#kpv h2').textContent='Code de maintenance';ouvrirMaintenancePanneau()}}
+function dessinerCode(msg){var p='';for(var i=0;i<Math.max(4,kcode.length);i++)p+='<i'+(i<kcode.length?' class="on"':'')+'></i>';document.getElementById('kpts').innerHTML=p;document.getElementById('kmsg').textContent=msg||'';
+  var t='';[1,2,3,4,5,6,7,8,9,'x',0,'ok'].forEach(function(c){t+='<button onclick="toucheCode(\''+c+'\')"'+(c==='ok'?' style="background:#2FBF71;color:#06210F"':'')+'>'+(c==='x'?'⌫':c==='ok'?'OK':c)+'</button>'});document.getElementById('kpad').innerHTML=t}
+function toucheCode(c){if(c==='x')kcode=kcode.slice(0,-1);else if(c==='ok'){validerCode();return}else if(kcode.length<8)kcode+=c;dessinerCode('')}
+function validerCode(){if(kPremier){premierCodeSuite();return}if(kNouveau){var ok=false;try{ok=R.kioskChangerCode(kcode)}catch(e){}if(!ok){kcode='';dessinerCode('4 à 8 chiffres');return}kNouveau=false;kcode='';fermer('kpv');document.querySelector('#kpv h2').textContent='Code de maintenance';ouvrirMaintenancePanneau();return}
+  var r='faux';try{r=R.kioskCode(kcode)}catch(e){}kcode='';
+  if(r==='ok'){fermer('kpv');setTimeout(ouvrirMaintenancePanneau,600)}else if(r.indexOf('bloque')===0)dessinerCode('Trop d\'essais : attendez '+r.split(':')[1]+' s');else dessinerCode('Code incorrect')}
+function ouvrirMaintenancePanneau(){document.getElementById('kmv').style.display='flex';clearInterval(kTimer);kTimer=setInterval(function(){var k=kEtat();
+  if(!k.maintenance){clearInterval(kTimer);fermer('kmv');return}var m=Math.ceil(k.reste/60000);document.getElementById('kreste').textContent='La tablette se reverrouille toute seule dans '+m+' min.'},1000)}
+function reverrouiller(){try{R.kioskReverrouiller()}catch(e){}clearInterval(kTimer);fermer('kmv')}
+var kNouveau=false;
+function changerCodeKiosque(){kNouveau=true;kcode='';fermer('kmv');dessinerCode('');document.querySelector('#kpv h2').textContent='Nouveau code (4 à 8 chiffres)';document.getElementById('kpv').style.display='flex'}
+var kLib=0;
+function libererTablette(e){var b=(e&&e.currentTarget)||document.activeElement;if(Date.now()-kLib>5000){kLib=Date.now();if(b&&b.querySelector)b.querySelector('small').textContent='Touchez encore pour confirmer : plus de verrouillage ni de mises à jour silencieuses';return}
+  var ok=false;try{ok=R.kioskLiberer()}catch(x){}if(b&&b.querySelector)b.querySelector('small').textContent=ok?'Tablette libérée.':'Impossible pour l\'instant.';if(ok){clearInterval(kTimer);setTimeout(function(){fermer('kmv')},1500)}}
+
+var kPremier=0,kPremier1='';
+function verrouillerTablette(){kPremier=1;kPremier1='';kcode='';dessinerCode('');document.querySelector('#kpv h2').textContent='Choisissez le code (4 à 8 chiffres)';document.getElementById('kpv').style.display='flex'}
+function premierCodeSuite(){if(!/^\d{4,8}$/.test(kcode)){kcode='';dessinerCode('4 à 8 chiffres');return}
+  if(kPremier===1){kPremier1=kcode;kPremier=2;kcode='';document.querySelector('#kpv h2').textContent='Retapez le code';dessinerCode('');return}
+  if(kcode!==kPremier1){kPremier=1;kPremier1='';kcode='';document.querySelector('#kpv h2').textContent='Choisissez le code (4 à 8 chiffres)';dessinerCode('Les deux codes sont différents');return}
+  var ok=false;try{ok=R.kioskPremierCode(kcode)}catch(e){}kcode='';kPremier=0;kPremier1='';fermer('kpv');document.querySelector('#kpv h2').textContent='Code de maintenance';
+  if(!ok){alerteDouce('Verrouillage impossible : la tablette doit être propriétaire de l\'appli.');return}
+  try{redessiner()}catch(e){}}
+function alerteDouce(t){var d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:40px;transform:translateX(-50%);background:#2A1416;color:#F7A3A1;border:1px solid #5A2826;border-radius:16px;padding:14px 22px;font:500 18px Inter,sans-serif;z-index:9999';document.body.appendChild(d);setTimeout(function(){d.remove()},5000)}
+function carteVerrou(){var k=kEtat();if(!k.proprietaire)return '';
+  if(k.code)return '<div class="appareil" style="cursor:default">Tablette verrouillée<small>Android est bloqué. Maintenance : appui long 3 s sur l\'heure, puis le code</small></div>';
+  return '<button class="appareil" onclick="verrouillerTablette()">Verrouiller la tablette<small>Seule l\'appli reste accessible. Paramètres Android avec le code (appui long 3 s sur l\'heure)</small></button>'}
 var parcTimer=null,sigEtat='';
 function btnParc(){return etat().role==='s'?'':'<button class="bcoin" aria-label="Tablettes clients" onclick="ouvrirParc()">'+ICO_PARC+'</button>'}
 function lireParc(){try{return JSON.parse(R.parc())}catch(e){return {tablettes:{}}}}

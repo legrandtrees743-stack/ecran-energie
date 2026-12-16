@@ -1,7 +1,7 @@
 {
- "web": 52,
- "apk": 40,
- "nom": "2.40",
+ "web": 54,
+ "apk": 42,
+ "nom": "2.42",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -14,12 +14,15 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
-  "L'écran se remet tout seul s'il disparaît (gardien toutes les minutes)",
-  "Après une coupure, la consommation rattrapée est répartie entre heures creuses et pleines",
-  "Mises à jour automatiques seulement entre 9 h et 20 h"
+  "Consommation de toute la maison (pince B après le Linky + panneaux)",
+  "Production seule si la maison consomme 100 W ou moins",
+  "Taxes par kWh pris à EDF dans les prix",
+  "Abonnement ajouté à minuit",
+  "Caméras : plus de bouton de choix, vidéos prêtes en arrière-plan",
+  "Verrouillage de la tablette avec un code (Options avancées)"
  ],
  "hachages": {
-  "index.html": "d368651da9c529bb60ad79ca3164d8b81fc55aece033331fca7f50cf4c7259db",
+  "index.html": "1cf3eb4fe970cde2a9190e7d2dc86a7a590c627ff3601daa4871d303b40d2a82",
   "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
   "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
   "inter700.woff2": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
@@ -28,5 +31,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEQCIBnkm1msEfHNgD5IjQtzH58e9PUlQunjLgKfz4jYiEEGAiAnd1imlWV1S+tpZNuNZx9/rIHRuTpenVbgOoJMRi1Nnw=="
+ "signature": "MEYCIQCI5OUXeGUTcU/nhXkpvabF6PW44QVvSV+1cPELKEgxuQIhAOyy3/MB1IqrRmhaY2Zgxs1aU3RnNMwllgu550+6Oxyx"
 }
