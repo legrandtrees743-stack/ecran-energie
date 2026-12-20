@@ -1,7 +1,7 @@
 {
  "web": 55,
- "apk": 43,
- "nom": "2.43",
+ "apk": 44,
+ "nom": "2.44",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -14,12 +14,12 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
+  "Caméras : une image figée est détectée et relancée toute seule",
+  "Caméra injoignable : nouvelle tentative automatique",
   "Verrouillage de la tablette aussi sur les tablettes secondaires",
   "Consommation de toute la maison (pince B après le Linky + panneaux)",
   "Production seule si la maison consomme 100 W ou moins",
-  "Taxes par kWh pris à EDF dans les prix",
-  "Abonnement ajouté à minuit",
-  "Caméras : plus de bouton de choix, vidéos prêtes en arrière-plan"
+  "Taxes par kWh pris à EDF dans les prix"
  ],
  "hachages": {
   "index.html": "c56b4a7107e2e945691c997461d48377c5a28b31ffce89487f0235315fa0cb31",
@@ -31,5 +31,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEQCIDHzBzgZ7+t9vsk1o/PhMeL3bSc35H5+RFW7JAhaDQO3AiAbq3yYz5YIYB/D/57Z3QnZqAlz/bjA1Rk4mBNUuP2RcQ=="
+ "signature": "MEUCIQD6lfX0tiTMH5wEtnlR2GIVDGFDEDNr10Cm9yGeKl00MgIgOjQHhTtIBKQBwCKFTtbd7fblAf8AiRoHDtpBrGzG2R8="
 }
