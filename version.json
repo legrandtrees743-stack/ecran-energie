@@ -1,7 +1,7 @@
 {
- "web": 55,
- "apk": 44,
- "nom": "2.44",
+ "web": 56,
+ "apk": 45,
+ "nom": "2.45",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -14,15 +14,13 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
-  "Caméras : une image figée est détectée et relancée toute seule",
-  "Caméra injoignable : nouvelle tentative automatique",
-  "Verrouillage de la tablette aussi sur les tablettes secondaires",
-  "Consommation de toute la maison (pince B après le Linky + panneaux)",
-  "Production seule si la maison consomme 100 W ou moins",
-  "Taxes par kWh pris à EDF dans les prix"
+  "Gros chiffre = ce qui passe au Linky : rouge si on achète, vert si on renvoie",
+  "Production des panneaux en petit au-dessus de 500 W",
+  "Caméras retrouvées automatiquement si elles changent d'adresse",
+  "Fenêtres Tablettes clients et Jumelage visibles même tablette verrouillée"
  ],
  "hachages": {
-  "index.html": "c56b4a7107e2e945691c997461d48377c5a28b31ffce89487f0235315fa0cb31",
+  "index.html": "1b0273c5246b1d8c3b22e76c3b14c09e70327a2078743782f09775e7aa2d3882",
   "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
   "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
   "inter700.woff2": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
@@ -31,5 +29,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEUCIQD6lfX0tiTMH5wEtnlR2GIVDGFDEDNr10Cm9yGeKl00MgIgOjQHhTtIBKQBwCKFTtbd7fblAf8AiRoHDtpBrGzG2R8="
+ "signature": "MEUCIQCMndUG2q/FQpM6xLLfo/QmBpbi6cP3n6JfPE6dsWeTwgIga9Lln1/Bq39TSniD/kF0fj8Ek6j+pUWjwv0BrJYpVaw="
 }

@@ -761,10 +761,7 @@ var P={
    +'<div class="sous" style="margin:0">L\'appli cherche les capteurs de votre compte Tuya. Choisissez ensuite le vôtre.</div><div class="cote"><div class="carte" style="display:flex;flex-direction:column;gap:18px">';
    if(s.clesEnregistrees&&!capCodes)h+='<div style="font-size:19px">Vos codes Tuya sont déjà enregistrés.</div><button class="btn" onclick="M().chercherCapteur(\'\',\'\');majCapteur()">Rechercher mes capteurs</button><button class="btn2" onclick="capCodes=true;redessiner()">Utiliser d\'autres codes</button>';
    else h+='<label class="chp">Access ID<input class="champ" id="c-id" autocomplete="off" autocapitalize="off" spellcheck="false"></label><label class="chp">Access Secret<input class="champ" id="c-secret" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button class="btn" onclick="chercherCapteur()">Rechercher les capteurs</button>';
-   return h+'</div><div class="carte" id="capst" style="display:flex;flex-direction:column;gap:12px"></div></div>'},
- bientot:function(){return '<div class="centrep"><div class="grosrond" style="background:#1E2230">'+SVG.ecrans+'</div><h1>Bientôt disponible</h1>'
-   +'<div class="sous" style="margin:0;max-width:640px">Le jumelage des tablettes secondaires arrive dans la prochaine version. Essayez-le dès maintenant avec le mode démo.</div>'
-   +'<button class="btn2" onclick="aller(\'role\')">Retour</button></div>'}
+   return h+'</div><div class="carte" id="capst" style="display:flex;flex-direction:column;gap:12px"></div></div>'}
 };
 var affTemp=null, capCodes=false;
 function chercherCapteur(){var a=document.getElementById('c-id').value.trim(),b=document.getElementById('c-secret').value.trim();if(a.length<10||b.length<10){document.getElementById('capst').innerHTML='<div class="err">Les deux codes semblent trop courts.</div>';return}M().chercherCapteur(a,b);majCapteur()}
@@ -956,6 +953,7 @@ function pageReglages(s){var sec=s.role==='s';if(!sec)jumInternet();var h='<div 
     h+='<div class="carte" style="display:flex;flex-direction:column;gap:14px"><div class="groupe">Prix du kWh (réseau)</div>'
      +'<label class="chp" style="font-size:15px;color:#F7A3A1">Heures pleines<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-hp" inputmode="decimal" value="'+decimal(s.prixHp)+'"><span class="aide" style="white-space:nowrap">€/kWh</span></span></label>'
      +(plages(s).length?'<label class="chp" style="font-size:15px;color:#7DD3A8">Heures creuses<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-hc" inputmode="decimal" value="'+decimal(s.prixHc)+'"><span class="aide" style="white-space:nowrap">€/kWh</span></span></label>':'')
+     +'<label class="chp" style="font-size:15px">Taxes par kWh pris à EDF (accise)<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-tx" inputmode="decimal" value="'+decimal(s.taxeKwh!=null?s.taxeKwh:0.0367)+'"><span class="aide" style="white-space:nowrap">€/kWh</span></span></label>'
      +'<label class="chp" style="font-size:15px">Abonnement par jour<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-ab" inputmode="decimal" value="'+(s.aboJour>0?decimal(s.aboJour):'')+'"><span class="aide" style="white-space:nowrap">€/jour</span></span></label>'
      +(s.prod>=0||s.batOn||s.aboStockJour>0?'<label class="chp" style="font-size:15px">Abonnement stockage virtuel par jour<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-abs" inputmode="decimal" value="'+(s.aboStockJour>0?decimal(s.aboStockJour):'')+'"><span class="aide" style="white-space:nowrap">€/jour</span></span></label>':'')
      +'<div class="aide">Prix d\'un jour, TTC, comme sur la facture. Compté chaque jour dans la facture estimée.</div>'
@@ -990,7 +988,8 @@ function enregistrerPrix(){var a=document.getElementById('r-hp'),b=document.getE
   var e=document.getElementById('e-prix');if(!(p1>0&&p1<5)||!(p2>0&&p2<5)){e.textContent='Indiquez un prix en euros, par exemple 0,2068.';return}
   var ab=document.getElementById('r-ab'),fx=ab&&ab.value.trim()?nombre(ab.value):0,as=document.getElementById('r-abs'),fs=as&&as.value.trim()?nombre(as.value):0;
   if(!(fx>=0&&fx<50)||!(fs>=0&&fs<50)){e.textContent='Indiquez l\'abonnement en euros par jour, par exemple 0,5032.';return}
-  var r={prixHp:p1,prixHc:p2,aboJour:fx};if(as)r.aboStockJour=fs;
+  var tx=document.getElementById('r-tx'),tv=tx&&tx.value.trim()?nombre(tx.value):0;if(!(tv>=0&&tv<1)){e.textContent='Indiquez les taxes en euros par kWh, par exemple 0,0367.';return}
+  var r={prixHp:p1,prixHc:p2,aboJour:fx,taxeKwh:tv};if(as)r.aboStockJour=fs;
   M().reglages(JSON.stringify(r));e.style.color='#7DD3A8';e.textContent='Prix enregistrés.'}
 
 // ======================= AUTRES APPAREILS (Shelly, Hue, Tasmota, Sonoff, Kasa, Home Assistant) =======================
@@ -1252,7 +1251,7 @@ function montrerCamera(id,duree){duree=duree||15000;var c=document.querySelector
   setTimeout(function(){var v=document.getElementById('camv');if(v&&!demo&&R.montrerVideo){var r=v.getBoundingClientRect(),d=window.devicePixelRatio||1;
     R.montrerVideo(id,Math.round(r.left*d),Math.round(r.top*d),Math.round(r.width*d),Math.round(r.height*d),28*d*(r.width/v.offsetWidth||1))}},60);
   clearTimeout(camMinuteur);camMinuteur=setTimeout(finCamera,duree)}
-function finCamera(){clearTimeout(camMinuteur);fermerMenuCam();var gw=document.getElementById('camgrand');if(gw)gw.remove();try{if(R.cacherVideo)R.cacherVideo()}catch(e){}
+function finCamera(){clearTimeout(camMinuteur);fermerMenuCam();var gw=document.getElementById('camgrand');if(gw)gw.remove();try{if(R.masquerVideo){R.masquerVideo();camsPrech=false;setTimeout(prechargerCams,500)}else if(R.cacherVideo)R.cacherVideo()}catch(e){}
   var c2=document.querySelector('#fond .centre');if(c2&&c2.dataset.normal){c2.innerHTML=c2.dataset.normal;delete c2.dataset.normal}}
 function iconeCam(nom){var n=(nom||'').toLowerCase(),d;
   if(/poul|poule|coq|volaille/.test(n))d='<path d="M15 5.5a3 3 0 0 1 3 3V11a7 7 0 0 1-7 7H9.5A5.5 5.5 0 0 1 4 12.5c0-1 .6-1.9 1.5-2.3L9 12l2.5-3.5"/><path d="M18 8.3l2.6 1-2.6 1"/><path d="M14.6 5.6c-.3-1.2.4-2.3 1.4-2.6.4 1 .3 1.9-.2 2.6"/><path d="M9.5 18v3M13 18v3"/><circle cx="15.8" cy="8.2" r=".5" fill="#F2F3F5"/>';
@@ -1305,12 +1304,14 @@ function majEcran(s){
     else{var proch=null,best=1e9;for(var i=0;i<pl.length;i++){var e=(pl[i][0]-n+1440)%1440;if(e<best){best=e;proch=pl[i][0]}}
       tf.className='tarif hp';tf.textContent='heures pleines';ih.innerHTML='prochaine heure creuse à <b>'+hm(proch)+'</b>'}}
   // comme la tablette 1 : surplus seul en vert, sinon consommation en rouge + production a cote
-  var r=(s.reseau!=null&&s.reseau!==-1&&s.prod>=0)?s.reseau:s.conso, pan=s.prod>0?s.prod:0, cs=document.getElementById('cs'), pp=document.getElementById('pp'), lib=document.getElementById('lib');
+  // Ce qui passe au Linky : maison - panneaux. Positif = pris a EDF (rouge), negatif = surplus renvoye (vert).
+  // La production totale des panneaux s'affiche en petit seulement au-dessus de 500 W.
+  var ec=conPro(s), C=ec[0], pan=ec[1], cs=document.getElementById('cs'), pp=document.getElementById('pp'), lib=document.getElementById('lib');
+  var net=C==null?null:((s.reseau!=null&&s.reseau!==-1&&s.prod>=0)?s.reseau:C-pan);
   if(!cs){}  // video camera affichee a la place de la consommation
-  else if(r==null||(r<0&&s.prod<0)){cs.innerHTML='-';pp.innerHTML=''}
-  else if(r<0&&!affActuel().prod){cs.innerHTML=f0.format(0)+'<span class="u">W</span>';cs.className='gros';lib.textContent='consommation';pp.innerHTML=''}
-  else if(r<0){cs.innerHTML=f0.format(-r)+'<span class="u">W</span>';cs.className='gros vert';lib.textContent='production';pp.innerHTML=''}
-  else{cs.innerHTML=f0.format(r)+'<span class="u">W</span>';cs.className='gros';lib.textContent='consommation';pp.innerHTML=affActuel().prod&&pan>=1?f0.format(pan)+'<span class="u">W</span>':''}
+  else if(net==null){cs.innerHTML='-';pp.innerHTML=''}
+  else{var sur=net<0;cs.innerHTML=f0.format(Math.abs(net))+'<span class="u">W</span>';cs.className=sur?'gros vert':'gros';lib.textContent=sur?'surplus':'consommation';
+    pp.innerHTML=affActuel().prod&&pan>500?f0.format(pan)+'<span class="u">W</span>':''}
   var af=affActuel();
   if(demo&&af.cam&&af.camMouv&&(af.cams||[]).length&&Date.now()-mouvDemo>40000){mouvDemo=Date.now();if(!document.getElementById('menucam')&&!(ongletsOn&&ongletActif==='ca')){retourConso();montrerCamera(af.cams[0],15000)}}
   if(!demo&&af.cam&&af.camMouv&&R.mouvement){try{var mv=JSON.parse(R.mouvement());if(mv.t>mouvVu){mouvVu=mv.t;if((af.cams||[]).indexOf(mv.id)>=0&&!document.getElementById('menucam')&&!(ongletsOn&&ongletActif==='ca')){retourConso();montrerCamera(mv.id,15000)}}}catch(e){}}
@@ -1377,13 +1378,14 @@ function allerOnglet(o){if(o===ongletActif&&document.getElementById('pg-'+o).sty
   if(ongletActif==='ca'&&o!=='ca')arreterCamOng();
   if(ongletActif==='en'&&o!=='en')finCamera();
   ongletActif=o;toucheT=Date.now();majOnglets(etat(),true)}
+function conPro(s){var pan=s.prod>0?s.prod:0;if(s.conso==null||s.conso<0)return [null,pan];return [Math.max(0,s.conso),pan]}
 function retourConso(){if(ongletsOn&&ongletActif!=='en'&&ongletActif!=='ca')allerOnglet('en')}
-function majOnglets(s,force){if(!ongletsOn)return;
+function majOnglets(s,force){setTimeout(prechargerCams,4000);if(!ongletsOn)return;
   ['en','ch','ca','co','me'].forEach(function(o){var p=document.getElementById('pg-'+o),b=document.getElementById('ong-'+o);if(p)p.style.display=o===ongletActif?'flex':'none';if(b)b.classList.toggle('on',o===ongletActif)});
   var pan=document.getElementById('opan');if(pan)pan.classList.toggle('premier',ongletActif==='en'&&ongletsActifs());
   var pm=document.getElementById('pg-me');if(ongletActif==='me'&&pm){if(!MT.ouvert()){MT.ouvrir(pm);if(!document.querySelector('.obarre'))pm.insertAdjacentHTML('beforeend','<button class="mtx" onclick="allerOnglet(&quot;en&quot;)">×</button>')}}else if(MT.ouvert()&&!mtCouv)MT.fermer();
   // onglet Conso vu d'ailleurs : conso en rouge, ou surplus en vert
-  var r=(s.reseau!=null&&s.reseau!==-1&&s.prod>=0)?s.reseau:s.conso,ov=document.getElementById('oval'),on=document.getElementById('ong-en');
+  var ec2=conPro(s),C2=ec2[0],P2=ec2[1],r=C2==null?null:((s.reseau!=null&&s.reseau!==-1&&s.prod>=0)?s.reseau:C2-P2),ov=document.getElementById('oval'),on=document.getElementById('ong-en');
   if(on)on.classList.toggle('avecv',ongletActif!=='en'&&r!=null&&r>-1e9);
   if(ov&&r!=null){var sur=r<0;document.getElementById('ovp').textContent=sur?'surplus':'conso';
     document.getElementById('ovv').textContent=sur?'+'+f1.format(-r/1000)+' kW':f0.format(Math.max(0,r))+' W';ov.style.color=sur?'#2FBF71':'#F0524F'}
@@ -1392,7 +1394,6 @@ function majOnglets(s,force){if(!ongletsOn)return;
   var now=Date.now();
   if((ongletActif==='en'||ongletActif==='co')&&(force||now-courbesT>30000)&&R.courbes){courbesT=now;try{courbesData=JSON.parse(R.courbes())}catch(e){}
     if(courbesData){var gj=document.getElementById('gj');if(gj&&courbesData.jour)gj.innerHTML=svgCourbe(courbesData.jour,vertical?160:150,lblJour(),false,gj.clientWidth>200?gj.clientWidth:0);if(ongletActif==='co')pageCourbe()}}
-  if(!R.courbes){var gj2=document.getElementById('gj');if(gj2&&!gj2.innerHTML)gj2.innerHTML='<div class="ovide">La courbe apparaîtra après la mise à jour de l\'appli.</div>'}
   if(R.modules){var vis=ongletActif==='ch'||ongletActif==='co';try{var t=R.modules(vis);var md=JSON.parse(t);if(!modulesData||md.t!==modulesData.t||force){modulesData=md;if(ongletActif==='ch')pageChauffage();if(ongletActif==='co')pageCourbe();majMeteo()}}catch(e){}}
   if(force){if(ongletActif==='ch')pageChauffage();if(ongletActif==='co')pageCourbe();if(ongletActif==='ca')pageCameras()}}
 // --- courbes ---
@@ -1437,7 +1438,7 @@ function tuileModule(m){var st=m.st||{},k='pg',val='',sous=m.en?'en ligne':'hors
   else{var sw=stv(st,['switch_1','switch']),pw=stv(st,['cur_power']);if(sw!=null)val=sw?'ON':'OFF';if(m.en&&sw)sous=pw!=null&&pw>0?f1.format(pw/10000)+' kW':'allumé';else if(m.en&&sw===false)sous='coupé'}
   return '<div class="otuile'+(m.en?'':' off')+'">'+ologo(k,40,22)+'<span class="otn"><b>'+esc(m.nom)+'</b><small'+(m.en?'':' class="ko"')+'>'+sous+'</small></span><span class="otv">'+(m.en?val:'—')+'</span></div>'}
 function pageChauffage(){var e=document.getElementById('pg-ch');if(!e)return;var l=mods(),h='<div class="ostitre">Chauffage</div>';
-  if(!R.modules){e.innerHTML=h+'<div class="ovide">Cette page fonctionnera après la mise à jour de l\'appli.</div>';return}
+  if(!R.modules){e.innerHTML=h+'<div class="ovide">Chauffage indisponible pour le moment.</div>';return}
   if(!l.length){e.innerHTML=h+'<div class="ovide">Lecture des modules Tuya…</div>';return}
   var rad=l.filter(estRad),eau=l.filter(estEau),hors=rad.filter(function(m){return !m.en}).length;
   h+='<div class="osous"><span>Radiateurs</span><small>'+(hors?hors+' hors ligne':'')+'</small></div><div class="ogrille">'+rad.map(tuileModule).join('')+'</div>';
@@ -1601,12 +1602,9 @@ return {rafraichir:redessinerPage,ouvrir:ouvrir,fermer:fermer,chercher:chercher,
 // --- caméras ---
 function pageCameras(){var e=document.getElementById('pg-ca');if(!e)return;var l=camerasDispo();
   if(!l.length){e.innerHTML='<div class="ostitre">Caméras</div><div class="ovide">Aucune caméra ajoutée (bouton engrenage).</div>';return}
-  if(!camOng||!l.some(function(c){return c.id===camOng}))camOng=l[0].id;
-  var autre=null;for(var i=0;i<l.length;i++)if(l[i].id!==camOng){autre=l[i];break}
-  var deux=!!(autre&&R.montrerVideo2);
-  var h='<div class="ostitre">Caméras</div><div class="ocams">';l.forEach(function(c){h+='<button class="ocb'+(c.id===camOng?' on':'')+'" onclick="camOng=\''+c.id+'\';pageCameras()">'+esc(c.nom)+'</button>'});
-  h+='</div><div class="ocamv" id="ocamv"></div>'+(deux?'<div class="ocaml">'+esc(autre.nom)+'</div><div class="ocamv" id="ocamv2"></div>':'')
-    +'<div class="ovide">Touchez un nom pour le mettre en grand. Les mouvements s\'affichent toujours sur la page Conso.</div>';e.innerHTML=h;
+  camOng=l[0].id;var autre=l.length>1?l[1]:null,deux=!!(autre&&R.montrerVideo2);
+  var h='<div class="ostitre">Caméras</div><div class="ocaml">'+esc(l[0].nom)+'</div><div class="ocamv" id="ocamv"></div>'+(deux?'<div class="ocaml">'+esc(autre.nom)+'</div><div class="ocamv" id="ocamv2"></div>':'')
+    +'<div class="ovide">Les mouvements s\'affichent toujours sur la page Conso.</div>';e.innerHTML=h;
   // taille des vidéos en 16/9, les deux tiennent dans la page
   var p=document.getElementById('opan'),lw=(p?p.clientWidth-44:690),hd=(p?p.clientHeight:1000)-(deux?230:160),vh=Math.min(lw*9/16,deux?hd/2:hd),vw=vh*16/9;
   ['ocamv','ocamv2'].forEach(function(id){var v=document.getElementById(id);if(v){v.style.width=Math.round(vw)+'px';v.style.height=Math.round(vh)+'px';v.style.alignSelf='center'}});
@@ -1614,7 +1612,11 @@ function pageCameras(){var e=document.getElementById('pg-ca');if(!e)return;var l
     function rect(id){var v=document.getElementById(id);if(!v)return null;var r=v.getBoundingClientRect();return [Math.round(r.left*d),Math.round(r.top*d),Math.round(r.width*d),Math.round(r.height*d),22*d*(r.width/v.offsetWidth||1)]}
     var a=rect('ocamv');if(a&&R.montrerVideo)R.montrerVideo(camOng,a[0],a[1],a[2],a[3],a[4]);
     var b=deux?rect('ocamv2'):null;if(b)R.montrerVideo2(autre.id,b[0],b[1],b[2],b[3],b[4])},80)}
-function arreterCamOng(){try{if(R.cacherVideo)R.cacherVideo()}catch(e){}}
+// les flux restent en marche en arrière-plan : la page Caméras s'affiche sans temps de chargement
+function arreterCamOng(){try{if(R.masquerVideo)R.masquerVideo();else if(R.cacherVideo)R.cacherVideo()}catch(e){}}
+var camsPrech=false;
+function prechargerCams(){if(camsPrech||demo||!ongletsOn||!R.masquerVideo||!R.montrerVideo)return;var l=camerasDispo();if(!l.length)return;camsPrech=true;
+  try{R.montrerVideo(l[0].id,-4000,0,640,360,0);if(l.length>1&&R.montrerVideo2)R.montrerVideo2(l[1].id,-4000,400,640,360,0);setTimeout(function(){if(ongletActif!=='ca')R.masquerVideo()},300)}catch(e){}}
 
 // ======================= PAGE WI-FI (installation client) =======================
 var wifiChoix=null,wifiVoir=false,wifiBoucle=null,wifiMsg='',wifiListeTxt='';
@@ -1685,5 +1687,11 @@ setTimeout(function(){try{var c=document.getElementById('cadre').getBoundingClie
   console.log('diag ecran display='+e.style.display+' opacity='+getComputedStyle(e).opacity+' cadre='+Math.round(c.left)+','+Math.round(c.top)+','+Math.round(c.width)+'x'+Math.round(c.height)+' fond='+document.getElementById('fond').innerHTML.length+' install='+getComputedStyle(install).display+' frais='+s2.frais+' conso='+s2.conso+' diag='+s2.diag+' cles='+Object.keys(s2).length)}catch(x){console.log('diag erreur '+x)}},4000);
 (function(){var s=etat();console.log('demarrage phase='+s.phase+' role='+s.role);if(s.phase==='ecran'){ouvrirEcran();majEcran(s)}else aller('accueil')})();
 setInterval(suivre,1000);
+
+// Fenetres (voiles) : sur certaines tablettes verrouillees, la page ne se redessine pas quand une fenetre s'ouvre
+// (elle n'apparaissait qu'apres la maintenance). On force le dessin a chaque ouverture.
+function repeindre(){try{if(R.repeindre)R.repeindre()}catch(e){}var b=document.body;b.style.opacity='0.999';requestAnimationFrame(function(){requestAnimationFrame(function(){b.style.opacity=''})})}
+(function(){try{var mo=new MutationObserver(function(l){for(var i=0;i<l.length;i++){var t=l[i].target;if(t.classList&&t.classList.contains('voile')&&t.style.display==='flex'){repeindre();break}}});
+  document.querySelectorAll('.voile').forEach(function(v){mo.observe(v,{attributes:true,attributeFilter:['style']})})}catch(e){}})();
 </script><div id="apz"></div>
 </body></html>

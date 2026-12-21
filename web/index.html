@@ -1004,12 +1004,14 @@ function majEcran(s){
     else{var proch=null,best=1e9;for(var i=0;i<pl.length;i++){var e=(pl[i][0]-n+1440)%1440;if(e<best){best=e;proch=pl[i][0]}}
       tf.className='tarif hp';tf.textContent='heures pleines';ih.innerHTML='prochaine heure creuse à <b>'+hm(proch)+'</b>'}}
   // comme la tablette 1 : surplus seul en vert, sinon consommation en rouge + production a cote
-  // C = ce que consomme toute la maison, P = panneaux. Production seule si P > C et C <= 100 W, sinon conso + production
+  // Ce qui passe au Linky : maison - panneaux. Positif = pris a EDF (rouge), negatif = surplus renvoye (vert).
+  // La production totale des panneaux s'affiche en petit seulement au-dessus de 500 W.
   var ec=conPro(s), C=ec[0], pan=ec[1], cs=document.getElementById('cs'), pp=document.getElementById('pp'), lib=document.getElementById('lib');
+  var net=C==null?null:((s.reseau!=null&&s.reseau!==-1&&s.prod>=0)?s.reseau:C-pan);
   if(!cs){}  // video camera affichee a la place de la consommation
-  else if(C==null){cs.innerHTML='-';pp.innerHTML=''}
-  else if(pan>C&&C<=100&&affActuel().prod){cs.innerHTML=f0.format(pan)+'<span class="u">W</span>';cs.className='gros vert';lib.textContent='production';pp.innerHTML=''}
-  else{cs.innerHTML=f0.format(C)+'<span class="u">W</span>';cs.className='gros';lib.textContent='consommation';pp.innerHTML=affActuel().prod&&pan>=1?f0.format(pan)+'<span class="u">W</span>':''}
+  else if(net==null){cs.innerHTML='-';pp.innerHTML=''}
+  else{var sur=net<0;cs.innerHTML=f0.format(Math.abs(net))+'<span class="u">W</span>';cs.className=sur?'gros vert':'gros';lib.textContent=sur?'surplus':'consommation';
+    pp.innerHTML=affActuel().prod&&pan>500?f0.format(pan)+'<span class="u">W</span>':''}
   var af=affActuel();
   if(demo&&af.cam&&af.camMouv&&(af.cams||[]).length&&Date.now()-mouvDemo>40000){mouvDemo=Date.now();if(!document.getElementById('menucam')&&!(ongletsOn&&ongletActif==='ca')){retourConso();montrerCamera(af.cams[0],15000)}}
   if(!demo&&af.cam&&af.camMouv&&R.mouvement){try{var mv=JSON.parse(R.mouvement());if(mv.t>mouvVu){mouvVu=mv.t;if((af.cams||[]).indexOf(mv.id)>=0&&!document.getElementById('menucam')&&!(ongletsOn&&ongletActif==='ca')){retourConso();montrerCamera(mv.id,15000)}}}catch(e){}}
@@ -1078,9 +1080,9 @@ function majOnglets(s,force){setTimeout(prechargerCams,4000);if(!ongletsOn)retur
   var pan=document.getElementById('opan');if(pan)pan.classList.toggle('premier',ongletActif==='en'&&ongletsActifs());
   var pm=document.getElementById('pg-me');if(ongletActif==='me'&&pm){if(!MT.ouvert()){MT.ouvrir(pm);if(!document.querySelector('.obarre'))pm.insertAdjacentHTML('beforeend','<button class="mtx" onclick="allerOnglet(&quot;en&quot;)">×</button>')}}else if(MT.ouvert()&&!mtCouv)MT.fermer();
   // onglet Conso vu d'ailleurs : conso en rouge, ou surplus en vert
-  var ec2=conPro(s),C2=ec2[0],P2=ec2[1],r=C2==null?null:(P2>C2&&C2<=100?-P2:C2),ov=document.getElementById('oval'),on=document.getElementById('ong-en');
+  var ec2=conPro(s),C2=ec2[0],P2=ec2[1],r=C2==null?null:((s.reseau!=null&&s.reseau!==-1&&s.prod>=0)?s.reseau:C2-P2),ov=document.getElementById('oval'),on=document.getElementById('ong-en');
   if(on)on.classList.toggle('avecv',ongletActif!=='en'&&r!=null&&r>-1e9);
-  if(ov&&r!=null){var sur=r<0;document.getElementById('ovp').textContent=sur?'prod':'conso';
+  if(ov&&r!=null){var sur=r<0;document.getElementById('ovp').textContent=sur?'surplus':'conso';
     document.getElementById('ovv').textContent=sur?'+'+f1.format(-r/1000)+' kW':f0.format(Math.max(0,r))+' W';ov.style.color=sur?'#2FBF71':'#F0524F'}
   // retour sur Conso après 1 minute sans toucher l'écran (sauf réglages ou menus ouverts)
   if(ongletActif!=='en'&&!enReglages&&!document.getElementById('menucam')&&Date.now()-toucheT>60000)allerOnglet('en');
@@ -1404,4 +1406,10 @@ setTimeout(function(){try{var c=document.getElementById('cadre').getBoundingClie
   console.log('diag ecran display='+e.style.display+' opacity='+getComputedStyle(e).opacity+' cadre='+Math.round(c.left)+','+Math.round(c.top)+','+Math.round(c.width)+'x'+Math.round(c.height)+' fond='+document.getElementById('fond').innerHTML.length+' install='+getComputedStyle(install).display+' frais='+s2.frais+' conso='+s2.conso+' diag='+s2.diag+' cles='+Object.keys(s2).length)}catch(x){console.log('diag erreur '+x)}},4000);
 (function(){var s=etat();console.log('demarrage phase='+s.phase+' role='+s.role);if(s.phase==='ecran'){ouvrirEcran();majEcran(s)}else aller('accueil')})();
 setInterval(suivre,1000);
+
+// Fenetres (voiles) : sur certaines tablettes verrouillees, la page ne se redessine pas quand une fenetre s'ouvre
+// (elle n'apparaissait qu'apres la maintenance). On force le dessin a chaque ouverture.
+function repeindre(){try{if(R.repeindre)R.repeindre()}catch(e){}var b=document.body;b.style.opacity='0.999';requestAnimationFrame(function(){requestAnimationFrame(function(){b.style.opacity=''})})}
+(function(){try{var mo=new MutationObserver(function(l){for(var i=0;i<l.length;i++){var t=l[i].target;if(t.classList&&t.classList.contains('voile')&&t.style.display==='flex'){repeindre();break}}});
+  document.querySelectorAll('.voile').forEach(function(v){mo.observe(v,{attributes:true,attributeFilter:['style']})})}catch(e){}})();
 </script></body></html>
