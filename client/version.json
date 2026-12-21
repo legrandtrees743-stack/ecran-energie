@@ -1,7 +1,7 @@
 {
  "web": 46,
- "apk": 48,
- "nom": "2.48",
+ "apk": 51,
+ "nom": "2.51",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -14,10 +14,8 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
-  "Gros chiffre : rouge si on achète, vert si on renvoie ; production des panneaux sur le côté",
-  "Play Store masqué sur la tablette",
-  "Purge complète possible depuis l'installateur",
-  "Caméras retrouvées automatiquement si elles changent d'adresse"
+  "Mesure de la maison sur la pince A du compteur",
+  "Courbe complète aussi sur les téléphones jumelés en 4G"
  ],
  "hachages": {
   "index.html": "84ebeff0768448b66887d7bf51162b11509ef554b5672b09a3d593709bd2c3fb",
@@ -29,5 +27,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEUCIQDGnIok3UcAn45B1n6Axye8+SgZmKu0cC9inQVWI8/59QIgVBOIBHHJj5pMv6n5Db0kAWGJa3T6iICLTJsznMnif7A="
+ "signature": "MEYCIQDcEXSVCit1OMh/hLH3590dxIrxrXJKtdut7ho9HRcynAIhANH2AtyxE/1g/sAYWdZhK3ixBqeDYM0vXPojU1Gyt89T"
 }
