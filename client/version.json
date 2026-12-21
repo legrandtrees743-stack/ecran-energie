@@ -1,7 +1,7 @@
 {
  "web": 45,
- "apk": 45,
- "nom": "2.45",
+ "apk": 46,
+ "nom": "2.46",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -14,6 +14,7 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
+  "Purge complète possible depuis l'installateur avant réinstallation",
   "Gros chiffre = ce qui passe au Linky : rouge si on achète, vert si on renvoie",
   "Taxes par kWh pris à EDF, abonnement ajouté à minuit",
   "Caméras : vidéos prêtes en arrière-plan, relancées si figées, retrouvées si elles changent d'adresse",
@@ -29,5 +30,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEQCIHEfVKhSF7kYp7XblS449MKnyGG29EQvCu4/Rr1fCTPjAiAH8/OgmUbyKqxv9JeNbtN/FGa/NaQ1VghkzC9tFRxLhQ=="
+ "signature": "MEUCIQDiwTo/gxtT4KKN/2Oa77Zgx8A8g9NcBxkMjqj93w4iVQIgfJNI52QpzB1actPfsZm8CEayl/n0uMIsLLU/2nvUTfM="
 }

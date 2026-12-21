@@ -1,7 +1,7 @@
 {
  "web": 56,
- "apk": 45,
- "nom": "2.45",
+ "apk": 46,
+ "nom": "2.46",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -14,6 +14,7 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
+  "Purge complète possible depuis l'installateur avant réinstallation",
   "Gros chiffre = ce qui passe au Linky : rouge si on achète, vert si on renvoie",
   "Production des panneaux en petit au-dessus de 500 W",
   "Caméras retrouvées automatiquement si elles changent d'adresse",
@@ -29,5 +30,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEUCIQCMndUG2q/FQpM6xLLfo/QmBpbi6cP3n6JfPE6dsWeTwgIga9Lln1/Bq39TSniD/kF0fj8Ek6j+pUWjwv0BrJYpVaw="
+ "signature": "MEUCIGto/MJqQxShfOlMSsjLFR8SqK5wMX4fP4Dgv2dRq7UlAiEAsWkPvbmnBgOyK9/wTkEafy/xkN0jTlUhownuk8uOLTc="
 }
