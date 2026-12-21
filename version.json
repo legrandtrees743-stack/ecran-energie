@@ -1,7 +1,7 @@
 {
  "web": 57,
- "apk": 48,
- "nom": "2.48",
+ "apk": 49,
+ "nom": "2.49",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -14,9 +14,7 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
-  "Tablettes clients et Jumelage s'ouvrent sans le code",
-  "Gros chiffre : rouge si on achète, vert si on renvoie ; production des panneaux sur le côté",
-  "Play Store masqué (il plantait par-dessus l'écran)"
+  "Courbe complète aussi sur les téléphones en 4G"
  ],
  "hachages": {
   "index.html": "d5a6d5e2467b14010cf04ba4df3ffa70ba46e339045e21dbe011bb3bb72c7cc7",
@@ -28,5 +26,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEUCIGSqXYfmp4CrQV7OFiJfZoerQK6o7GgXXEV/sc/rObogAiEAsMd9TGS0pDXWsaY/Yxp4CZQdfJ4DcMvsfgMNz2UGI2Q="
+ "signature": "MEQCIB5NlIvY6ciZLhccL+Hf4mKI2q92eOh1vqVzjgMbEZLGAiArmn8/l9QSqZ+Hyvz5d/t7pGMvAE+6pvgOEBQPLktGjw=="
 }
