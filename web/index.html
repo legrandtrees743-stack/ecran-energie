@@ -348,6 +348,7 @@ body.endemo .page{padding-bottom:60px}
   <button class="appareil" onclick="changerCodeKiosque()">Changer le code de maintenance<small>chiffres uniquement, 4 à 8</small></button>
   <button class="appareil" onclick="libererTablette(event)">Libérer la tablette<small>la rend normale pour de bon (revente, retour)</small></button>
   <button class="btn" onclick="reverrouiller()">Reverrouiller maintenant</button>
+</div></div>
 <div class="voile" id="parcv" onclick="fermerParc()"><div class="boite" onclick="event.stopPropagation()" style="width:min(760px,94vw);text-align:left;align-items:stretch">
   <h2 style="text-align:center">Tablettes clients</h2>
   <div id="parcListe" style="display:flex;flex-direction:column;gap:12px"></div>
@@ -1005,13 +1006,13 @@ function majEcran(s){
       tf.className='tarif hp';tf.textContent='heures pleines';ih.innerHTML='prochaine heure creuse à <b>'+hm(proch)+'</b>'}}
   // comme la tablette 1 : surplus seul en vert, sinon consommation en rouge + production a cote
   // Ce qui passe au Linky : maison - panneaux. Positif = pris a EDF (rouge), negatif = surplus renvoye (vert).
-  // La production totale des panneaux s'affiche en petit seulement au-dessus de 500 W.
+  // La production des panneaux s'affiche sur le cote des qu'ils produisent (rien la nuit).
   var ec=conPro(s), C=ec[0], pan=ec[1], cs=document.getElementById('cs'), pp=document.getElementById('pp'), lib=document.getElementById('lib');
   var net=C==null?null:((s.reseau!=null&&s.reseau!==-1&&s.prod>=0)?s.reseau:C-pan);
   if(!cs){}  // video camera affichee a la place de la consommation
   else if(net==null){cs.innerHTML='-';pp.innerHTML=''}
   else{var sur=net<0;cs.innerHTML=f0.format(Math.abs(net))+'<span class="u">W</span>';cs.className=sur?'gros vert':'gros';lib.textContent=sur?'surplus':'consommation';
-    pp.innerHTML=affActuel().prod&&pan>500?f0.format(pan)+'<span class="u">W</span>':''}
+    pp.innerHTML=affActuel().prod&&pan>=1?f0.format(pan)+'<span class="u">W</span>':''}   // production des panneaux sur le cote des qu'ils produisent
   var af=affActuel();
   if(demo&&af.cam&&af.camMouv&&(af.cams||[]).length&&Date.now()-mouvDemo>40000){mouvDemo=Date.now();if(!document.getElementById('menucam')&&!(ongletsOn&&ongletActif==='ca')){retourConso();montrerCamera(af.cams[0],15000)}}
   if(!demo&&af.cam&&af.camMouv&&R.mouvement){try{var mv=JSON.parse(R.mouvement());if(mv.t>mouvVu){mouvVu=mv.t;if((af.cams||[]).indexOf(mv.id)>=0&&!document.getElementById('menucam')&&!(ongletsOn&&ongletActif==='ca')){retourConso();montrerCamera(mv.id,15000)}}}catch(e){}}

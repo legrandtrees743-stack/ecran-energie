@@ -1,7 +1,7 @@
 {
- "web": 56,
- "apk": 46,
- "nom": "2.46",
+ "web": 57,
+ "apk": 48,
+ "nom": "2.48",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -14,14 +14,12 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
-  "Purge complète possible depuis l'installateur avant réinstallation",
-  "Gros chiffre = ce qui passe au Linky : rouge si on achète, vert si on renvoie",
-  "Production des panneaux en petit au-dessus de 500 W",
-  "Caméras retrouvées automatiquement si elles changent d'adresse",
-  "Fenêtres Tablettes clients et Jumelage visibles même tablette verrouillée"
+  "Tablettes clients et Jumelage s'ouvrent sans le code",
+  "Gros chiffre : rouge si on achète, vert si on renvoie ; production des panneaux sur le côté",
+  "Play Store masqué (il plantait par-dessus l'écran)"
  ],
  "hachages": {
-  "index.html": "1b0273c5246b1d8c3b22e76c3b14c09e70327a2078743782f09775e7aa2d3882",
+  "index.html": "d5a6d5e2467b14010cf04ba4df3ffa70ba46e339045e21dbe011bb3bb72c7cc7",
   "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
   "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
   "inter700.woff2": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
@@ -30,5 +28,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEUCIGto/MJqQxShfOlMSsjLFR8SqK5wMX4fP4Dgv2dRq7UlAiEAsWkPvbmnBgOyK9/wTkEafy/xkN0jTlUhownuk8uOLTc="
+ "signature": "MEUCIGSqXYfmp4CrQV7OFiJfZoerQK6o7GgXXEV/sc/rObogAiEAsMd9TGS0pDXWsaY/Yxp4CZQdfJ4DcMvsfgMNz2UGI2Q="
 }

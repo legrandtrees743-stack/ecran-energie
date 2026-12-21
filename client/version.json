@@ -1,7 +1,7 @@
 {
- "web": 45,
- "apk": 46,
- "nom": "2.46",
+ "web": 46,
+ "apk": 48,
+ "nom": "2.48",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -14,14 +14,13 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
-  "Purge complète possible depuis l'installateur avant réinstallation",
-  "Gros chiffre = ce qui passe au Linky : rouge si on achète, vert si on renvoie",
-  "Taxes par kWh pris à EDF, abonnement ajouté à minuit",
-  "Caméras : vidéos prêtes en arrière-plan, relancées si figées, retrouvées si elles changent d'adresse",
-  "Répartition heures creuses / pleines après une coupure"
+  "Gros chiffre : rouge si on achète, vert si on renvoie ; production des panneaux sur le côté",
+  "Play Store masqué sur la tablette",
+  "Purge complète possible depuis l'installateur",
+  "Caméras retrouvées automatiquement si elles changent d'adresse"
  ],
  "hachages": {
-  "index.html": "3fa558d01b3a667dedd165be875e70f22208efd2525e6206b8282c7c771bc4c9",
+  "index.html": "84ebeff0768448b66887d7bf51162b11509ef554b5672b09a3d593709bd2c3fb",
   "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
   "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
   "inter700.woff2": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
@@ -30,5 +29,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEUCIQDiwTo/gxtT4KKN/2Oa77Zgx8A8g9NcBxkMjqj93w4iVQIgfJNI52QpzB1actPfsZm8CEayl/n0uMIsLLU/2nvUTfM="
+ "signature": "MEUCIQDGnIok3UcAn45B1n6Axye8+SgZmKu0cC9inQVWI8/59QIgVBOIBHHJj5pMv6n5Db0kAWGJa3T6iICLTJsznMnif7A="
 }
