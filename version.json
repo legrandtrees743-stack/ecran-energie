@@ -1,7 +1,7 @@
 {
- "web": 58,
- "apk": 50,
- "nom": "2.50",
+ "web": 59,
+ "apk": 51,
+ "nom": "2.51",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -14,12 +14,11 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
-  "Toucher la courbe : elle s'ouvre en grand, en paysage",
-  "Doigt sur la courbe : heure, conso, production et coût de la zone",
-  "Bilans jour, mois et année gardés sur le serveur, consultables avec ‹ ›"
+  "Petite sonnette (sans vibration) quand un signalement arrive",
+  "Toucher la courbe : elle s'ouvre en grand, en paysage, avec les bilans jour, mois et année"
  ],
  "hachages": {
-  "index.html": "3d7795abe6d4cb1224f7541ab2bfe258b90c158c943c6e86deece5057922bdbf",
+  "index.html": "d3c32c067fff606f2e50755e693378981603a7f6959ff460d4294127642463ad",
   "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
   "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
   "inter700.woff2": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
@@ -28,5 +27,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEYCIQCS0Zg2Bcl97vKV8tRoVcw5kM5LzITtmz7coRgRrmToegIhAN/Vzxrv/3ghtS6ldYH9M5J2dIEloCjIOGStC8rt10F9"
+ "signature": "MEQCIFcoFHxlRzYOVDGyw1qPmVaPVAZy+RI1LQN+KfZPbjTXAiBFAnRvEGJ8ZU03PjSL6MrlE1B9AWNbpOzKoCzFUWB8fw=="
 }

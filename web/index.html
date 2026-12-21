@@ -1378,7 +1378,7 @@ function verifierParc(){if(demo||etat().role==='s'||document.getElementById('sig
     document.getElementById('sigH').textContent=t.tablette||'Tablette client';
     document.getElementById('sigInfo').innerHTML=esc(t.modele||'')+' · appli '+esc(t.version||'?')+'<br>'+(e==='hors'?'Aucun bilan reçu ':'Bilan ')+depuis(now-(t.recu||0));
     document.getElementById('sigCorps').textContent=e==='hors'?'La tablette ne donne plus de nouvelles : éteinte, débranchée ou sans Internet.':(t.problemes||[]).join('\n')+(t.reparation?'\n\nRéparation tentée sans succès : '+t.reparation:'');
-    document.getElementById('sigv').style.display='flex';return true}
+    document.getElementById('sigv').style.display='flex';try{R.sonnette()}catch(e){}return true}
   return false}
 setInterval(verifierParc,60000);setTimeout(verifierParc,8000);
 var sigCourant=null;
@@ -1387,7 +1387,7 @@ function verifierSignalements(){if(demo||document.getElementById('sigv').style.d
   var d=new Date(m.recu||m.heure||Date.now()),dd=('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+' à '+d.getHours()+'h'+('0'+d.getMinutes()).slice(-2);
   document.getElementById('sigInfo').innerHTML='<b style="color:#E8EAED">'+esc(m.nom||'Client sans nom')+'</b><br>'+esc(m.modele||'')+' · Android '+esc(m.android||'?')+' · appli '+esc(m.version||'?')+'<br>Reçu le '+dd+(l.length>1?' · encore '+(l.length-1)+' autre(s)':'');
   document.getElementById('sigK').textContent='Tablette client';document.getElementById('sigH').textContent='Nouveau signalement';
-  document.getElementById('sigCorps').textContent=m.texte||'';document.getElementById('sigv').style.display='flex'}
+  document.getElementById('sigCorps').textContent=m.texte||'';document.getElementById('sigv').style.display='flex';try{R.sonnette()}catch(e){}}
 function signalementLu(){if(sigCourant&&sigCourant.indexOf('parc:')===0){var vus=lireLS('parcVus',{});vus[sigCourant.slice(5)]=sigEtat;ecrireLS('parcVus',vus)}else try{R.signalementVu(sigCourant)}catch(e){}fermer('sigv');setTimeout(function(){verifierSignalements();verifierParc()},400)}
 setInterval(verifierSignalements,20000);setTimeout(verifierSignalements,5000);
 function fermer(id){document.getElementById(id).style.display='none'}
