@@ -1,5 +1,5 @@
 {
- "web": 49,
+ "web": 50,
  "apk": 54,
  "nom": "2.54",
  "apkFichier": "ecran-energie.apk",
@@ -14,13 +14,10 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
-  "Pince A : consommation · pince B : production, si vous cochez « J'ai une production »",
-  "Schéma du branchement dans l'aide",
-  "Facture : abonnement du mois en entier dès le 1er jour, et montants HP/HC du jour",
-  "Halo et barre de consommation, courbe en grand en paysage"
+  "Aide : schéma du bas du module (L N · B S1 S2 · A S1 S2), fil rouge sur S1, fil noir sur S2"
  ],
  "hachages": {
-  "index.html": "54594ecd7edabb053e59cdb29a76f2dffb3c32de7b349ee84010300ad95709ed",
+  "index.html": "4fcdb7024a7f45836ca1a0e1b71dd26359d2e3d8113e5be6649e3057c6616699",
   "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
   "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
   "inter700.woff2": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
@@ -29,5 +26,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEUCIQDMAl+s5pV7ATGKh1Y2tivQl5L8DZ8l2Vb46d2JthMLoAIgKb3lTDzBjojSFb8LM8RWVi3Klx8XE2ArTsl2coMYvJE="
+ "signature": "MEUCIQCFiS8F7ONqKqz7Poxur+8/5xLwF7WSa/SNCaf0C1RFcAIgePDHbMsF3Lqf1i81HaDYdmVrjJLCvf2PnHA48sC9vSE="
 }

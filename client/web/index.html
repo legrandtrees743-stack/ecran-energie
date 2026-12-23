@@ -439,26 +439,36 @@ body.endemo .page{padding-bottom:60px}
   <div class="sous" id="aideTexte" style="margin:0;white-space:pre-line">Bienvenue dans l’application Écran Énergie. Cette application a été initialement montée pour suivre la consommation électrique d’une maison. Au fur et à mesure, elle a évolué : elle vous permet aujourd’hui de consulter la météo, la valeur approximative de vos factures et bien sûr votre consommation, avec des graphiques qui la représentent. Vous pouvez aussi suivre votre production électrique sous forme de schémas. Dans une prochaine version, vous pourrez aussi ajouter des modules et programmer des automatisations entre modules de marques différentes.</div>
   <div class="carte" style="padding:16px 18px;display:flex;flex-direction:column;gap:10px;margin-top:4px">
     <div style="font:600 17px Inter,sans-serif;color:#C9CDD4;letter-spacing:1px;text-transform:uppercase">Branchement du compteur</div>
-    <svg viewBox="0 0 560 256" style="width:100%;height:auto" role="img" aria-label="Bornier du compteur : S1 et S2 du channel A pour la consommation, S1 et S2 du channel B pour la production">
-     <rect x="70" y="40" width="420" height="92" rx="14" fill="#1A1C22" stroke="#4A4F5A" stroke-width="2"/>
-     <text x="280" y="28" text-anchor="middle" font-family="Inter,sans-serif" font-size="15" fill="#9AA0AA">bornier du compteur</text>
-     <g font-family="Rajdhani,Inter,sans-serif" font-weight="700" font-size="20" text-anchor="middle">
-      <rect x="92" y="56" width="176" height="60" rx="10" fill="#3A1716"/>
-      <rect x="292" y="56" width="176" height="60" rx="10" fill="#13301F"/>
-      <circle cx="135" cy="86" r="17" fill="#2A2D35" stroke="#F0524F" stroke-width="3"/><text x="135" y="93" fill="#F7A3A1">S1</text>
-      <circle cx="225" cy="86" r="17" fill="#2A2D35" stroke="#F0524F" stroke-width="3"/><text x="225" y="93" fill="#F7A3A1">S2</text>
-      <circle cx="335" cy="86" r="17" fill="#2A2D35" stroke="#2FBF71" stroke-width="3"/><text x="335" y="93" fill="#7DD3A8">S1</text>
-      <circle cx="425" cy="86" r="17" fill="#2A2D35" stroke="#2FBF71" stroke-width="3"/><text x="425" y="93" fill="#7DD3A8">S2</text>
+    <svg viewBox="0 0 560 300" style="width:100%;height:auto" role="img" aria-label="Bas du module : L et N pour l'alimentation, S1 et S2 du channel B pour la production, S1 et S2 du channel A pour la consommation">
+     <rect x="20" y="10" width="520" height="168" rx="18" fill="#E9EAEE"/>
+     <g font-family="Inter,sans-serif" font-weight="700" text-anchor="middle">
+      <text x="266" y="40" font-size="22" fill="#2FBF71">B</text><path d="M224 62 V48 H308 V62" fill="none" stroke="#2FBF71" stroke-width="3"/>
+      <text x="424" y="40" font-size="22" fill="#F0524F">A</text><path d="M382 62 V48 H466 V62" fill="none" stroke="#F0524F" stroke-width="3"/>
+      <g font-size="22" fill="#3A3E48"><text x="66" y="92">L</text><text x="145" y="92">N</text></g>
+      <g font-size="22" fill="#1B7A4A"><text x="224" y="92">S1</text><text x="308" y="92">S2</text></g>
+      <g font-size="22" fill="#B23A37"><text x="382" y="92">S1</text><text x="466" y="92">S2</text></g>
      </g>
-     <path d="M135 103 C135 150 180 150 180 178 M225 103 C225 150 180 150 180 178" fill="none" stroke="#F0524F" stroke-width="3"/>
-     <path d="M335 103 C335 150 380 150 380 178 M425 103 C425 150 380 150 380 178" fill="none" stroke="#2FBF71" stroke-width="3" stroke-dasharray="7 6"/>
-     <circle cx="180" cy="194" r="17" fill="none" stroke="#F0524F" stroke-width="5"/><circle cx="380" cy="194" r="17" fill="none" stroke="#2FBF71" stroke-width="5" stroke-dasharray="7 6"/>
+     <rect x="36" y="106" width="488" height="56" rx="6" fill="#111317"/>
+     <g stroke-width="4">
+      <circle cx="66" cy="134" r="20" fill="#5F8F86" stroke="#3E6A62"/><circle cx="145" cy="134" r="20" fill="#5F8F86" stroke="#3E6A62"/>
+      <circle cx="224" cy="134" r="20" fill="#5F8F86" stroke="#2FBF71"/><circle cx="308" cy="134" r="20" fill="#5F8F86" stroke="#2FBF71"/>
+      <circle cx="382" cy="134" r="20" fill="#5F8F86" stroke="#F0524F"/><circle cx="466" cy="134" r="20" fill="#5F8F86" stroke="#F0524F"/>
+     </g>
+     <g stroke="#2A2D35" stroke-width="3"><path d="M56 134h20M66 124v20M135 134h20M145 124v20M214 134h20M224 124v20M298 134h20M308 124v20M372 134h20M382 124v20M456 134h20M466 124v20"/></g>
+     <path d="M66 154 V196 M145 154 V196" stroke="#9AA0AA" stroke-width="3" stroke-dasharray="2 5"/>
+     <g fill="none" stroke-width="4" stroke-linecap="round">
+      <path d="M224 154 C224 196 266 190 266 222 M382 154 C382 196 424 190 424 222" stroke="#E0302C"/>
+      <path d="M308 154 C308 196 266 190 266 222 M466 154 C466 196 424 190 424 222" stroke="#6B7280" stroke-width="7"/><path d="M308 154 C308 196 266 190 266 222 M466 154 C466 196 424 190 424 222" stroke="#050505"/>
+     </g>
+     <g font-family="Inter,sans-serif" font-size="12" font-weight="700"><text x="196" y="186" fill="#E0302C">rouge</text><text x="318" y="186" fill="#C9CDD4">noir</text><text x="354" y="186" fill="#E0302C">rouge</text><text x="476" y="186" fill="#C9CDD4">noir</text></g>
+     <circle cx="266" cy="238" r="16" fill="none" stroke="#2FBF71" stroke-width="5" stroke-dasharray="7 6"/><circle cx="424" cy="238" r="16" fill="none" stroke="#F0524F" stroke-width="5"/>
      <g font-family="Inter,sans-serif" text-anchor="middle">
-      <text x="180" y="230" font-size="17" font-weight="700" fill="#F7A3A1">Channel A</text><text x="180" y="248" font-size="14" fill="#F7A3A1">consommation</text>
-      <text x="380" y="230" font-size="17" font-weight="700" fill="#7DD3A8">Channel B</text><text x="380" y="248" font-size="14" fill="#7DD3A8">production (si panneaux)</text>
+      <text x="105" y="218" font-size="15" fill="#9AA0AA">alimentation</text><text x="105" y="236" font-size="15" fill="#9AA0AA">du module</text>
+      <text x="266" y="276" font-size="17" font-weight="700" fill="#7DD3A8">B · production</text><text x="266" y="294" font-size="13" fill="#7DD3A8">si panneaux</text>
+      <text x="424" y="276" font-size="17" font-weight="700" fill="#F7A3A1">A · consommation</text><text x="424" y="294" font-size="13" fill="#F7A3A1">arrivée EDF</text>
      </g>
     </svg>
-    <div class="aide" style="font-size:16px;margin:0">La pince du <b style="color:#F7A3A1">channel A</b> (S1 et S2) se met sur l’arrivée EDF : c’est la consommation de la maison. La pince du <b style="color:#7DD3A8">channel B</b> se met sur le câble des panneaux, seulement si vous avez une production ; sinon, laissez-la débranchée.</div>
+    <div class="aide" style="font-size:16px;margin:0">La pince branchée sur <b style="color:#F7A3A1">A</b> (S1 et S2, à droite) se met sur l’arrivée EDF : c’est la consommation de la maison. La pince branchée sur <b style="color:#7DD3A8">B</b> (S1 et S2, au milieu) se met sur le câble des panneaux, seulement si vous avez une production ; sinon, laissez-la débranchée.<br><br>Sur chaque pince, le fil <b style="color:#F0524F">rouge</b> va toujours sur <b>S1</b> et le fil <b>noir</b> sur <b>S2</b>.<br>Le module s’alimente en 230 V par <b>L</b> (phase) et <b>N</b> (neutre), de préférence directement dans le tableau électrique. S’il a été débranché, rebranchez-le de la même façon.</div>
   </div>
   <div class="sigz">
     <div class="sigt">Signaler un problème</div>
