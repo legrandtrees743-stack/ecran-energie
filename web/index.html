@@ -194,7 +194,7 @@ body.endemo .page{padding-bottom:60px}
 .mtpage{position:relative;margin:-22px;border-radius:0 0 22px 22px}
 .ocartes{display:flex;gap:12px}.ocarte{flex:1;padding:14px 18px;border-radius:18px;background:#0F1014;border:1px solid #2A2D35;display:flex;flex-direction:column;gap:4px}
 .olbl{font-size:16px;font-weight:600;color:#9AA0AA;letter-spacing:1px;text-transform:uppercase}.olbl2{font-size:15px;color:#9AA0AA}
-.ofv{font:700 38px 'Oxanium',sans-serif;line-height:1.1}.ofj{display:flex;flex-direction:column;gap:2px;font:700 30px 'Oxanium',sans-serif;line-height:1.1;flex:1;align-items:center;text-align:center}.ofj .hp{color:#F7A3A1;background:none}.ofj .hc{color:#7DD3A8;background:none}.ofjl{font:600 15px Inter,sans-serif;color:#9AA0AA;letter-spacing:1px;text-transform:uppercase}.obat{position:static !important;display:flex;align-items:center;gap:14px}
+.ofv{font:700 38px 'Oxanium',sans-serif;line-height:1.1}.ofj{display:flex;flex-direction:column;gap:2px;font:700 27px 'Oxanium',sans-serif;line-height:1.02;flex:1;align-items:center;justify-content:center;text-align:center}.ofj .hp{color:#F7A3A1;background:none}.ofj .hc{color:#7DD3A8;background:none}.ocartes .ocarte{padding:10px 18px;gap:2px}.ofjl{font:600 13px Inter,sans-serif;color:#9AA0AA;letter-spacing:1px;text-transform:uppercase}.obat{position:static !important;display:flex;align-items:center;gap:14px}
 .opan .ligtarif{font-size:24px;margin-top:0}.opan .infohc{margin-left:18px}
 .obloc{display:flex;flex-direction:column;gap:4px}.ogt{display:flex;justify-content:space-between;font-size:17px;font-weight:600;color:#9AA0AA;text-transform:uppercase;letter-spacing:1px}.ogt b{font-weight:600;text-transform:none;letter-spacing:0;margin-left:12px}
 .og{min-height:160px}.ovide{font-size:17px;color:#6E747D;text-align:center;padding:12px 0}
@@ -1062,7 +1062,7 @@ function construireOnglets(s,centre,cols,c1,c2){
   h+='</div>'}h+='<div class="opan" id="opan">';
   h+='<div class="opage" id="pg-en">';
   var cartes=(s.batOn||facture)?'<div class="ocartes">'+(s.batOn?'<div class="ocarte"><div class="olbl">batterie virtuelle</div><div id="batz" class="obat"></div></div>':'')
-     +(facture?'<div class="ocarte"><div class="olbl">facture du mois</div><div style="display:flex;align-items:center;gap:16px"><div class="ofv" id="fe">-</div>'+(avecHc?'<div class="ofj"><span class="ofjl">aujourd\'hui</span><span class="hp" id="fjp">-</span><span class="hc" id="fjc">-</span></div>':'')+'</div><div class="olbl2">abonnements compris</div></div>':'')+'</div>':'';
+     +(facture?'<div class="ocarte" style="flex-direction:row;align-items:stretch;gap:12px"><div style="display:flex;flex-direction:column;gap:4px"><div class="olbl">facture du mois</div><div class="ofv" id="fe">-</div></div>'+(avecHc?'<div class="ofj"><span class="ofjl">aujourd\'hui</span><span class="hp" id="fjp">-</span><span class="hc" id="fjc">-</span></div>':'')+'</div>':'')+'</div>':'';
   var badge=avecHc?'<div class="ligtarif" id="lt"><div class="tarif" id="tf"></div><div class="infohc" id="ih"></div></div>':'';
   var courbe='<div class="obloc ocourbe"><div class="ogt"><span>aujourd\'hui</span><span><b style="color:#F0524F">— conso</b>'+(s.prod>=0?'  <b style="color:#2FBF71">— production</b>':'')+'</span></div><div id="gj" class="og"></div></div>';
   if(!vertical){   // à l'horizontale : cartes et courbe en haut, puis heures pleines | consommation | heures creuses
@@ -1486,4 +1486,34 @@ document.addEventListener('click',function(e){var g=e.target.closest&&e.target.c
 setInterval(function(){if(d.classList.contains('ouv'))toucheT=Date.now()},20000);
 })();
 
+
+// --- halo lumineux + jauge autour de la consommation (Sablonniere, ecran a onglets) ---
+(function(){
+var st=document.createElement('style');st.textContent=
+ '.fond.ongl{transition:background 1.5s}.fond.ongl.halo-r{background:radial-gradient(ellipse 90% 40% at 50% var(--hy,60%),rgba(240,82,79,.22),transparent 70%),#000}'
++'.fond.ongl.halo-v{background:radial-gradient(ellipse 90% 40% at 50% var(--hy,60%),rgba(47,191,113,.2),transparent 70%),#000}'
++'.halo-r .opan .gros{text-shadow:0 0 34px rgba(240,82,79,.55)}.halo-v .opan .gros{text-shadow:0 0 34px rgba(47,191,113,.5)}'
++'.fond.ongl .ocarte{background:linear-gradient(180deg,#15171C,#0C0D10)}'
++'.opan .chiffresw{position:relative;margin-top:52px;margin-bottom:30px}.opan .pprod{margin-left:84px}#jauge{position:absolute;pointer-events:none;transition:opacity 1s;opacity:0}#jauge.on{opacity:1}'
++'#jauge .jv{transition:stroke-dashoffset 1.2s ease,stroke 1s}';
+document.head.appendChild(st);
+var MAXW=9000,MAXP=4000;   // conso jusqu'a 9 kW (abonnement 9 kVA), surplus jusqu'a 4 kW
+function arc(rx,ry,a0,a1){var p=function(a){return [rx*Math.cos(a),-ry*Math.sin(a)]},s=p(a0),e=p(a1);return 'M'+s[0].toFixed(1)+' '+s[1].toFixed(1)+' A'+rx+' '+ry+' 0 1 1 '+e[0].toFixed(1)+' '+e[1].toFixed(1)}
+function maj(){var f=document.querySelector('.fond.ongl'),w=document.querySelector('.opan .chiffresw');if(!f||!w)return;
+ var s;try{s=etat()}catch(e){return}var net=s.reseau!=null?s.reseau:(s.conso!=null&&s.conso>=0?s.conso-(s.prod>0?s.prod:0):null);
+ f.classList.toggle('halo-r',net!=null&&net>200);f.classList.toggle('halo-v',net!=null&&net<-200);
+ var j=document.getElementById('jauge');var c=document.getElementById('cs'),b=c?c.getBoundingClientRect():null,wb=w.getBoundingClientRect();if(!b||!b.width)return;
+ var rx=Math.round(b.width/2+52),ry=Math.round(b.height/2+40);var fb=f.getBoundingClientRect();f.style.setProperty('--hy',Math.round((b.top+b.height/2-fb.top)/fb.height*100)+'%');
+ if(!j||j.dataset.k!==rx+'x'+ry){if(j)j.remove();j=document.createElementNS('http://www.w3.org/2000/svg','svg');j.id='jauge';j.dataset.k=rx+'x'+ry;
+  var W=2*rx+30,H=2*ry+30;j.setAttribute('width',W);j.setAttribute('height',H);j.setAttribute('viewBox',(-W/2)+' '+(-H/2)+' '+W+' '+H);j.style.left=(b.left-wb.left+b.width/2-W/2)+'px';j.style.top=(b.top-wb.top+b.height/2-H/2+6)+'px';
+  var d=arc(rx,ry,Math.PI*1.25,-Math.PI*0.25);
+  j.innerHTML='<path d="'+d+'" fill="none" stroke="#23262D" stroke-width="9" stroke-linecap="round"/><path class="jv" d="'+d+'" fill="none" stroke="#F0524F" stroke-width="9" stroke-linecap="round" style="filter:drop-shadow(0 0 8px rgba(240,82,79,.7))"/>';
+  w.appendChild(j);var v=j.querySelector('.jv'),L=v.getTotalLength();v.style.strokeDasharray=L;v.style.strokeDashoffset=L;j.dataset.l=L}
+ var tn=document.getElementById('tn');if(tn){if(tn.parentNode!==w)w.appendChild(tn);var cx=b.left-wb.left+b.width/2,cy=b.top-wb.top+b.height/2+6;
+  var pq=document.getElementById('pp'),pr=pq&&pq.textContent?pq.getBoundingClientRect():null;var tx=pr?pr.left-wb.left:cx+rx+24;tn.style.cssText='position:absolute;margin:0;white-space:nowrap;left:'+Math.round(Math.max(tx,cx+rx*0.82))+'px;top:'+Math.round(cy-ry*0.62-18)+'px'}
+ var cons=net!=null&&net>200,surp=net!=null&&net<-200;j.classList.toggle('on',cons||surp);
+ var v=j.querySelector('.jv');if(cons||surp){v.setAttribute('stroke',cons?'#F0524F':'#2FBF71');v.style.filter='drop-shadow(0 0 8px '+(cons?'rgba(240,82,79,.7)':'rgba(47,191,113,.7)')+')'}
+ var L=+j.dataset.l,fr=cons?Math.min(1,net/MAXW):surp?Math.min(1,-net/MAXP):0;v.style.strokeDashoffset=(L*(1-fr)).toFixed(1)}
+setInterval(maj,1000);setTimeout(maj,300);
+})();
 </script></body></html>

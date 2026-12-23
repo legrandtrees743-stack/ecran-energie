@@ -1,5 +1,5 @@
 {
- "web": 60,
+ "web": 61,
  "apk": 51,
  "nom": "2.51",
  "apkFichier": "ecran-energie.apk",
@@ -14,10 +14,12 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
-  "Facture du mois : ce que la journée ajoute en heures pleines et en heures creuses"
+  "Halo lumineux et jauge autour de la consommation (rouge jusqu'à 9 kW, verte en surplus jusqu'à 4 kW)",
+  "Tension en haut à droite de la jauge",
+  "Encadrés batterie et facture plus compacts"
  ],
  "hachages": {
-  "index.html": "d6c6e6e3e8024740a58502282b0c244c36bdec46206f7af3223375d6ae301aba",
+  "index.html": "3b880e877c31a5da28a5d4ee2b263e0181b4da5e25ed76443e478a9c46a38c92",
   "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
   "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
   "inter700.woff2": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
@@ -26,5 +28,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEYCIQCEM+CPw/YC7MzVonzOJIgIx0FUx9ZExgqVa0WjJ0poSAIhAKj6U0l9mddgu9O24Xo3ehpX32nF3ULbX4KQRPqVoug2"
+ "signature": "MEUCIHlT6DQjqYVYU6rdi5Ys3Bg8GUw//cYuGVli89K5N5G/AiEA8ukeae1JR507ypJW/dSbNYrSY8PScdu1hRFrcZqVMKc="
 }
