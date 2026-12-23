@@ -748,7 +748,8 @@ var P={
  chargement:function(s){return titre('Recherche du module','Laissez la tablette faire, cela peut prendre une minute.')
    +'<div class="carte etapes" id="liste">'+listeEtapes(s)+'</div><div class="prog" style="margin-top:auto"><i id="pg" style="width:'+avance(s)+'%"></i></div>'},
  choix:function(s){var h=titre('Quel module afficher ?','Plusieurs appareils mesurent la consommation sur ce compte.')+'<div style="display:flex;flex-direction:column;gap:14px;max-width:760px">';
-   (s.choix||[]).forEach(function(c){h+='<button class="appareil" onclick="M().choisir(\''+esc(c.id)+'\')">'+esc(c.nom)+'<small>'+esc(c.produit||'')+' · '+(c.ip?'entendu sur ce Wi-Fi ('+esc(c.ip)+')':'sera recherché sur le Wi-Fi')+'</small></button>'});return h+'<div class="aide">Touchez le compteur de cette maison. Les autres ne seront pas touchés.</div></div>'},
+   (s.choix||[]).forEach(function(c){h+='<button class="appareil" onclick="M().choisir(\''+esc(c.id)+'\')">'+esc(c.nom)+'<small>'+esc(c.produit||'')+' · '+(c.ip?'entendu sur ce Wi-Fi ('+esc(c.ip)+')':'sera recherché sur le Wi-Fi')+'</small></button>'});return h+'<div class="aide">Touchez le compteur de cette maison. Les autres ne seront pas touchés.</div>'
+   +(s.autres?'<div class="aide" style="opacity:.75">Autres appareils du compte, qui ne peuvent pas servir de compteur : '+esc(s.autres)+'</div>':'')+'</div>'},
  trouve:function(s){return '<div class="centrep"><div class="grosrond" style="background:#13301F">'+SVG.ok('#2FBF71',60)+'</div><h1 style="font-size:clamp(34px,4vw,48px)">Module trouvé</h1>'
    +'<div class="carte infos"><div><small>NOM</small>'+esc(s.nom)+'</div>'
    +(s.conso>=0?'<div><small>MESURE</small><span style="font:700 26px Rajdhani,sans-serif;color:#F0524F">'+fmt0(s.conso)+' W</span></div>':'')+'</div>'
