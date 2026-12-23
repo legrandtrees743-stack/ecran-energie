@@ -1,7 +1,7 @@
 {
  "web": 65,
- "apk": 51,
- "nom": "2.51",
+ "apk": 53,
+ "nom": "2.53",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -14,8 +14,7 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
-  "Traits de consommation et de production fixes et plus larges",
-  "Facture du mois : l'abonnement du mois est compté en entier dès le premier jour"
+  "La taxe par kWh s'applique aussi à l'énergie reprise de la batterie virtuelle"
  ],
  "hachages": {
   "index.html": "68282b4d62b54394896ddf00e2aa46264566a32354cb1b408e59fdbdb4d039ee",
@@ -27,5 +26,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEQCID4XpqN7sjGnfvu/qQ+D/HOSd8GQKkkJfBAAvb9gW4vwAiBH1O3buW1/JGK5QVZwPBb0acPaZeQEZssz4ehcpxC/1A=="
+ "signature": "MEQCIERtbqc4NOXGQdH4AsdRbJp1xmxL2NXiaXacju598VmfAiB4lv99Ava0XZsw9kFAoDMIDmyFkFCYJUuLY7ckFF3/Bg=="
 }
