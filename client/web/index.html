@@ -736,8 +736,18 @@ var P={
    +'<div class="aide" style="font-size:16px">Sur votre facture, dans le détail de la consommation.</div>'
    +'<div class="pastille" style="background:#1E2230;color:#C9CDD4;margin-top:6px">Taxe de contribution par kWh</div>'+ch('f-tx',b.taxe!=null?b.taxe:'0','0,0367','€ / kWh')
    +'<div class="aide" style="font-size:16px">Sur votre facture : « accise » (ou contribution) par kWh. Ne laissez pas 0.</div></div>';
-   var aboC='<div class="carte" style="display:flex;flex-direction:column;gap:14px"><div class="pastille" style="background:#1E2230;color:#C9CDD4">Abonnement</div>'
-   +'<div class="grille2">'+ch('f-abm',b.aboMontant,'12,58','€')+ch('f-abj',b.aboJours,'30','jours')+'</div><div class="aide" style="font-size:16px" id="f-abr">'+parJour(b.aboMontant,b.aboJours,'Montant et nombre de jours écrits sur la facture.')+'</div></div>';
+   var mc=b.mesConso!==false,mp=!!b.mesProd;
+   var aboC=(mc?'<div class="carte" style="display:flex;flex-direction:column;gap:14px"><div class="pastille" style="background:#1E2230;color:#C9CDD4">Abonnement électricité (consommation)</div>'
+   +'<div class="aide" style="font-size:16px;margin:0">Sur votre facture, ligne « Abonnement » : le montant TTC et le nombre de jours de la période.</div>'
+   +'<div class="grille2">'+ch('f-abm',b.aboMontant,'12,58','€')+ch('f-abj',b.aboJours,'30','jours')+'</div><div class="aide" style="font-size:16px" id="f-abr">'+parJour(b.aboMontant,b.aboJours,'')+'</div>'
+   +'<div class="pastille" style="background:#1E2230;color:#C9CDD4;margin-top:6px">Puissance souscrite</div><div class="prixl"><select id="f-kva" class="champ" style="height:64px;font-size:22px" onchange="saisies.kva=this.value">'
+   +'<option value="">Choisir…</option>'+[3,6,9,12,15,18,24,30,36].map(function(k){return '<option value="'+k+'"'+(String(b.kva)===String(k)?' selected':'')+'>'+k+' kVA</option>'}).join('')+'</select></div>'
+   +'<div class="aide" style="font-size:16px">Sur votre facture ou votre contrat (« puissance souscrite »). C\'est le haut de la jauge rouge.</div></div>':'')
+   +(mp?'<div class="carte" style="display:flex;flex-direction:column;gap:14px"><div class="pastille" style="background:#13301F;color:#7DD3A8">Abonnement production</div>'
+   +'<div class="aide" style="font-size:16px;margin:0">Abonnement ou frais fixes de votre contrat de production, s\'il y en a : montant TTC et nombre de jours. Mettez 0 s\'il n\'y en a pas.</div>'
+   +'<div class="grille2">'+ch('f-apm',b.aboProdMontant,'0','€')+ch('f-apj',b.aboProdJours,'365','jours')+'</div><div class="aide" style="font-size:16px" id="f-apr">'+parJour(b.aboProdMontant,b.aboProdJours,'')+'</div>'
+   +'<div class="pastille" style="background:#13301F;color:#7DD3A8;margin-top:6px">Puissance maximale de la production</div>'+ch('f-pmx',b.prodMax,'3','kW')
+   +'<div class="aide" style="font-size:16px">Puissance de l\'installation (kWc des panneaux ou puissance de l\'onduleur). C\'est le haut de la jauge verte.</div></div>':'');
    var batC='<div class="carte" style="display:flex;flex-direction:column;gap:14px'+(b.batOn?';box-shadow:inset 0 0 0 2px #1F4A66':'')+'"><button class="inter'+(b.batOn?' on':'')+'" onclick="lireTarifs();saisies.batOn=!saisies.batOn;redessiner()"><span>Batterie virtuelle<small>le surplus de votre production est stocké et réutilisé plus tard</small></span><span class="sw"></span></button>';
    if(b.batOn)batC+='<div class="grille2"><div><div class="pastille" style="background:#102536;color:#8EC8F2">Prix sortie HP</div>'+ch('f-bhp',b.batPrixHp,'0,0811','€ / kWh')+'</div><div><div class="pastille" style="background:#102536;color:#8EC8F2">Prix sortie HC</div>'+ch('f-bhc',b.batPrixHc,'0,0433','€ / kWh')+'</div></div>'
      +'<div class="aide" style="font-size:16px">Abonnement stockage</div><div class="grille2">'+ch('f-bsm',b.stockMontant,'3,25','€')+ch('f-bsj',b.stockJours,'30','jours')+'</div><div class="aide" style="font-size:16px" id="f-bsr">'+parJour(b.stockMontant,b.stockJours,'')+'</div>'
@@ -903,15 +913,23 @@ function valHc(){if(saisies.mesConso===false&&!saisies.mesProd)return erreurCham
 function prix(v){v=String(v||'').replace(',','.').replace(/[^0-9.]/g,'');var n=parseFloat(v);return isNaN(n)?-1:n}
 var derniere=null;
 function parJour(m,j,defaut){var a=prix(m),n=parseFloat(String(j||'').replace(',','.'));return a>0&&n>0?'→ <b style="color:#F2F3F5">'+(a/n).toFixed(4).replace('.',',')+' € par jour</b>':defaut}
-function lireTarifs(){var g=function(i){var e=document.getElementById(i);return e?e.value:null},m={prixHp:'f-p1',prixHc:'f-p2',aboMontant:'f-abm',aboJours:'f-abj',batPrixHp:'f-bhp',batPrixHc:'f-bhc',stockMontant:'f-bsm',stockJours:'f-bsj',bat:'f-bat',consoMois:'f-bcm',taxe:'f-tx'};
+function lireTarifs(){var g=function(i){var e=document.getElementById(i);return e?e.value:null},m={prixHp:'f-p1',prixHc:'f-p2',aboMontant:'f-abm',aboJours:'f-abj',aboProdMontant:'f-apm',aboProdJours:'f-apj',prodMax:'f-pmx',kva:'f-kva',batPrixHp:'f-bhp',batPrixHc:'f-bhc',stockMontant:'f-bsm',stockJours:'f-bsj',bat:'f-bat',consoMois:'f-bcm',taxe:'f-tx'};
   for(var k in m){var v=g(m[k]);if(v!==null)saisies[k]=v}}
-function majParJour(){var a=document.getElementById('f-abr'),b=document.getElementById('f-bsr');if(a)a.innerHTML=parJour(saisies.aboMontant,saisies.aboJours,'Montant et nombre de jours écrits sur la facture.');if(b)b.innerHTML=parJour(saisies.stockMontant,saisies.stockJours,'')}
+function majParJour(){var a=document.getElementById('f-abr'),b=document.getElementById('f-bsr'),c=document.getElementById('f-apr');if(a)a.innerHTML=parJour(saisies.aboMontant,saisies.aboJours,'');if(c)c.innerHTML=parJour(saisies.aboProdMontant,saisies.aboProdJours,'');if(b)b.innerHTML=parJour(saisies.stockMontant,saisies.stockJours,'')}
 function valPrix(){lireTarifs();var te=document.getElementById('f-tx');if(te)saisies.taxe=te.value;var tx=nombre(String(saisies.taxe||'0'));
   if(!(tx>0&&tx<1))return erreurChamp('Indiquez la taxe de contribution par kWh écrite sur votre facture (par exemple 0,0367).');var p1=prix(saisies.prixHp),p2=saisies.avecHc?prix(saisies.prixHc):p1;
   if(!(p1>0&&p1<5)||!(p2>0&&p2<5))return erreurChamp('Indiquez le prix du kWh en euros, par exemple 0,2516.');
-  var am=prix(saisies.aboMontant),aj=parseFloat(String(saisies.aboJours||'').replace(',','.'));
-  if(!(am>0)||!(aj>0&&aj<400))return erreurChamp('Indiquez le montant de l\'abonnement et le nombre de jours, écrits sur la facture.');
-  var rg={jourFact:+saisies.jourFact||1,moisFact:1,aboJour:am/aj,taxeKwh:tx,consoOn:saisies.mesConso!==false,prodOn:!!saisies.mesProd};
+  var mc=saisies.mesConso!==false,mp=!!saisies.mesProd,aboJ=0,aboPJ=0;
+  if(mc){var am=prix(saisies.aboMontant),aj=parseFloat(String(saisies.aboJours||'').replace(',','.'));
+    if(!(am>0)||!(aj>0&&aj<400))return erreurChamp('Indiquez votre abonnement électricité : le montant et le nombre de jours écrits sur la facture.');aboJ=am/aj}
+  if(mp){var pm=String(saisies.aboProdMontant||'').trim()?prix(saisies.aboProdMontant):NaN,pj=parseFloat(String(saisies.aboProdJours||'').replace(',','.'));
+    if(!(pm>=0))return erreurChamp('Indiquez l\'abonnement de production (0 s\'il n\'y en a pas).');
+    if(pm>0&&!(pj>0&&pj<400))return erreurChamp('Indiquez le nombre de jours de l\'abonnement de production.');aboPJ=pm>0?pm/pj:0}
+  var kva=parseFloat(saisies.kva),pmx=String(saisies.prodMax||'').trim()?nombre(saisies.prodMax):NaN;
+  if(mc&&!(kva>0))return erreurChamp('Choisissez la puissance souscrite (en kVA), écrite sur votre facture ou votre contrat.');
+  if(mp&&!(pmx>0&&pmx<1000))return erreurChamp('Indiquez la puissance maximale de votre production en kW, par exemple 3.');
+  var rg={jourFact:+saisies.jourFact||1,moisFact:1,aboJour:aboJ,aboProdJour:aboPJ,taxeKwh:tx,consoOn:mc,prodOn:mp};
+  if(mc)rg.kva=kva;if(mp)rg.prodMaxW=pmx*1000;
   if(saisies.batOn){var b1=prix(saisies.batPrixHp),b2=prix(saisies.batPrixHc),n=String(saisies.bat||'').trim()?nombre(saisies.bat):0,cm=String(saisies.consoMois||'').trim()?nombre(saisies.consoMois):250;
     if(!(b1>=0&&b1<5)||!(b2>=0&&b2<5))return erreurChamp('Indiquez les prix de sortie de la batterie, par exemple 0,0811.');
     if(n<0)return erreurChamp('Indiquez le niveau actuel de la batterie en kWh (0 si vous ne savez pas).');
@@ -1018,7 +1036,7 @@ function noterReprise(n){if(demo||enReglages||modeReglage)return;
   if(PAGES_CONFIG.indexOf(n)>=0)ecrireLS('reprise',{page:n,saisies:saisies,t:Date.now()});
   else if(PAGES_SUITE.indexOf(n)>=0){var r=lireLS('reprise',null);if(r){r.suite=n;r.t=Date.now();ecrireLS('reprise',r)}}
   else if(n==='accueil')oublierReprise()}
-var sigModules={};
+var sigModules={},voirDonnees=false;
 function signalerModule(i){var c=(etat().nonCompris||[])[i],b=document.getElementById('sigm'+i);if(!c||!b)return;
   if(demo){sigModules[c.nom]=1;b.disabled=true;b.textContent='Signalé (démo)';return}
   b.disabled=true;b.textContent='Envoi en cours…';
@@ -1069,6 +1087,9 @@ function pageReglages(s){var sec=s.role==='s';if(!sec)jumInternet();var h='<div 
      +(plages(s).length?'<label class="chp" style="font-size:15px;color:#7DD3A8">Heures creuses<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-hc" inputmode="decimal" value="'+decimal(s.prixHc)+'"><span class="aide" style="white-space:nowrap">€/kWh</span></span></label>':'')
      +'<label class="chp" style="font-size:15px">Taxes par kWh pris à EDF (accise)<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-tx" inputmode="decimal" value="'+decimal(s.taxeKwh!=null?s.taxeKwh:0.0367)+'"><span class="aide" style="white-space:nowrap">€/kWh</span></span></label>'
      +'<label class="chp" style="font-size:15px">Abonnement par jour<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-ab" inputmode="decimal" value="'+(s.aboJour>0?decimal(s.aboJour):'')+'"><span class="aide" style="white-space:nowrap">€/jour</span></span></label>'
+     +'<label class="chp" style="font-size:15px">Puissance souscrite (haut de la jauge rouge)<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-kva" inputmode="decimal" value="'+(s.kva>0?decimal(s.kva):'')+'"><span class="aide" style="white-space:nowrap">kVA</span></span></label>'
+     +(s.prodOn||s.prodMaxW>0?'<label class="chp" style="font-size:15px">Puissance max de la production (haut de la jauge verte)<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-pmx" inputmode="decimal" value="'+(s.prodMaxW>0?decimal(s.prodMaxW/1000):'')+'"><span class="aide" style="white-space:nowrap">kW</span></span></label>':'')
+     +(s.prodOn||s.aboProdJour>0?'<label class="chp" style="font-size:15px">Abonnement production par jour<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-abp" inputmode="decimal" value="'+(s.aboProdJour>0?decimal(s.aboProdJour):'')+'"><span class="aide" style="white-space:nowrap">€/jour</span></span></label>':'')
      +(s.prod>=0||s.batOn||s.aboStockJour>0?'<label class="chp" style="font-size:15px">Abonnement stockage virtuel par jour<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-abs" inputmode="decimal" value="'+(s.aboStockJour>0?decimal(s.aboStockJour):'')+'"><span class="aide" style="white-space:nowrap">€/jour</span></span></label>':'')
      +'<div class="aide">Prix d\'un jour, TTC, comme sur la facture. Compté chaque jour dans la facture estimée.</div>'
      +'<div class="aide" style="background:#0B0C0F;border-radius:12px;padding:12px 14px">Les nouveaux prix comptent à partir de maintenant. Les montants déjà calculés ne changent pas.</div>'
@@ -1082,7 +1103,10 @@ function pageReglages(s){var sec=s.role==='s';if(!sec)jumInternet();var h='<div 
      +(s.capteurOn?'<div style="font-size:19px">'+esc(s.capteurNom||'Capteur')+'</div><div class="aide">'+(s.temp!=null?f1.format(s.temp)+' °C':'— °C')+' · '+(s.hum!=null?f0.format(s.hum)+' %':'— %')+'</div><button class="btn2" style="height:54px" onclick="M().retirerCapteur();redessiner()">Retirer le capteur</button>'
        :'<div class="aide">Ajoutez un capteur Tuya pour afficher la température et l\'humidité à côté de l\'heure.</div><button class="btn2" style="height:54px" onclick="capCodes=false;aller(\'capteur\')">Ajouter un capteur T/H</button>')+'</div>';
   if(!sec)h+='<div class="carte" style="display:flex;flex-direction:column;gap:12px"><div class="groupe">Options avancées</div>'
-     +'<button class="appareil" onclick="renommerTablette()">Nom de cette tablette<small>'+esc(nomTab())+' · visible par l\'installateur pour le suivi</small></button></div>';
+     +'<button class="appareil" onclick="renommerTablette()">Nom de cette tablette<small>'+esc(nomTab())+' · visible par l\'installateur pour le suivi</small></button>'
+     +(s.lecture?'<div class="aide" style="font-size:14px">Lecture du module : '+esc(s.lecture)+'</div>':'')
+     +'<button class="appareil" onclick="voirDonnees=!voirDonnees;redessiner()">Données reçues du module<small>'+(voirDonnees?'touchez pour masquer':'pour le diagnostic de l\'installateur')+'</small></button>'
+     +(voirDonnees?'<div style="font:500 13px/1.45 monospace;color:#C9CDD4;white-space:pre-wrap;word-break:break-all;background:#0B0C0F;border-radius:12px;padding:12px 14px">'+esc(s.brut||'rien reçu pour l\'instant')+'</div><button class="btn2" style="height:48px" onclick="redessiner()">Actualiser</button>':'')+'</div>';
   h+='<div style="display:flex;flex-direction:column;gap:16px"><div class="carte" style="display:flex;flex-direction:column;gap:12px"><div class="groupe">Écran</div>'
    +'<button class="appareil" onclick="reglagesPage(\'affichage\')">Données affichées<small>tension, bilans, kWh ou €, sens</small></button>'
    +(sec?'':'<button class="appareil" onclick="reglagesPage(\'hc\')">Heures creuses et facturation<small>'+(plages(s).length?plages(s).map(function(r){return hm(r[0])+'–'+hm(r[1])}).join(' · '):'aucune')+'</small></button>')+'</div>'
@@ -1100,7 +1124,10 @@ function enregistrerPrix(){var a=document.getElementById('r-hp'),b=document.getE
   var ab=document.getElementById('r-ab'),fx=ab&&ab.value.trim()?nombre(ab.value):0,as=document.getElementById('r-abs'),fs=as&&as.value.trim()?nombre(as.value):0;
   if(!(fx>=0&&fx<50)||!(fs>=0&&fs<50)){e.textContent='Indiquez l\'abonnement en euros par jour, par exemple 0,5032.';return}
   var tx=document.getElementById('r-tx'),tv=tx&&tx.value.trim()?nombre(tx.value):0;if(!(tv>=0&&tv<1)){e.textContent='Indiquez les taxes en euros par kWh, par exemple 0,0367.';return}
-  var r={prixHp:p1,prixHc:p2,aboJour:fx,taxeKwh:tv};if(as)r.aboStockJour=fs;
+  var ap=document.getElementById('r-abp'),fp=ap&&ap.value.trim()?nombre(ap.value):0;if(!(fp>=0&&fp<50)){e.textContent='Indiquez l\'abonnement de production en euros par jour.';return}
+  var kv=document.getElementById('r-kva'),kvv=kv&&kv.value.trim()?nombre(kv.value):0,pm=document.getElementById('r-pmx'),pmv=pm&&pm.value.trim()?nombre(pm.value):0;
+  if(!(kvv>=0&&kvv<=250)||!(pmv>=0&&pmv<1000)){e.textContent='Indiquez la puissance souscrite en kVA et la puissance de production en kW.';return}
+  var r={prixHp:p1,prixHc:p2,aboJour:fx,taxeKwh:tv};if(as)r.aboStockJour=fs;if(ap)r.aboProdJour=fp;if(kvv>0)r.kva=kvv;if(pm&&pmv>0)r.prodMaxW=pmv*1000;
   M().reglages(JSON.stringify(r));e.style.color='#7DD3A8';e.textContent='Prix enregistrés.'}
 
 // ======================= AUTRES APPAREILS (Shelly, Hue, Tasmota, Sonoff, Kasa, Home Assistant) =======================
@@ -1381,9 +1408,9 @@ function ouvrirCameras(){var m=document.getElementById('menucam');if(m){fermerMe
   requestAnimationFrame(function(){mm.classList.add('ouvert')})}
 function fermerMenuCam(){var m=document.getElementById('menucam');if(m)m.remove()}
 function choisirCam(id){montrerCamera(id,60000);var b=document.querySelectorAll('.bcam');for(var i=0;i<b.length;i++)b[i].classList.toggle('on',b[i].dataset.id===id)}
-function aboOn(s){return (s.aboJour||0)+(s.aboStockJour||0)>0}
+function aboOn(s){return (s.aboJour||0)+(s.aboStockJour||0)+(s.aboProdJour||0)>0}
 // abonnement du mois de facturation compte en entier des le premier jour (prix d'un jour x nombre de jours du mois de facturation)
-function aboMoisEntier(s){var pj=(s.aboJour||0)+(s.aboStockJour||0);if(!(pj>0))return 0;var jf=Math.min(28,Math.max(1,s.jourFact||1)),n=new Date(),d=new Date(n.getFullYear(),n.getMonth(),jf);
+function aboMoisEntier(s){var pj=(s.aboJour||0)+(s.aboStockJour||0)+(s.aboProdJour||0);if(!(pj>0))return 0;var jf=Math.min(28,Math.max(1,s.jourFact||1)),n=new Date(),d=new Date(n.getFullYear(),n.getMonth(),jf);
   if(n<d)d.setMonth(d.getMonth()-1);var f=new Date(d);f.setMonth(f.getMonth()+1);return pj*Math.round((f-d)/86400000)}
 function cleEcran(s){return [ongletsActifs(),aboOn(s)||s.hp_me>0||s.hc_me>0,!!s.capteurOn,s.prod>=0,s.role,!!s.batOn,plages(s).length>0,s.prod>=0,JSON.stringify(affActuel())].join('|')}
 var tailleCadre='';
@@ -1898,9 +1925,9 @@ var st2=document.createElement('style');st2.textContent=
 +'.ocartes.ocol .ocarte{flex:none}.ocartes.ocol{justify-content:flex-start}.ocol .ofj{justify-content:flex-start}'
 +'.sanshc .ocartes:not(.ocol) .ocarte:only-child{justify-content:center;text-align:center}.sanshc .ocartes:not(.ocol) .ocarte:only-child>div{align-items:center}';
 document.head.appendChild(st2);
-var MAXW=9000,MAXP=4000;   // conso jusqu'a 9 kW (abonnement 9 kVA), production jusqu'a 4 kW
+// haut des jauges : conso = puissance souscrite (kVA), production = puissance maximale de l'installation
 function maj(){var f=document.querySelector('.fond.ongl'),w=document.querySelector('.opan .chiffresw');if(!f||!w)return;
- var s;try{s=etat()}catch(e){return}try{f.classList.toggle('sanshc',!(plages(s).length>0))}catch(e){}var pan=s.prod>0?s.prod:0,net=s.reseau!=null?s.reseau:(s.conso!=null&&s.conso>=0?s.conso-pan:null);
+ var s;try{s=etat()}catch(e){return}var MAXW=s.kva>0?s.kva*1000:9000,MAXP=s.prodMaxW>0?s.prodMaxW:4000;try{f.classList.toggle('sanshc',!(plages(s).length>0))}catch(e){}var pan=s.prod>0?s.prod:0,net=s.reseau!=null?s.reseau:(s.conso!=null&&s.conso>=0?s.conso-pan:null);
  f.classList.toggle('halo-r',net!=null&&net>70);f.classList.toggle('halo-v',net!=null&&net<-70);
  var c=w.querySelector('.chiffres');if(c){var b=c.getBoundingClientRect(),fb=f.getBoundingClientRect();if(fb.height)f.style.setProperty('--hy',Math.round((b.top+b.height/2-fb.top)/fb.height*100)+'%')}
  // si l'ecran a ete redessine, la barre recree repart de sa derniere valeur (sans animation), jamais de zero
