@@ -1501,7 +1501,7 @@ var MAXW=9000,MAXP=4000;   // conso jusqu'a 9 kW (abonnement 9 kVA), surplus jus
 function arc(rx,ry,a0,a1){var p=function(a){return [rx*Math.cos(a),-ry*Math.sin(a)]},s=p(a0),e=p(a1);return 'M'+s[0].toFixed(1)+' '+s[1].toFixed(1)+' A'+rx+' '+ry+' 0 1 1 '+e[0].toFixed(1)+' '+e[1].toFixed(1)}
 function maj(){var f=document.querySelector('.fond.ongl'),w=document.querySelector('.opan .chiffresw');if(!f||!w)return;
  var s;try{s=etat()}catch(e){return}var net=s.reseau!=null?s.reseau:(s.conso!=null&&s.conso>=0?s.conso-(s.prod>0?s.prod:0):null);
- f.classList.toggle('halo-r',net!=null&&net>200);f.classList.toggle('halo-v',net!=null&&net<-200);
+ f.classList.toggle('halo-r',net!=null&&net>70);f.classList.toggle('halo-v',net!=null&&net<-70);
  var j=document.getElementById('jauge');var c=document.getElementById('cs'),b=c?c.getBoundingClientRect():null,wb=w.getBoundingClientRect();if(!b||!b.width)return;
  var rx=Math.round(b.width/2+52),ry=Math.round(b.height/2+40);var fb=f.getBoundingClientRect();f.style.setProperty('--hy',Math.round((b.top+b.height/2-fb.top)/fb.height*100)+'%');
  if(!j||j.dataset.k!==rx+'x'+ry){if(j)j.remove();j=document.createElementNS('http://www.w3.org/2000/svg','svg');j.id='jauge';j.dataset.k=rx+'x'+ry;
@@ -1511,7 +1511,7 @@ function maj(){var f=document.querySelector('.fond.ongl'),w=document.querySelect
   w.appendChild(j);var v=j.querySelector('.jv'),L=v.getTotalLength();v.style.strokeDasharray=L;v.style.strokeDashoffset=L;j.dataset.l=L}
  var tn=document.getElementById('tn');if(tn){if(tn.parentNode!==w)w.appendChild(tn);var cx=b.left-wb.left+b.width/2,cy=b.top-wb.top+b.height/2+6;
   var pq=document.getElementById('pp'),pr=pq&&pq.textContent?pq.getBoundingClientRect():null;var tx=pr?pr.left-wb.left:cx+rx+24;tn.style.cssText='position:absolute;margin:0;white-space:nowrap;left:'+Math.round(Math.max(tx,cx+rx*0.82))+'px;top:'+Math.round(cy-ry*0.62-18)+'px'}
- var cons=net!=null&&net>200,surp=net!=null&&net<-200;j.classList.toggle('on',cons||surp);
+ var cons=net!=null&&net>70,surp=net!=null&&net<-70;j.classList.toggle('on',cons||surp);
  var v=j.querySelector('.jv');if(cons||surp){v.setAttribute('stroke',cons?'#F0524F':'#2FBF71');v.style.filter='drop-shadow(0 0 8px '+(cons?'rgba(240,82,79,.7)':'rgba(47,191,113,.7)')+')'}
  var L=+j.dataset.l,fr=cons?Math.min(1,net/MAXW):surp?Math.min(1,-net/MAXP):0;v.style.strokeDashoffset=(L*(1-fr)).toFixed(1)}
 setInterval(maj,1000);setTimeout(maj,300);
