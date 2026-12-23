@@ -1,7 +1,7 @@
 {
  "web": 56,
- "apk": 57,
- "nom": "2.57",
+ "apk": 58,
+ "nom": "2.58",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -14,8 +14,8 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
-  "Compatibilité avec les modules récents (protocole Tuya 3.5)",
-  "Détail affiché en cas d'erreur pendant l'installation"
+  "Connexion à Tuya plus fiable (jeton redemandé automatiquement)",
+  "Détail de la réponse de chaque centre Tuya en cas d'erreur"
  ],
  "hachages": {
   "index.html": "0e4e09a1bcb91d37acb0a76743eaf48321b1c60ec58e3ce766e7ea5cd63d4ba8",
@@ -27,5 +27,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEQCIE33l8RgExEnRxaZD6yc9XblWvaOmPYCJc7LsyLXg04eAiAEflEcHQwrzWyJ6xEFXaKCIiUeq6uWgNfXiW2yPjda8Q=="
+ "signature": "MEQCIH0R/i2Qh/UvJsbICwyNm63ZKAqc4KNRAG+XE8HdgX3cAiABPYwzXdA8nkU0MTzoGAW7uDX2/BjKQkwNvJ6WXLSORg=="
 }
