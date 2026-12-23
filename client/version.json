@@ -1,7 +1,7 @@
 {
- "web": 57,
- "apk": 60,
- "nom": "2.60",
+ "web": 58,
+ "apk": 61,
+ "nom": "2.61",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -14,11 +14,12 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
-  "Tous les modules qui mesurent l'électricité sont proposés au choix",
-  "Liste des autres appareils du compte et raison"
+  "La configuration n'est plus interrompue par une mise à jour",
+  "Reprise de la configuration à la même page si l'appli redémarre",
+  "Raison affichée pour les appareils du compte qui ne sont pas proposés"
  ],
  "hachages": {
-  "index.html": "61b52fceb98bdcc5ca1f0eee227e4e1f2d750896cfdd33b96df5c2d863c1f2c7",
+  "index.html": "0e5c7ccc98435fd1612e2953d42599e7f1f3a4b0d52a5dc2ccad69d0e49dfdc8",
   "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
   "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
   "inter700.woff2": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
@@ -27,5 +28,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEUCIQCb4jgjxqhYbeZy4sqVTcM46/8g/G1eNkuuyEAEIdmJHgIgfsUjFjffeD3flS8FqEznAtLL3uobOysbC/vkalLrSFI="
+ "signature": "MEQCIC0cSd5FzH11WjOqVqSVrn5d6/cDQlxV7dUQ8ZS4YgLVAiAvjcwUZnZk+/lINv3AACi2Fl9lxLI7Cnh1smDy0Su7Kw=="
 }
