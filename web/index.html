@@ -973,6 +973,9 @@ function ouvrirCameras(){var m=document.getElementById('menucam');if(m){fermerMe
 function fermerMenuCam(){var m=document.getElementById('menucam');if(m)m.remove()}
 function choisirCam(id){montrerCamera(id,60000);var b=document.querySelectorAll('.bcam');for(var i=0;i<b.length;i++)b[i].classList.toggle('on',b[i].dataset.id===id)}
 function aboOn(s){return (s.aboJour||0)+(s.aboStockJour||0)>0}
+// abonnement du mois de facturation compte en entier des le premier jour (prix d'un jour x nombre de jours du mois de facturation)
+function aboMoisEntier(s){var pj=(s.aboJour||0)+(s.aboStockJour||0);if(!(pj>0))return 0;var jf=Math.min(28,Math.max(1,s.jourFact||1)),n=new Date(),d=new Date(n.getFullYear(),n.getMonth(),jf);
+  if(n<d)d.setMonth(d.getMonth()-1);var f=new Date(d);f.setMonth(f.getMonth()+1);return pj*Math.round((f-d)/86400000)}
 function cleEcran(s){return [ongletsActifs(),aboOn(s)||s.hp_me>0||s.hc_me>0,!!s.capteurOn,s.prod>=0,s.role,!!s.batOn,plages(s).length>0,s.prod>=0,JSON.stringify(affActuel())].join('|')}
 var tailleCadre='';
 function ajuster(){var iw=window.innerWidth||document.documentElement.clientWidth,ih=window.innerHeight||document.documentElement.clientHeight;
@@ -1021,7 +1024,7 @@ function majEcran(s){
   if(tt)tt.innerHTML=thOn&&s.temp!=null?f1.format(s.temp)+'<span class="thu">°C</span>':'';
   if(hh)hh.innerHTML=thOn&&s.hum!=null?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5C9 7 5.5 10.5 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10.5 15 7 12 2.5z" fill="#5AB4FF"/></svg>'+f0.format(s.hum)+'<span class="thu">%</span>':'';
   var pb=document.getElementById('pb');if(pb)pb.innerHTML='<span>jour <b>'+f2.format(s.prod_j||0)+'</b> kWh</span><span>mois <b>'+f1.format(s.prod_m||0)+'</b> kWh</span><span>année <b>'+fan(s.prod_a||0).format(s.prod_a||0)+'</b> kWh</span>';
-  var fe=document.getElementById('fe');if(fe)fe.textContent=f2.format((s.hp_me||0)+(s.hc_me||0)+(s.abo_m||0))+' €';
+  var fe=document.getElementById('fe');if(fe)fe.textContent=f2.format((s.hp_me||0)+(s.hc_me||0)+aboMoisEntier(s))+' €';
   var fjp=document.getElementById('fjp'),fjc=document.getElementById('fjc');if(fjp)fjp.textContent='+'+f2.format(s.hp_je||0)+' €';if(fjc)fjc.textContent='+'+f2.format(s.hc_je||0)+' €';
   var bz=document.getElementById('batz');
   if(bz){var m=s.batMois!=null?s.batMois:(s.bat||0)/(s.consoMois||250),p=remplBat(m)*100,c=couleurBat(p),w=Math.max(3,Math.round(45*p/100));
@@ -1494,8 +1497,8 @@ var st=document.createElement('style');st.textContent=
 +'.fond.ongl.halo-v{background:radial-gradient(ellipse 90% 40% at 50% var(--hy,60%),rgba(47,191,113,.2),transparent 70%),#000}'
 +'.halo-r .opan .gros{text-shadow:0 0 34px rgba(240,82,79,.55)}.halo-v .opan .gros{text-shadow:0 0 34px rgba(47,191,113,.5)}'
 +'.fond.ongl:not(.clair) .ocarte{background:linear-gradient(180deg,#15171C,#0C0D10)}'
-+'.opan .chiffresw{align-items:center;gap:34px}.jb{position:relative;width:16px;align-self:stretch;min-height:110px;margin:8px 0;border-radius:8px;background:#23262D;overflow:hidden;flex:none}'
-+'.clair .jb{background:#4A4F5A}.jb i{position:absolute;left:0;right:0;bottom:0;height:100%;border-radius:8px;transform-origin:50% 100%;transform:scaleY(0);transition:transform 1.2s ease}'
++'.opan .chiffresw{position:relative;padding:0 46px;min-height:126px;align-items:center}.jb{position:absolute;top:6px;bottom:6px;width:26px;border-radius:13px;background:#23262D;overflow:hidden}.jb.c{left:0}.jb.p{right:0}.otrio .chiffresw{width:min(52vw,680px);box-sizing:border-box;justify-content:center}'
++'.clair .jb{background:#4A4F5A}.jb i{position:absolute;left:0;right:0;bottom:0;height:100%;border-radius:13px;transform-origin:50% 100%;transform:scaleY(0);transition:transform 1.2s ease}'
 +'.jb.c i{background:#F0524F;box-shadow:0 0 12px rgba(240,82,79,.7)}.jb.p i{background:#2FBF71;box-shadow:0 0 12px rgba(47,191,113,.7)}';
 document.head.appendChild(st);
 var MAXW=9000,MAXP=4000;   // conso jusqu'a 9 kW (abonnement 9 kVA), production jusqu'a 4 kW

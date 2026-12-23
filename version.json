@@ -1,5 +1,5 @@
 {
- "web": 64,
+ "web": 65,
  "apk": 51,
  "nom": "2.51",
  "apkFichier": "ecran-energie.apk",
@@ -14,12 +14,11 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
-  "Barre de consommation à gauche (jusqu'à 9 kW) et de production à droite (jusqu'à 4 kW)",
-  "Halo lumineux rouge ou vert",
-  "Facture du mois : ce que la journée ajoute en heures pleines et en heures creuses"
+  "Traits de consommation et de production fixes et plus larges",
+  "Facture du mois : l'abonnement du mois est compté en entier dès le premier jour"
  ],
  "hachages": {
-  "index.html": "de300c999014027096c33a0521c660ff9eef0a40e0a63510b004113e4e49ec11",
+  "index.html": "68282b4d62b54394896ddf00e2aa46264566a32354cb1b408e59fdbdb4d039ee",
   "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
   "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
   "inter700.woff2": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
@@ -28,5 +27,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEUCIGZYSQgxlaP4+oVG6z30VycjVM+eMme+f9eE6DODpKhmAiEAxZEo/gWser4HBWe4KDDpVREIfo0ISk2W6Ru1ZjqJJM8="
+ "signature": "MEQCID4XpqN7sjGnfvu/qQ+D/HOSd8GQKkkJfBAAvb9gW4vwAiBH1O3buW1/JGK5QVZwPBb0acPaZeQEZssz4ehcpxC/1A=="
 }
