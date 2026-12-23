@@ -767,7 +767,7 @@ var P={
    var h='';lst.forEach(function(t,i){h+='<div style="display:flex;gap:14px;align-items:flex-start;font-size:19px;line-height:1.4;color:#D3D6DB;text-align:left"><span style="width:32px;height:32px;border-radius:50%;background:#3A1716;color:#F7A3A1;font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;flex:none">'+(i+1)+'</span><span>'+t+'</span></div>'});
    return '<div class="centrep"><div class="grosrond" style="background:#3A1716">'+SVG.alerte+'</div>'
    +'<h1>'+(cles?'Les codes ne sont pas acceptés':'Le module ne répond pas')+'</h1><div class="carte" style="display:flex;flex-direction:column;gap:14px;max-width:720px">'+h+'</div>'
-   +(!cles&&s.erreur?'<div class="carte" style="max-width:720px;width:100%;text-align:left"><div class="groupe" style="margin:0 0 6px">Détail</div><div style="font:500 14px/1.5 monospace;color:#C9CDD4;white-space:pre-wrap;word-break:break-word">'+esc(s.erreur)+'</div></div>':'')
+   +(s.erreur?'<div class="carte" style="max-width:720px;width:100%;text-align:left"><div class="groupe" style="margin:0 0 6px">Détail</div><div style="font:500 14px/1.5 monospace;color:#C9CDD4;white-space:pre-wrap;word-break:break-word">'+esc(s.erreur)+'</div></div>':'')
    +'<div class="bas" style="margin:0;justify-content:center"><button class="btn2" onclick="corrigerCodes()">Modifier les codes</button><button class="btn" onclick="reessayer()">Réessayer</button></div></div>'},
  affichage:function(){var a=affTemp,sec=saisies.role==='s'||etat().role==='s',b=batTemp;
    function L(k,nom,aide){return '<button class="inter'+(a[k]?' on':'')+'" onclick="affTemp.'+k+'=!affTemp.'+k+';redessiner()"><span>'+nom+(aide?'<small>'+aide+'</small>':'')+'</span><span class="sw"></span></button>'}
