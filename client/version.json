@@ -1,7 +1,7 @@
 {
- "web": 58,
- "apk": 62,
- "nom": "2.62",
+ "web": 60,
+ "apk": 63,
+ "nom": "2.63",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -14,11 +14,13 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
-  "Prise en charge des compteurs à deux pinces de type Smart Meter",
-  "La configuration n'est plus interrompue par une mise à jour"
+  "Lecture d'un bien plus grand nombre de modules et compteurs Smart Life",
+  "Modules non pris en charge affichés, avec un bouton pour les signaler",
+  "Valeurs plus fraîches",
+  "La configuration reprend à l'étape en cours si l'affichage est relancé"
  ],
  "hachages": {
-  "index.html": "0e5c7ccc98435fd1612e2953d42599e7f1f3a4b0d52a5dc2ccad69d0e49dfdc8",
+  "index.html": "a22bf9437080928a42dc685ee79e31f928df1e2782452fd74f8fe6d37ab4132c",
   "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
   "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
   "inter700.woff2": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
@@ -27,5 +29,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEQCICtwe5XQlY9capLNx1t7pVRDtUok06fziuwbB+dFKRr9AiBmhc40BNul9eGEbXcSQz3pFGqwUtThy+Ks5vcjsry7Og=="
+ "signature": "MEQCIFPXEuzoWwSHF/44uUh+Iuifwk3RkYc/L3aFTFmNiLaXAiAKdp7wVyARASVPl6HqDN15XZSED8MLeyBQoZm4EPJPJw=="
 }

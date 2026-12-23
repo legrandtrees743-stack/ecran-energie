@@ -747,9 +747,15 @@ var P={
    +'<div class="err" id="e"></div>'+bas('aller(\'hc\')','valPrix()')},
  chargement:function(s){return titre('Recherche du module','Laissez la tablette faire, cela peut prendre une minute.')
    +'<div class="carte etapes" id="liste">'+listeEtapes(s)+'</div><div class="prog" style="margin-top:auto"><i id="pg" style="width:'+avance(s)+'%"></i></div>'},
- choix:function(s){var h=titre('Quel module afficher ?','Plusieurs appareils mesurent la consommation sur ce compte.')+'<div style="display:flex;flex-direction:column;gap:14px;max-width:760px">';
-   (s.choix||[]).forEach(function(c){h+='<button class="appareil" onclick="M().choisir(\''+esc(c.id)+'\')">'+esc(c.nom)+'<small>'+esc(c.produit||'')+' · '+(c.ip?'entendu sur ce Wi-Fi ('+esc(c.ip)+')':'sera recherché sur le Wi-Fi')+'</small></button>'});return h+'<div class="aide">Touchez le compteur de cette maison. Les autres ne seront pas touchés.</div>'
-   +(s.autres?'<div class="aide" style="opacity:.75">Autres appareils du compte, qui ne peuvent pas servir de compteur : '+esc(s.autres)+'</div>':'')+'</div>'},
+ choix:function(s){var nc=s.nonCompris||[],ok=(s.choix||[]).length>0;
+   var h=titre(ok?'Quel module afficher ?':'Aucun module utilisable',ok?'Plusieurs appareils mesurent la consommation sur ce compte.':'Les modules de mesure de ce compte ne sont pas encore pris en charge par l\'écran.')+'<div style="display:flex;flex-direction:column;gap:14px;max-width:760px">';
+   (s.choix||[]).forEach(function(c){h+='<button class="appareil" onclick="M().choisir(\''+esc(c.id)+'\')">'+esc(c.nom)+'<small>'+esc(c.produit||'')+' · '+(c.ip?'entendu sur ce Wi-Fi ('+esc(c.ip)+')':'sera recherché sur le Wi-Fi')+'</small></button>'});
+   if(ok)h+='<div class="aide">Touchez le compteur de cette maison. Les autres ne seront pas touchés.</div>';
+   if(nc.length){h+='<div class="groupe" style="margin-top:8px">Pas encore pris en charge</div>';
+     nc.forEach(function(c,i){h+='<div class="appareil" style="cursor:default;opacity:.85">'+esc(c.nom)+'<small>'+esc(c.produit||'')+' · '+esc(c.raison||'')+'</small>'
+       +'<button class="btn2" style="height:46px;margin-top:10px;width:100%" id="sigm'+i+'" onclick="signalerModule('+i+')"'+(sigModules[c.nom]?' disabled':'')+'>'+(sigModules[c.nom]?'Signalé, merci : il sera ajouté':'Signaler ce module pour qu\'il soit ajouté')+'</button></div>'});
+     h+='<div class="aide">Le signalement envoie la description technique du module à l\'installateur, qui l\'ajoutera à une prochaine mise à jour.</div>'}
+   return h+(s.autres?'<div class="aide" style="opacity:.7">Autres appareils du compte (ne mesurent pas l\'électricité) : '+esc(s.autres)+'</div>':'')+'</div>'},
  trouve:function(s){return '<div class="centrep"><div class="grosrond" style="background:#13301F">'+SVG.ok('#2FBF71',60)+'</div><h1 style="font-size:clamp(34px,4vw,48px)">Module trouvé</h1>'
    +'<div class="carte infos"><div><small>NOM</small>'+esc(s.nom)+'</div>'
    +(s.conso>=0?'<div><small>MESURE</small><span style="font:700 26px Rajdhani,sans-serif;color:#F0524F">'+fmt0(s.conso)+' W</span></div>':'')+'</div>'
@@ -768,7 +774,8 @@ var P={
    var h='';lst.forEach(function(t,i){h+='<div style="display:flex;gap:14px;align-items:flex-start;font-size:19px;line-height:1.4;color:#D3D6DB;text-align:left"><span style="width:32px;height:32px;border-radius:50%;background:#3A1716;color:#F7A3A1;font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;flex:none">'+(i+1)+'</span><span>'+t+'</span></div>'});
    return '<div class="centrep"><div class="grosrond" style="background:#3A1716">'+SVG.alerte+'</div>'
    +'<h1>'+(cles?'Les codes ne sont pas acceptés':'Le module ne répond pas')+'</h1><div class="carte" style="display:flex;flex-direction:column;gap:14px;max-width:720px">'+h+'</div>'
-   +(s.erreur?'<div class="carte" style="max-width:720px;width:100%;text-align:left"><div class="groupe" style="margin:0 0 6px">Détail</div><div style="font:500 14px/1.5 monospace;color:#C9CDD4;white-space:pre-wrap;word-break:break-word">'+esc(s.erreur)+'</div></div>':'')
+   +(s.erreur?'<div class="carte" style="max-width:720px;width:100%;text-align:left"><div class="groupe" style="margin:0 0 6px">Détail</div><div style="font:500 14px/1.5 monospace;color:#C9CDD4;white-space:pre-wrap;word-break:break-word">'+esc(s.erreur)+'</div>'
+     +'<button class="btn2" style="height:48px;width:100%;margin-top:12px" id="sigErr" onclick="signalerErreur()">Signaler ce problème à l\'installateur</button></div>':'')
    +'<div class="bas" style="margin:0;justify-content:center"><button class="btn2" onclick="corrigerCodes()">Modifier les codes</button><button class="btn" onclick="reessayer()">Réessayer</button></div></div>'},
  affichage:function(){var a=affTemp,sec=saisies.role==='s'||etat().role==='s',b=batTemp;
    function L(k,nom,aide){return '<button class="inter'+(a[k]?' on':'')+'" onclick="affTemp.'+k+'=!affTemp.'+k+';redessiner()"><span>'+nom+(aide?'<small>'+aide+'</small>':'')+'</span><span class="sw"></span></button>'}
@@ -1006,12 +1013,38 @@ var _aller=aller;aller=function(n,s){
   _aller(n,s);sensConfig();noterReprise(n)};
 // configuration en cours gardee en memoire : si l'appli redemarre, on reprend a la meme page
 var PAGES_CONFIG=['cablage','wifi','explic','role','codes','hc','prix'];
+var PAGES_SUITE=['trouve','branchement','affichage'];
 function noterReprise(n){if(demo||enReglages||modeReglage)return;
-  if(PAGES_CONFIG.indexOf(n)>=0)ecrireLS('reprise',{page:n,saisies:saisies,t:Date.now()});else if(n==='accueil')oublierReprise()}
+  if(PAGES_CONFIG.indexOf(n)>=0)ecrireLS('reprise',{page:n,saisies:saisies,t:Date.now()});
+  else if(PAGES_SUITE.indexOf(n)>=0){var r=lireLS('reprise',null);if(r){r.suite=n;r.t=Date.now();ecrireLS('reprise',r)}}
+  else if(n==='accueil')oublierReprise()}
+var sigModules={};
+function signalerModule(i){var c=(etat().nonCompris||[])[i],b=document.getElementById('sigm'+i);if(!c||!b)return;
+  if(demo){sigModules[c.nom]=1;b.disabled=true;b.textContent='Signalé (démo)';return}
+  b.disabled=true;b.textContent='Envoi en cours…';
+  try{R.signaler(nomTab(),'Module de mesure non pris en charge : '+c.fiche+' | raison : '+c.raison)}catch(e){b.disabled=false;b.textContent='Envoi impossible sur cette version';return}
+  var n=0,t=setInterval(function(){var r='';try{r=R.signalerResultat()}catch(e){}n++;if(r===''&&n<40)return;clearInterval(t);
+    if(r==='ok'){sigModules[c.nom]=1;b.textContent='Signalé, merci : il sera ajouté'}else{b.disabled=false;b.textContent=(r||'Pas de réponse')+' · Réessayer'}},500)}
+function signalerErreur(){var s=etat(),b=document.getElementById('sigErr');if(!b)return;
+  if(demo){b.disabled=true;b.textContent='Signalé (démo)';return}
+  b.disabled=true;b.textContent='Envoi en cours…';
+  try{R.signaler(nomTab(),'Problème pendant la configuration : '+String(s.erreur||'').slice(0,2800))}catch(e){b.disabled=false;b.textContent='Envoi impossible sur cette version';return}
+  var n=0,t=setInterval(function(){var r='';try{r=R.signalerResultat()}catch(e){}n++;if(r===''&&n<40)return;clearInterval(t);
+    if(r==='ok')b.textContent='Signalé, merci : l\'installateur a reçu le détail';else{b.disabled=false;b.textContent=(r||'Pas de réponse')+' · Réessayer'}},500)}
 function oublierReprise(){try{localStorage.removeItem('reprise')}catch(e){}}
 function reprendre(s){var r=lireLS('reprise',null);
-  if(!r||s.phase!=='accueil'||PAGES_CONFIG.indexOf(r.page)<0||!(Date.now()-r.t<7200000))return false;
+  if(!r||(s.phase!=='accueil'&&s.phase!=='saisie')||PAGES_CONFIG.indexOf(r.page)<0||!(Date.now()-r.t<7200000))return false;
   if(r.saisies)saisies=r.saisies;demo=false;try{M().saisie()}catch(e){}aller(r.page);return true}
+// au (re)demarrage de la page, on se remet la ou en est l'appli : l'affichage d'Android peut etre relance
+// en pleine configuration (memoire, veille) sans que l'appli elle-meme redemarre
+function demarrage(s){
+  if(s.phase==='ecran'){ouvrirEcran();majEcran(s);return}
+  var r=lireLS('reprise',null),frais=!!(r&&Date.now()-r.t<7200000);
+  if(frais&&r.saisies)saisies=r.saisies;
+  if(s.phase==='trouve'){aller(frais&&PAGES_SUITE.indexOf(r.suite)>=0?r.suite:'trouve',s);return}
+  if(s.phase==='chargement'||s.phase==='liaison'||s.phase==='choix'||s.phase==='erreur'){aller(s.phase,s);return}
+  if(reprendre(s))return;
+  aller('accueil')}
 // pendant la mise en place l'ecran reste a la verticale ; ensuite on revient au sens choisi dans Affichage
 var sensFixe=false;
 function sensConfig(){var c=!enEcran&&!enReglages&&install.style.display!=='none';if(c===sensFixe)return;sensFixe=c;
@@ -1048,11 +1081,8 @@ function pageReglages(s){var sec=s.role==='s';if(!sec)jumInternet();var h='<div 
   if(!sec)h+='<div class="carte" style="display:flex;flex-direction:column;gap:14px"><div class="groupe">Température / humidité</div>'
      +(s.capteurOn?'<div style="font-size:19px">'+esc(s.capteurNom||'Capteur')+'</div><div class="aide">'+(s.temp!=null?f1.format(s.temp)+' °C':'— °C')+' · '+(s.hum!=null?f0.format(s.hum)+' %':'— %')+'</div><button class="btn2" style="height:54px" onclick="M().retirerCapteur();redessiner()">Retirer le capteur</button>'
        :'<div class="aide">Ajoutez un capteur Tuya pour afficher la température et l\'humidité à côté de l\'heure.</div><button class="btn2" style="height:54px" onclick="capCodes=false;aller(\'capteur\')">Ajouter un capteur T/H</button>')+'</div>';
-  if(!sec)h+=AP.carte();
   if(!sec)h+='<div class="carte" style="display:flex;flex-direction:column;gap:12px"><div class="groupe">Options avancées</div>'
-     +'<button class="appareil" onclick="basculerOnglets()">Onglets en haut de l\'écran<small>'+(ongletsActifs()?'Activés':'Désactivés')+' · Conso, Chauffage, Caméras et Courbe (écran à la verticale)</small></button>'
-     +'<button class="appareil" onclick="renommerTablette()">Nom de cette tablette<small>'+esc(nomTab())+' · visible par l\'installateur pour le suivi</small></button>'
-     +'<button class="appareil" onclick="reglerPcLabo()">PC de test (faux appareils)<small>'+(lireLS('pcLabo','')?esc(lireLS('pcLabo',''))+' · boutons de test affichés':'aucun · réservé à l\'installateur')+'</small></button></div>';
+     +'<button class="appareil" onclick="renommerTablette()">Nom de cette tablette<small>'+esc(nomTab())+' · visible par l\'installateur pour le suivi</small></button></div>';
   h+='<div style="display:flex;flex-direction:column;gap:16px"><div class="carte" style="display:flex;flex-direction:column;gap:12px"><div class="groupe">Écran</div>'
    +'<button class="appareil" onclick="reglagesPage(\'affichage\')">Données affichées<small>tension, bilans, kWh ou €, sens</small></button>'
    +(sec?'':'<button class="appareil" onclick="reglagesPage(\'hc\')">Heures creuses et facturation<small>'+(plages(s).length?plages(s).map(function(r){return hm(r[0])+'–'+hm(r[1])}).join(' · '):'aucune')+'</small></button>')+'</div>'
@@ -1184,7 +1214,7 @@ function suivant(){if(enCours||!file.length)return;var id=file.shift(),a=liste()
   enCours=false;majCarte();suivant()},400)}
 
 
-function pcLabo(){try{return lireLS('pcLabo','')||''}catch(e){return ''}}
+function pcLabo(){return ''}   // PC de test : réservé à l'atelier, jamais sur une tablette client
 function adr(a){var p=pcLabo();return p?a.replace('10.0.2.2',p):a}
 function remplir(id,v){var e=document.getElementById(id);if(e)e.value=v}
 function fermer(){stop();document.getElementById('apz').style.display='none';dernierHtml='';majCarte()}
@@ -1426,7 +1456,8 @@ var ongletsOn=false,ongletActif='en',toucheT=Date.now(),courbesT=0,courbesData=n
 document.addEventListener('touchstart',function(){toucheT=Date.now()},true);
 document.addEventListener('mousedown',function(){toucheT=Date.now()},true);
 function avecOnglets(s){return s.role!=='s'}
-function ongletsActifs(){return vertical&&!!lireLS('onglets',false)}
+// onglets (Conso, Chauffage, Caméras, Courbe) retirés de la version client en attendant qu'ils soient validés
+function ongletsActifs(){return false}
 function nomTab(){try{return R.nomTablette()}catch(e){return 'Tablette'}}
 function renommerTablette(){document.getElementById('nomIn').value=nomTab();document.getElementById('nomv').style.display='flex'}
 function reglerPcLabo(){document.getElementById('pclIn').value=lireLS('pcLabo','');document.getElementById('pclv').style.display='flex'}
@@ -1771,7 +1802,7 @@ window.addEventListener('resize',function(){if(enEcran)construire(etat())});
 appliquerCameras();
 setTimeout(function(){try{var c=document.getElementById('cadre').getBoundingClientRect(),e=document.getElementById('ecran'),s2=etat();
   console.log('diag ecran display='+e.style.display+' opacity='+getComputedStyle(e).opacity+' cadre='+Math.round(c.left)+','+Math.round(c.top)+','+Math.round(c.width)+'x'+Math.round(c.height)+' fond='+document.getElementById('fond').innerHTML.length+' install='+getComputedStyle(install).display+' frais='+s2.frais+' conso='+s2.conso+' diag='+s2.diag+' cles='+Object.keys(s2).length)}catch(x){console.log('diag erreur '+x)}},4000);
-(function(){var s=etat();console.log('demarrage phase='+s.phase+' role='+s.role);if(s.phase==='ecran'){ouvrirEcran();majEcran(s)}else if(!reprendre(s))aller('accueil')})();
+(function(){var s=etat();console.log('demarrage phase='+s.phase+' role='+s.role);demarrage(s)})();
 setInterval(suivre,1000);
 
 // Fenetres (voiles) : sur certaines tablettes verrouillees, la page ne se redessine pas quand une fenetre s'ouvre
