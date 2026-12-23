@@ -194,7 +194,7 @@ body.endemo .page{padding-bottom:60px}
 .mtpage{position:relative;margin:-22px;border-radius:0 0 22px 22px}
 .ocartes{display:flex;gap:12px}.ocarte{flex:1;padding:14px 18px;border-radius:18px;background:#0F1014;border:1px solid #2A2D35;display:flex;flex-direction:column;gap:4px}
 .olbl{font-size:16px;font-weight:600;color:#9AA0AA;letter-spacing:1px;text-transform:uppercase}.olbl2{font-size:15px;color:#9AA0AA}
-.ofv{font:700 38px 'Oxanium',sans-serif;line-height:1.1}.obat{position:static !important;display:flex;align-items:center;gap:14px}
+.ofv{font:700 38px 'Oxanium',sans-serif;line-height:1.1}.ofj{display:flex;flex-direction:column;gap:2px;font:700 30px 'Oxanium',sans-serif;line-height:1.1;flex:1;align-items:center;text-align:center}.ofj .hp{color:#F7A3A1;background:none}.ofj .hc{color:#7DD3A8;background:none}.ofjl{font:600 15px Inter,sans-serif;color:#9AA0AA;letter-spacing:1px;text-transform:uppercase}.obat{position:static !important;display:flex;align-items:center;gap:14px}
 .opan .ligtarif{font-size:24px;margin-top:0}.opan .infohc{margin-left:18px}
 .obloc{display:flex;flex-direction:column;gap:4px}.ogt{display:flex;justify-content:space-between;font-size:17px;font-weight:600;color:#9AA0AA;text-transform:uppercase;letter-spacing:1px}.ogt b{font-weight:600;text-transform:none;letter-spacing:0;margin-left:12px}
 .og{min-height:160px}.ovide{font-size:17px;color:#6E747D;text-align:center;padding:12px 0}
@@ -1022,6 +1022,7 @@ function majEcran(s){
   if(hh)hh.innerHTML=thOn&&s.hum!=null?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5C9 7 5.5 10.5 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10.5 15 7 12 2.5z" fill="#5AB4FF"/></svg>'+f0.format(s.hum)+'<span class="thu">%</span>':'';
   var pb=document.getElementById('pb');if(pb)pb.innerHTML='<span>jour <b>'+f2.format(s.prod_j||0)+'</b> kWh</span><span>mois <b>'+f1.format(s.prod_m||0)+'</b> kWh</span><span>année <b>'+fan(s.prod_a||0).format(s.prod_a||0)+'</b> kWh</span>';
   var fe=document.getElementById('fe');if(fe)fe.textContent=f2.format((s.hp_me||0)+(s.hc_me||0)+(s.abo_m||0))+' €';
+  var fjp=document.getElementById('fjp'),fjc=document.getElementById('fjc');if(fjp)fjp.textContent='+'+f2.format(s.hp_je||0)+' €';if(fjc)fjc.textContent='+'+f2.format(s.hc_je||0)+' €';
   var bz=document.getElementById('batz');
   if(bz){var m=s.batMois!=null?s.batMois:(s.bat||0)/(s.consoMois||250),p=remplBat(m)*100,c=couleurBat(p),w=Math.max(3,Math.round(45*p/100));
     bz.innerHTML='<svg width="64" height="32" viewBox="0 0 64 32" aria-hidden="true"><rect x="1.5" y="1.5" width="55" height="29" rx="7" fill="none" stroke="'+c+'" stroke-width="3"/><rect x="58" y="10" width="5" height="12" rx="2" fill="'+c+'"/><rect x="6" y="6" width="'+w+'" height="20" rx="3.5" fill="'+c+'"/></svg>'
@@ -1061,7 +1062,7 @@ function construireOnglets(s,centre,cols,c1,c2){
   h+='</div>'}h+='<div class="opan" id="opan">';
   h+='<div class="opage" id="pg-en">';
   var cartes=(s.batOn||facture)?'<div class="ocartes">'+(s.batOn?'<div class="ocarte"><div class="olbl">batterie virtuelle</div><div id="batz" class="obat"></div></div>':'')
-     +(facture?'<div class="ocarte"><div class="olbl">facture du mois</div><div class="ofv" id="fe">-</div><div class="olbl2">abonnements compris</div></div>':'')+'</div>':'';
+     +(facture?'<div class="ocarte"><div class="olbl">facture du mois</div><div style="display:flex;align-items:center;gap:16px"><div class="ofv" id="fe">-</div>'+(avecHc?'<div class="ofj"><span class="ofjl">aujourd\'hui</span><span class="hp" id="fjp">-</span><span class="hc" id="fjc">-</span></div>':'')+'</div><div class="olbl2">abonnements compris</div></div>':'')+'</div>':'';
   var badge=avecHc?'<div class="ligtarif" id="lt"><div class="tarif" id="tf"></div><div class="infohc" id="ih"></div></div>':'';
   var courbe='<div class="obloc ocourbe"><div class="ogt"><span>aujourd\'hui</span><span><b style="color:#F0524F">— conso</b>'+(s.prod>=0?'  <b style="color:#2FBF71">— production</b>':'')+'</span></div><div id="gj" class="og"></div></div>';
   if(!vertical){   // à l'horizontale : cartes et courbe en haut, puis heures pleines | consommation | heures creuses
