@@ -1512,7 +1512,22 @@ function maj(){var f=document.querySelector('.fond.ongl'),w=document.querySelect
  var fc=net!=null&&net>70?Math.min(1,net/MAXW):0,fp=pan>70?Math.min(1,pan/MAXP):0;
  var bc=barre('c',true);if(dern.c!==fc){bc.firstChild.style.transform='scaleY('+fc.toFixed(3)+')';dern.c=fc}
  if(s.prod!=null&&s.prod>=0){var bp=barre('p',false);if(dern.p!==fp){bp.firstChild.style.transform='scaleY('+fp.toFixed(3)+')';dern.p=fp}}}
+// ecran a l'horizontale (Yoga) : les barres se collent aux bilans, et le chiffre ne les touche jamais
+function placer(f,w){var tr=f.querySelector('.otrio'),bc=w.querySelector('.jb.c'),bp=w.querySelector('.jb.p'),ch=w.querySelector('.chiffres');
+ if(!tr){if(bc)bc.style.left='';if(bp){bp.style.left='';bp.style.right=''}if(ch)ch.style.transform='';return}
+ function bord(col,droite){if(!col||!col.offsetParent)return null;var t=document.createTreeWalker(col,NodeFilter.SHOW_TEXT),n,m=null,r=document.createRange();
+  while(n=t.nextNode()){if(!n.nodeValue.trim())continue;r.selectNodeContents(n);var b=r.getBoundingClientRect();if(!b.width)continue;m=m==null?(droite?b.right:b.left):(droite?Math.max(m,b.right):Math.min(m,b.left))}return m}
+ var cols=tr.querySelectorAll(':scope>.cols'),wr=w.getBoundingClientRect(),g=bord(cols[0],true),d=bord(cols[1],false);
+ // l'ecran peut etre mis a l'echelle : on convertit les pixels mesures en pixels de mise en page
+ var k=w.offsetWidth?wr.width/w.offsetWidth:1,lb=26*k;
+ var xg=g!=null?g+18*k:wr.left,xd=d!=null?d-18*k-lb:wr.right-lb;
+ if(bc)bc.style.left=Math.round((xg-wr.left)/k)+'px';
+ if(bp){bp.style.right='auto';bp.style.left=Math.round((xd-wr.left)/k)+'px'}
+ if(ch){ch.style.transform='';var cr=ch.getBoundingClientRect(),place=(xd-24*k)-(xg+lb+24*k),
+  sc=cr.width>place&&place>60?place/cr.width:1,tx=((xg+lb+xd)/2-(cr.left+cr.right)/2)/k;
+  // chiffre centre entre les deux barres, et un peu plus petit seulement s'il ne tient pas
+  if(Math.abs(tx)>1||sc<1){ch.style.transformOrigin='50% 50%';ch.style.transform='translateX('+tx.toFixed(1)+'px) scale('+sc.toFixed(3)+')'}}}
 var dern={};
-setInterval(maj,1000);setTimeout(maj,300);
+setInterval(function(){maj();try{var f=document.querySelector('.fond.ongl'),w=document.querySelector('.opan .chiffresw');if(f&&w)placer(f,w)}catch(e){}},1000);setTimeout(maj,300);
 })();
 </script></body></html>
