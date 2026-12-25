@@ -1,7 +1,7 @@
 {
  "web": 62,
- "apk": 64,
- "nom": "2.64",
+ "apk": 66,
+ "nom": "2.66",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -14,10 +14,8 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
-  "Haut des jauges réglé sur la puissance souscrite et la puissance de la production",
-  "Abonnement production compté dans la facture",
-  "Mesures du compteur envoyées toutes les 3 secondes quand le module le permet",
-  "Tension et lecture du compteur améliorées sans refaire la configuration"
+  "Alerte automatique à l'installateur en cas de coupure des mesures ou de redémarrage forcé",
+  "Jumelage par Internet facilité"
  ],
  "hachages": {
   "index.html": "6233c0376044aacea81dbe50851c0a1066a6258f10efcdaf1cfd44e38e3a1c54",
@@ -29,5 +27,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEUCIG91PCWIjUJbW0krNj/tq+UAC2GbQXMHnBO7Gy9ylkBnAiEAtnNs9PnStImGCM7KCh2bBeR3LTMmGTo+vp82mLBSmk4="
+ "signature": "MEQCIGy9wYggYpfw2JHRZrdkMaGs4xCkiHOOfJrH1dH60xdGAiA8rCVXS9pDRvcat775/0Hx5ZD8eaeZuDIhGNqNAfZ+1Q=="
 }
