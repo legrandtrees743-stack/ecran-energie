@@ -321,10 +321,10 @@ body.endemo .page{padding-bottom:60px}
 .apmq,.apbl{display:flex;align-items:center;gap:14px;background:#0F1014;border:1px solid #2A2D35;border-radius:16px;padding:14px 16px}.apbl.apcol{flex-direction:column;align-items:stretch}.apbh{display:flex;align-items:center;gap:14px}
 .apmq .otn small,.apbl .otn small{display:block;color:#8A90A0;font-size:15px}.apact{background:#2B2410;color:#F0C46E;border-radius:10px;padding:6px 10px;font-size:15px;white-space:nowrap}.apokk{color:#2FBF71}.apchev{color:#5A606C}
 .apinfo{background:#13301F;border:1px solid #1F5A36;color:#7DD3A8;border-radius:16px;padding:16px;line-height:1.5}
-.aprad{position:relative;width:min(560px,82%);aspect-ratio:1;margin:10px auto 0}.apcer{position:absolute;border-radius:50%;border:1px solid #23262D}
-.apon1{position:absolute;inset:0;border-radius:50%;border:2px solid #2FBF71;opacity:0;animation:aponde 3s linear infinite}.apon1.b{animation-delay:1s}.apon1.c{animation-delay:2s}
+.aprad{position:relative;width:82%;max-width:560px;margin:10px auto 0}.aprad:before{content:"";display:block;padding-top:100%}.apcer{position:absolute;border-radius:50%;border:1px solid #23262D}
+.apon1{position:absolute;top:0;right:0;bottom:0;left:0;border-radius:50%;border:2px solid #2FBF71;opacity:0;animation:aponde 3s linear infinite}.apon1.b{animation-delay:1s}.apon1.c{animation-delay:2s}
 @keyframes aponde{0%{transform:scale(.1);opacity:.8}100%{transform:scale(1);opacity:0}}
-.apbal{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(47,191,113,.22),rgba(47,191,113,0) 70deg,transparent 360deg);animation:aptour 3.2s linear infinite}
+.apbal{position:absolute;top:0;right:0;bottom:0;left:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(47,191,113,.22),rgba(47,191,113,0) 70deg,transparent 360deg);animation:aptour 3.2s linear infinite}
 .aprad.fini .apbal,.aprad.fini .apon1{animation-play-state:paused;opacity:0}@keyframes aptour{to{transform:rotate(360deg)}}
 .apctr{position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px;border-radius:50%;background:#13301F;border:2px solid #2FBF71;color:#7DD3A8;display:flex;align-items:center;justify-content:center}
 .apblip{position:absolute;width:130px;margin:-34px 0 0 -65px;display:flex;flex-direction:column;align-items:center;gap:6px;animation:appop .5s cubic-bezier(.3,1.6,.5,1) both}
@@ -347,7 +347,7 @@ body.endemo .page{padding-bottom:60px}
 .apcoche .otn small{display:block;color:#8A90A0;font-size:14px}
 .apcb{width:28px;height:28px;border-radius:8px;border:2px solid #3A3E48;display:flex;align-items:center;justify-content:center;flex:none;color:#1A1405}.apcb.rond{border-radius:50%}.apcoche.on .apcb{background:#F0B44F;border-color:#F0B44F}
 .apgc{display:grid;grid-template-columns:1fr 1fr;gap:12px}.apco{display:flex;flex-direction:column;gap:6px;background:#0F1014;border:1px solid #2A2D35;border-radius:16px;padding:16px;color:#F0B44F}.apco b{color:#E8EAED;font-size:20px}.apco small{color:#8A90A0;font-size:15px}
-.apvue>*{flex:none}.apduo{display:flex;gap:12px}.apduo .aplab{flex:1}
+.apvue>*{flex:none}.apetapes{display:flex;flex-direction:column;gap:10px}.apetape{display:flex;align-items:flex-start;gap:14px;background:#0F1014;border:1px solid #2A2D35;border-radius:14px;padding:14px;line-height:1.4}.apduo{display:flex;gap:12px}.apduo .aplab{flex:1}
 </style></head><body>
 
 <div id="install"></div>
@@ -908,13 +908,13 @@ function chargementMaison(){badgeMaison();var a=maisonAct(),o=document.getElemen
 setInterval(function(){chargementMaison();if(menuMaisons&&!ajoutMaison&&!document.querySelector('#mpan .mboite .mt'))dessinerMaisons()},1000);
 (function(){var st=document.createElement('style');st.textContent=
  '#mbadge{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:8px;background:#13301F;border:1px solid #1F5A36;color:#7DD3A8;border-radius:22px;padding:8px 18px;font:600 18px Inter,sans-serif}.bcoin.mact{background:#13301F;border-color:#1F5A36;color:#7DD3A8}.bcoin{color:#9AA0AA}'
-+'#mpan{position:fixed;inset:0;z-index:80}.mfond{position:absolute;inset:0;background:rgba(0,0,0,.45)}'
++'#mpan{position:fixed;top:0;right:0;bottom:0;left:0;z-index:80}.mfond{position:absolute;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.45)}'
 +'.mboite{position:absolute;top:96px;right:22px;width:min(560px,92vw);max-height:80vh;overflow:auto;background:#16181D;border:1px solid #2A2D35;border-radius:24px;padding:10px;font-family:Inter,sans-serif;color:#E8EAED}'
 +'.mligne{display:flex;align-items:center;gap:14px;padding:16px;border-radius:16px;font-size:20px}.mligne.on{background:#232733}.mdot{width:12px;height:12px;border-radius:6px;flex:none}'
 +'.mn{flex:1;display:flex;flex-direction:column}.mn small,.mv small{font-size:14px;color:#8A90A0}.mv{display:flex;align-items:baseline;gap:10px}.mv b{color:#F0524F;font:600 24px Rajdhani,Inter,sans-serif}.mv small{color:#2FBF71}'
 +'.mopt{background:none;border:0;color:#9AA0AA;font-size:26px;width:44px;height:44px}.mplus{color:#9AA0AA}.majout,.mt{padding:8px 10px}.mt{font-size:20px;font-weight:600}'
 +'.mlab{display:flex;flex-direction:column;gap:8px;font-size:15px;color:#C9CDD4;margin:10px 0}.mcase{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:17px;margin:12px 0}.mcase input{width:24px;height:24px}.mcase small{flex-basis:100%;font-size:13px;color:#8A90A0;padding-left:34px}.merr{color:#F0524F;font-size:15px;min-height:20px}'
-+'#mchg{position:fixed;inset:0;z-index:70;background:#0B0C0F;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Inter,sans-serif;color:#E8EAED}'
++'#mchg{position:fixed;top:0;right:0;bottom:0;left:0;z-index:70;background:#0B0C0F;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Inter,sans-serif;color:#E8EAED}'
 +'.mmai{width:150px;height:150px;overflow:visible}.mtrace{filter:drop-shadow(0 0 5px #2FBF71)}.mbar{display:flex;gap:26px;align-items:flex-end;height:120px}.mbar span{width:28px;height:120px;border-radius:14px;transform-origin:50% 100%;animation:mbar 1.1s ease-in-out infinite}.mbar .r{background:#F0524F}.mbar .v{background:#2FBF71;animation-delay:.35s}'
 +'@keyframes mbar{0%,100%{transform:scaleY(.2)}50%{transform:scaleY(1)}}.mcn{font-size:30px;font-weight:600;margin-top:26px}.mcs{font-size:18px;color:#8A90A0;margin-top:6px}';
  document.head.appendChild(st)})();
@@ -1354,14 +1354,23 @@ function apDessiner(){var e=document.getElementById('pg-ch');if(!e)return;clearI
  if(v==='liste'){pageChauffage();return}
  if(v==='ajout'){h+=apRetour('liste','Ajouter un appareil')+'<div class="apscan" onclick="apRadar(\'\')"><span class="apson">'+ic('radar',30)+'</span><span><b>Rechercher autour</b><small>trouve les appareils du réseau</small></span></div><div class="osous"><span>Ou choisir la marque</span></div>';
   AP_MARQUES.forEach(function(m){h+='<div class="apmq" onclick="apMarque(\''+m[0]+'\')"><span class="otn"><b>'+m[1]+'</b><small>'+m[2]+'</small></span>'+(m[3]?'<span class="apact">'+m[3]+'</span>':'<span class="apokk">'+ic('ok',22)+'</span>')+'<span class="apchev">'+ic('ch',20)+'</span></div>'})}
+ else if(v==='marque')h+=apVueMarque();
  else if(v==='tuya'){h+=apRetour('ajout','Tuya · Smart Life')+'<div class="apinfo">'+ic('ok',22)+' Les appareils de votre compte Smart Life s\'affichent tout seuls sur la page Appareils, avec les codes du début. Pour en ajouter un, ajoutez-le dans l\'appli Smart Life : il apparaîtra ici quelques minutes plus tard.</div>'}
- else if(v==='radar'){h+=apRetour('ajout',AP.filtre?apNomMarque(AP.filtre):'Recherche autour')+'<div class="aprad" id="aprad"><div class="apcer" style="inset:0"></div><div class="apcer" style="inset:16%"></div><div class="apcer" style="inset:32%"></div><div class="apbal"></div><div class="apon1"></div><div class="apon1 b"></div><div class="apon1 c"></div><div class="apctr">'+ic('radar',30)+'</div></div><div class="apnb" id="apnb">recherche…</div>'
+ else if(v==='radar'){h+=apRetour(AP.filtre?'marque':'ajout',AP.filtre?apNomMarque(AP.filtre):'Recherche autour')+'<div class="aprad" id="aprad"><div class="apcer" style="top:0;right:0;bottom:0;left:0"></div><div class="apcer" style="top:16%;right:16%;bottom:16%;left:16%"></div><div class="apcer" style="top:32%;right:32%;bottom:32%;left:32%"></div><div class="apbal"></div><div class="apon1"></div><div class="apon1 b"></div><div class="apon1 c"></div><div class="apctr">'+ic('radar',30)+'</div></div><div class="apnb" id="apnb">recherche…</div>'
   +(AP.filtre==='camera'||AP.filtre==='shelly'?'<button class="aplien" onclick="apManuel()">Ajouter par son adresse</button>':'')+'<div class="apfiche" id="apfiche"></div>'}
  else if(v==='manuel'){h+=apRetour('radar','Ajouter par son adresse')+'<label class="aplab">Adresse IP<input id="apip" inputmode="decimal" placeholder="192.168.1.50"></label>'+(AP.filtre==='camera'?'<label class="aplab">Nom<input id="apnm" placeholder="Caméra entrée"></label><label class="aplab">Identifiant de la caméra<input id="apus"></label><label class="aplab">Mot de passe de la caméra<input id="apmd" type="password"></label>':'')+'<div class="aperr" id="aperr"></div><button class="btn" onclick="apManuelOk()">Ajouter</button>'}
  else if(v==='prog')h+=apVueProg();else if(v==='progAp')h+=apVueProgAp();else if(v==='progCond')h+=apVueProgCond();else if(v==='progReg')h+=apVueProgReg();
  e.innerHTML=h+'</div>';if(v==='radar')apRadarSuivre()}
 function apNomMarque(k){for(var i=0;i<AP_MARQUES.length;i++)if(AP_MARQUES[i][0]===k)return AP_MARQUES[i][1];return k}
-function apMarque(k){if(k==='tuya')apAller('tuya');else apRadar(k)}
+function apMarque(k){if(k==='tuya')apAller('tuya');else{AP.filtre=k;apAller('marque')}}
+var AP_ETAPES={shelly:['Branchez le Shelly et connectez-le au même Wi-Fi que la tablette (appli Shelly › Wi-Fi).','S\'il est protégé par un mot de passe, la tablette vous le demandera une fois trouvé.','Touchez « Lancer la recherche ».'],
+ hue:['Le pont Hue doit être branché et relié à la box par son câble réseau.','Touchez « Lancer la recherche ».','Quand la tablette le demande, appuyez sur le bouton rond au centre du pont.'],
+ camera:['Dans l\'appli Tapo : touchez la caméra › Paramètres › Paramètres avancés › Compte de la caméra.','Créez un identifiant et un mot de passe pour la caméra, puis entrez-les ci-dessous.','Touchez « Lancer la recherche » : la tablette trouve la caméra toute seule.']};
+function apVueMarque(){var k=AP.filtre,h=apRetour('ajout',apNomMarque(k))+'<div class="osous"><span>À faire</span></div><div class="apetapes">';
+ (AP_ETAPES[k]||[]).forEach(function(t,i){h+='<div class="apetape"><span class="apn">'+(i+1)+'</span><span>'+esc(t)+'</span></div>'});h+='</div>';
+ if(k==='camera')h+='<label class="aplab">Identifiant de la caméra<input id="apus" value="'+esc(AP.camU||'')+'"></label><label class="aplab">Mot de passe de la caméra<input id="apmd" type="password" value="'+esc(AP.camP||'')+'"></label>';
+ return h+'<div class="aperr" id="aperr" aria-live="polite"></div><button class="btn" onclick="apMarqueOk()">Lancer la recherche</button>'}
+function apMarqueOk(){if(AP.filtre==='camera'){if(!apVal('apus')||!apVal('apmd')){document.getElementById('aperr').textContent='Entrez l\'identifiant et le mot de passe de la caméra.';return}AP.camU=apVal('apus');AP.camP=apVal('apmd')}apRadar(AP.filtre)}
 // --- radar
 function apRadar(f){AP.filtre=f;AP.vus={};AP.fiche=null;if(R.apRechercher)R.apRechercher();apAller('radar')}
 function apRadarSuivre(){var n=0;function tour(){if(AP.vue!=='radar'){clearInterval(AP.poll);return}var r=apJ(R.apRecherche,'{"fini":true,"liste":[]}'),rad=document.getElementById('aprad');if(!rad)return;
@@ -1373,7 +1382,7 @@ function apRadarSuivre(){var n=0;function tour(){if(AP.vue!=='radar'){clearInter
  AP.poll=setInterval(tour,700);tour()}
 function apFiche(x){toucheT=Date.now();AP.fiche=x;var f=document.getElementById('apfiche');if(!f)return;var h='<button class="apx" aria-label="Fermer" onclick="apFicheFermer()">'+ic('x',22)+'</button><div class="apfh"><span class="aplo '+(x.compatible?'ok':'ko')+'">'+ic(x.icone==='video'?'video':x.icone==='bulb'?'lampe':x.icone==='toggle-right'?'prise':'inconnu',26)+'</span><span><b>'+esc(x.nom)+'</b><small>'+esc(x.modele||'')+' · '+esc(x.ip)+'</small></span></div>'
  +'<div class="apli"><small>Compatible</small><span class="'+(x.compatible?'apon':'')+'">'+(x.compatible?'oui, la tablette peut le piloter':'non')+'</span></div><div class="apli"><small>Technologie</small>'+esc(x.techno)+'</div><div class="apli"><small>Ce qu\'il faut pour y accéder</small>'+esc(x.action||'rien')+'</div>';
- if(x.compatible){if(x.marque==='camera')h+='<label class="aplab">Identifiant de la caméra<input id="apus"></label><label class="aplab">Mot de passe de la caméra<input id="apmd" type="password"></label><small class="apaide">Sur une Tapo : appli Tapo › la caméra › Paramètres avancés › Compte de la caméra.</small>';
+ if(x.compatible){if(x.marque==='camera')h+='<label class="aplab">Identifiant de la caméra<input id="apus" value="'+esc(AP.camU||'')+'"></label><label class="aplab">Mot de passe de la caméra<input id="apmd" type="password" value="'+esc(AP.camP||'')+'"></label><small class="apaide">Sur une Tapo : appli Tapo › la caméra › Paramètres avancés › Compte de la caméra.</small>';
   if(x.marque==='hue')h+='<small class="apaide">Appuyez sur le bouton rond au centre du pont Hue, puis touchez « Ajouter » dans les 30 secondes.</small>';
   h+='<div id="apmdz"></div><div class="aperr" id="aperr" aria-live="polite"></div><button class="btn" id="apok" onclick="apAjouter()">Ajouter cet appareil</button>'}
  f.innerHTML=h;f.classList.add('vu')}
@@ -1701,7 +1710,7 @@ function repeindre(){try{if(R.repeindre)R.repeindre()}catch(e){}var b=document.b
 (function(){
 var L={type:'j',dec:0,o:null,sel:null,a0:null},MO=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 var st=document.createElement('style');st.textContent=
- '#loupe{position:fixed;inset:0;background:#000;z-index:9000;display:none;font-family:Inter,sans-serif;color:#F2F3F5}'
+ '#loupe{position:fixed;top:0;right:0;bottom:0;left:0;background:#000;z-index:9000;display:none;font-family:Inter,sans-serif;color:#F2F3F5}'
 +'#loupe.ouv{display:block}#lpb{position:absolute;left:0;top:0;transform-origin:0 0;padding:14px 18px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px}'
 +'#lpb .lh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#lpb button{font:600 16px Inter,sans-serif;color:#F2F3F5;background:#16181D;border:1px solid #3A3E48;border-radius:999px;padding:8px 16px;cursor:pointer}'
 +'#lpb button.on{background:#F2F3F5;color:#0B0C0F;border-color:#F2F3F5}#lpb .lnav{display:flex;align-items:center;gap:8px;margin-left:auto}#lpb .lper{font:600 18px Inter,sans-serif;min-width:170px;text-align:center}'
