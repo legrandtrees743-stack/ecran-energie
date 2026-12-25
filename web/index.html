@@ -282,6 +282,10 @@ body.endemo .page{padding-bottom:60px}
 .clair .opan .sep{background:#3C414B}
 .orang{display:flex;gap:14px;align-items:stretch}
 .ocartes.ocol{flex-direction:column;width:300px;flex:none}
+/* rangee batterie | interieur | facture : largeurs reparties, plus de vide dans la facture */
+.ocartes.avecth .obatc{flex:1.15 1 0!important;padding:12px 16px}.ocartes.avecth .othc{flex:.9 1 0!important;padding:12px 14px}
+.ocartes.avecth .ofact{flex:1.75 1 0!important;justify-content:space-around;align-items:center;padding:12px 16px}.ocartes.avecth .ofact .ofj{flex:none}
+.ocartes.avecth .obat{justify-content:center;flex:1}
 .orang .ocourbe{flex:1;min-width:0}
 .clair .ocourbe{background:#30343D;border:1px solid #3C414B;border-radius:18px;padding:12px 16px 6px}
 .otrio{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
@@ -1138,7 +1142,7 @@ function construireOnglets(s,centre,cols,c1,c2){
   var thC=vertical&&!!s.capteurOn&&(s.temp!=null||s.hum!=null);   // seulement a la verticale
   var cartes=(s.batOn||facture||thC)?'<div class="ocartes'+(thC?' avecth':'')+'">'+(s.batOn?'<div class="ocarte obatc"><div class="olbl">batterie</div><div id="batz" class="obat"></div></div>':'')
      +(thC?'<div class="ocarte othc"><div class="olbl">intérieur</div><div class="oth"><span id="otc">-</span><span id="ohc"></span></div></div>':'')
-     +(facture?'<div class="ocarte" style="flex-direction:row;align-items:stretch;gap:12px"><div style="display:flex;flex-direction:column;gap:4px"><div class="olbl">facture du mois</div><div class="ofv" id="fe">-</div></div>'+(avecHc?'<div class="ofj"><span class="ofjl">aujourd\'hui</span><span class="hp" id="fjp">-</span><span class="hc" id="fjc">-</span></div>':'')+'</div>':'')+'</div>':'';
+     +(facture?'<div class="ocarte ofact" style="flex-direction:row;align-items:stretch;gap:12px"><div style="display:flex;flex-direction:column;gap:4px"><div class="olbl">facture du mois</div><div class="ofv" id="fe">-</div></div>'+(avecHc?'<div class="ofj"><span class="ofjl">aujourd\'hui</span><span class="hp" id="fjp">-</span><span class="hc" id="fjc">-</span></div>':'')+'</div>':'')+'</div>':'';
   var badge=avecHc?'<div class="ligtarif" id="lt"><div class="tarif" id="tf"></div><div class="infohc" id="ih"></div></div>':'';
   var courbe='<div class="obloc ocourbe"><div class="ogt"><span>aujourd\'hui</span><span><b style="color:#F0524F">— conso</b>'+(s.prod>=0?'  <b style="color:#2FBF71">— production</b>':'')+'</span></div><div id="gj" class="og"></div></div>';
   if(!vertical){   // à l'horizontale : cartes et courbe en haut, puis heures pleines | consommation | heures creuses
