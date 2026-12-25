@@ -1,7 +1,7 @@
 {
  "web": 66,
- "apk": 53,
- "nom": "2.53",
+ "apk": 66,
+ "nom": "2.66",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -14,7 +14,9 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
-  "La taxe par kWh s'applique aussi à l'énergie reprise de la batterie virtuelle"
+  "Compatibilité avec les modules Tuya récents (protocole 3.5)",
+  "Connexion à Tuya plus fiable",
+  "Jumelage par Internet facilité"
  ],
  "hachages": {
   "index.html": "e61e83822ba746626decdfead3393d165cc6b8e67ddd6c0c1bba48fa61a4b560",
@@ -26,5 +28,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEYCIQC40vX0A95muD1VmVltM0TZT5g8VVRqoeQB8W0e1KuV8wIhALNGGhm4TyLfATShYy8lFzeSUoVXfnOn2FlbYOybQXex"
+ "signature": "MEUCIB2vHQxIeekUcMcmW1EPa3RfVFfoHvZZP7SWkbDriuTvAiEA+93qKDzCEl93HtKO+Z9ZwwQD0ISPA6U+kvPIkgNUvqg="
 }
