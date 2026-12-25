@@ -1,5 +1,5 @@
 {
- "web": 70,
+ "web": 71,
  "apk": 67,
  "nom": "2.67",
  "apkFichier": "ecran-energie.apk",
@@ -14,11 +14,12 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
+  "Nouveau chargement des maisons : une maison qui se trace",
   "Cartes batterie, intérieur et facture mieux réparties",
-  "Nouvelle barre d'onglets en bas : logos seuls, la ligne se creuse sous l'onglet choisi"
+  "Nouvelle barre d'onglets en bas"
  ],
  "hachages": {
-  "index.html": "979c5516518646ce368c7530cd0c3251de326516f23a048259faeec09b142d1b",
+  "index.html": "567b5fac9cf5eeebce98d4a8f85c2a01f8ce2d3d44549a62dcb77b2592558ef9",
   "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
   "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
   "inter700.woff2": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
@@ -27,5 +28,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEYCIQDc6gl7yk476AGfVr0/+vul8dmuqql7XTvojUE2Sy11kwIhAJOHYvSKIxVxCJFOQ/ghUcTh6GFpVuOlFSEIBOR6Zja3"
+ "signature": "MEQCIDMeg8KyzEi008QG3gTW7RuNqZQ/a4rtT1DtOYOjxvITAiB/POUmfSd+kczOorWMs5qoCDsULrzuKjog4JlzI1Xs7w=="
 }

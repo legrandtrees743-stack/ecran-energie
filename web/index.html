@@ -852,12 +852,19 @@ function badgeMaison(){var a=maisonAct(),g=document.getElementById('mbadge'),m=a
   if(!m){if(g)g.remove();return}
   if(!g){g=document.createElement('div');g.id='mbadge';g.onclick=ouvrirMaisons;document.body.appendChild(g)}
   var t=ICO_MAISON.replace('width="28" height="28"','width="20" height="20"')+esc(m.nom)+(m.frais?'':' · connexion…');if(g.dataset.t!==t){g.innerHTML=t;g.dataset.t=t}}
+// chargement : une maison qui se trace, le trait s'allonge et se raccourcit sans jamais se refermer
+var mTraceT0=0,mTraceAnim=0;
+function tracerMaison(){var p=document.querySelector('#mchg .mtrace');if(!p){mTraceAnim=0;return}var L=p.getTotalLength();if(!mTraceT0)mTraceT0=performance.now();
+  var s=(performance.now()-mTraceT0)/1000,k=(Math.sin(s*2.4)+1)/2,lg=L*(0.12+0.68*k),off=(s*0.42%1)*L+L*0.34*(1-Math.cos(s*2.4))/2;
+  p.style.strokeDasharray=lg+' '+(L-lg);p.style.strokeDashoffset=-off;mTraceAnim=requestAnimationFrame(tracerMaison)}
 function chargementMaison(){badgeMaison();var a=maisonAct(),o=document.getElementById('mchg');
   var s=null;try{s=a?etat():null}catch(e){}
   if(!a||!s||!s.chargement){if(o)o.remove();return}
   if(!o){o=document.createElement('div');o.id='mchg';document.body.appendChild(o)}
-  o.innerHTML='<div class="mbar"><span class="r"></span><span class="v"></span></div><div class="mcn">'+esc(s.maison||'')+'</div><div class="mcs">récupération des valeurs…</div>'
-    +'<button class="btn2" style="margin-top:28px;width:auto;padding:0 26px" onclick="choisirMaison(\'\')">Revenir à '+esc(nomChezMoi())+'</button>'}
+  var hm='<svg class="mmai" viewBox="-2 -2 28 28" aria-hidden="true"><path d="M12 3 L22 11.5 L19 11.5 L19 21 L5 21 L5 11.5 L2 11.5 Z" fill="none" stroke="#23262D" stroke-width="1.6" stroke-linejoin="round"/><path class="mtrace" style="stroke-dasharray:0 999" d="M12 3 L22 11.5 L19 11.5 L19 21 L5 21 L5 11.5 L2 11.5 Z" fill="none" stroke="#2FBF71" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="mcn">'+esc(s.maison||'')+'</div><div class="mcs">récupération des valeurs…</div>'
+    +'<button class="btn2" style="margin-top:28px;width:auto;padding:0 26px" onclick="choisirMaison(\'\')">Revenir à '+esc(nomChezMoi())+'</button>';
+  if(o.dataset.h!==hm){o.dataset.h=hm;o.innerHTML=hm}
+  if(!mTraceAnim)mTraceAnim=requestAnimationFrame(tracerMaison)}
 setInterval(function(){chargementMaison();if(menuMaisons&&!ajoutMaison&&!document.querySelector('#mpan .mboite .mt'))dessinerMaisons()},1000);
 (function(){var st=document.createElement('style');st.textContent=
  '#mbadge{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:8px;background:#13301F;border:1px solid #1F5A36;color:#7DD3A8;border-radius:22px;padding:8px 18px;font:600 18px Inter,sans-serif}.bcoin.mact{background:#13301F;border-color:#1F5A36;color:#7DD3A8}.bcoin{color:#9AA0AA}'
@@ -868,7 +875,7 @@ setInterval(function(){chargementMaison();if(menuMaisons&&!ajoutMaison&&!documen
 +'.mopt{background:none;border:0;color:#9AA0AA;font-size:26px;width:44px;height:44px}.mplus{color:#9AA0AA}.majout,.mt{padding:8px 10px}.mt{font-size:20px;font-weight:600}'
 +'.mlab{display:flex;flex-direction:column;gap:8px;font-size:15px;color:#C9CDD4;margin:10px 0}.mcase{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:17px;margin:12px 0}.mcase input{width:24px;height:24px}.mcase small{flex-basis:100%;font-size:13px;color:#8A90A0;padding-left:34px}.merr{color:#F0524F;font-size:15px;min-height:20px}'
 +'#mchg{position:fixed;inset:0;z-index:70;background:#0B0C0F;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Inter,sans-serif;color:#E8EAED}'
-+'.mbar{display:flex;gap:26px;align-items:flex-end;height:120px}.mbar span{width:28px;height:120px;border-radius:14px;transform-origin:50% 100%;animation:mbar 1.1s ease-in-out infinite}.mbar .r{background:#F0524F}.mbar .v{background:#2FBF71;animation-delay:.35s}'
++'.mmai{width:150px;height:150px;overflow:visible}.mtrace{filter:drop-shadow(0 0 5px #2FBF71)}.mbar{display:flex;gap:26px;align-items:flex-end;height:120px}.mbar span{width:28px;height:120px;border-radius:14px;transform-origin:50% 100%;animation:mbar 1.1s ease-in-out infinite}.mbar .r{background:#F0524F}.mbar .v{background:#2FBF71;animation-delay:.35s}'
 +'@keyframes mbar{0%,100%{transform:scaleY(.2)}50%{transform:scaleY(1)}}.mcn{font-size:30px;font-weight:600;margin-top:26px}.mcs{font-size:18px;color:#8A90A0;margin-top:6px}';
  document.head.appendChild(st)})();
 
