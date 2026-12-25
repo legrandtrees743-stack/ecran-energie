@@ -347,7 +347,7 @@ body.endemo .page{padding-bottom:60px}
 .apcoche .otn small{display:block;color:#8A90A0;font-size:14px}
 .apcb{width:28px;height:28px;border-radius:8px;border:2px solid #3A3E48;display:flex;align-items:center;justify-content:center;flex:none;color:#1A1405}.apcb.rond{border-radius:50%}.apcoche.on .apcb{background:#F0B44F;border-color:#F0B44F}
 .apgc{display:grid;grid-template-columns:1fr 1fr;gap:12px}.apco{display:flex;flex-direction:column;gap:6px;background:#0F1014;border:1px solid #2A2D35;border-radius:16px;padding:16px;color:#F0B44F}.apco b{color:#E8EAED;font-size:20px}.apco small{color:#8A90A0;font-size:15px}
-.apvue>*{flex:none}.apetapes{display:flex;flex-direction:column;gap:10px}.apetape{display:flex;align-items:flex-start;gap:14px;background:#0F1014;border:1px solid #2A2D35;border-radius:14px;padding:14px;line-height:1.4}.apduo{display:flex;gap:12px}.apduo .aplab{flex:1}
+.apvue>*{flex:none}.apval{font:700 24px 'Oxanium',sans-serif;margin-left:auto}.apetapes{display:flex;flex-direction:column;gap:10px}.apetape{display:flex;align-items:flex-start;gap:14px;background:#0F1014;border:1px solid #2A2D35;border-radius:14px;padding:14px;line-height:1.4}.apduo{display:flex;gap:12px}.apduo .aplab{flex:1}
 </style></head><body>
 
 <div id="install"></div>
@@ -1297,9 +1297,9 @@ function tuileModule(m){var st=m.st||{},k='pg',val='',sous=m.en?'en ligne':'hors
   return '<div class="otuile'+(m.en?'':' off')+'">'+ologo(k,40,22)+'<span class="otn"><b>'+esc(m.nom)+'</b><small'+(m.en?'':' class="ko"')+'>'+sous+'</small></span><span class="otv">'+(m.en?val:'—')+'</span></div>'}
 // ======================= PAGE APPAREILS (Sablonniere) : appareils, ajout, programmes =======================
 var AP={vue:'liste',filtre:'',vus:{},fiche:null,prog:null,cond:null,ci:-1,poll:0,msg:''};
-function apJ(f,d){try{return JSON.parse(f()||d)}catch(e){return JSON.parse(d)}}
-function apAutres(){return R.apAutres?apJ(R.apAutres,'[]'):[]}
-function apProgs(){return R.progListe?apJ(R.progListe,'[]'):[]}
+function apJ(n,d){try{return JSON.parse(R[n]()||d)}catch(e){return JSON.parse(d)}}
+function apAutres(){return R.apAutres?apJ('apAutres','[]'):[]}
+function apProgs(){return R.progListe?apJ('progListe','[]'):[]}
 function apReset(){AP.vue='liste';AP.fiche=null;clearInterval(AP.poll);var m=document.getElementById('apmenu');if(m)m.remove()}
 function apAller(v){AP.vue=v;toucheT=Date.now();apDessiner()}
 function ic(n,c){var P={plus:'M12 5v14M5 12h14',fl:'M15 6l-6 6 6 6',ch:'M9 6l6 6-6 6',x:'M6 6l12 12M18 6L6 18',ok:'M5 12l5 5 9-10',radar:'M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M12 3a9 9 0 1 0 9 9M12 7a5 5 0 1 0 5 5',
@@ -1310,8 +1310,9 @@ function ic(n,c){var P={plus:'M12 5v14M5 12h14',fl:'M15 6l-6 6 6 6',ch:'M9 6l6 6
 // --- noms des appareils pilotables (Tuya du compte + appareils ajoutes)
 function apPilotables(){var r=[];mods().forEach(function(m){if(estMeteo(m))return;var st=m.st||{};if(stv(st,['switch','switch_1','switch_led'])==null&&stv(st,['temp_set'])==null)return;r.push({id:'tuya:'+m.id,nom:m.nom,g:estRad(m)?'Radiateurs':estEau(m)?'Eau chaude':'Autres appareils',cons:stv(st,['temp_set'])!=null})});
  apAutres().forEach(function(a){r.push({id:a.id,nom:a.nom,g:'Autres appareils',cons:false})});return r}
-function apSondes(){var r=[{id:'int',nom:'Intérieur',sous:'capteur de la maison'}];mods().forEach(function(m){var st=m.st||{};if(estMeteo(m))return;if(stv(st,['temp_current','va_temperature','temp_value'])!=null)r.push({id:'tuya:'+m.id,nom:m.nom,sous:m.en?'sonde':'hors ligne'})});
- apAutres().forEach(function(a){if(a.t!=null)r.push({id:a.id,nom:a.nom,sous:'sonde'})});return r}
+function apTempTuya(m){var st=m.st||{};return estRad(m)?temp(stv(st,['temp_current','va_temperature']),50):temp(stv(st,['va_temperature','temp_current','temp_value']),100)}
+function apSondes(){var s=etat(),ti=s.capteurOn&&s.temp!=null?+s.temp:null,r=[{id:'int',nom:'Intérieur',sous:'capteur de la maison',v:ti}];mods().forEach(function(m){if(estMeteo(m))return;var v=apTempTuya(m);if(v==null)return;r.push({id:'tuya:'+m.id,nom:m.nom,sous:m.en?'sonde':'hors ligne',v:m.en?v:null})});
+ apAutres().forEach(function(a){if(a.t!=null)r.push({id:a.id,nom:a.nom,sous:'sonde',v:a.en===false?null:a.t})});return r}
 function apNom(id){var l=apPilotables().concat(apSondes());for(var i=0;i<l.length;i++)if(l[i].id===id)return l[i].nom;return '?'}
 // --- phrase en clair
 function apCondTxt(c,court){if(c.type==='surplus')return (court?'surplus > ':'le surplus dépasse ')+f0.format(c.seuil)+' W'+(court?'':' pendant '+c.duree+' min');
@@ -1373,7 +1374,7 @@ function apVueMarque(){var k=AP.filtre,h=apRetour('ajout',apNomMarque(k))+'<div 
 function apMarqueOk(){if(AP.filtre==='camera'){if(!apVal('apus')||!apVal('apmd')){document.getElementById('aperr').textContent='Entrez l\'identifiant et le mot de passe de la caméra.';return}AP.camU=apVal('apus');AP.camP=apVal('apmd')}apRadar(AP.filtre)}
 // --- radar
 function apRadar(f){AP.filtre=f;AP.vus={};AP.fiche=null;if(R.apRechercher)R.apRechercher();apAller('radar')}
-function apRadarSuivre(){var n=0;function tour(){if(AP.vue!=='radar'){clearInterval(AP.poll);return}var r=apJ(R.apRecherche,'{"fini":true,"liste":[]}'),rad=document.getElementById('aprad');if(!rad)return;
+function apRadarSuivre(){var n=0;function tour(){if(AP.vue!=='radar'){clearInterval(AP.poll);return}var r=apJ('apRecherche','{"fini":true,"liste":[]}'),rad=document.getElementById('aprad');if(!rad)return;
   var l=r.liste.filter(function(x){return !AP.filtre||x.marque===AP.filtre});
   l.forEach(function(x){if(AP.vus[x.ip])return;var i=Object.keys(AP.vus).length;AP.vus[x.ip]=x;var a=i*2.4+.6,rr=30+((i*17)%14),d=document.createElement('div');d.className='apblip '+(x.compatible?'ok':'ko');d.style.left=(50+rr*Math.cos(a))+'%';d.style.top=(50+rr*Math.sin(a))+'%';
    d.innerHTML='<span class="aplo">'+ic(x.icone==='video'?'video':x.icone==='bulb'?'lampe':x.icone==='toggle-right'?'prise':'inconnu',26)+'</span><span class="apbn">'+esc(x.nom)+'</span>';d.onclick=function(){apFiche(x)};rad.appendChild(d)});
@@ -1422,12 +1423,13 @@ function apVueProgAp(){var p=AP.prog,h=apRetour('prog','Appareils concernés'),g
 function apCocher(id){var a=AP.prog.appareils,i=a.indexOf(id);if(i>=0)a.splice(i,1);else a.push(id);apDessiner()}
 var AP_CONDS=[['horaire','horloge','Plage horaire','heures et jours'],['surplus','soleil','Surplus solaire','quand on produit trop'],['hc','lune','Heures creuses','pendant les HC'],['temp','thermo','Température','intérieur ou une sonde']];
 function apVueProgCond(){var h=apRetour('prog','Condition')+'<div class="apgc">';AP_CONDS.forEach(function(c){h+='<div class="apco" onclick="apCondType(\''+c[0]+'\')">'+ic(c[1],28)+'<b>'+c[2]+'</b><small>'+c[3]+'</small></div>'});return h+'</div>'}
-function apCondType(t){AP.cond=t==='surplus'?{type:t,seuil:1500,duree:2}:t==='horaire'?{type:t,de:'12:00',a:'14:00',jours:[1,2,3,4,5,6,7]}:t==='hc'?{type:t}:{type:t,source:'int',sens:'dessous',val:18};apAller('progReg')}
+function apProdMax(){var s=etat();return s.prodMaxW>0?Math.round(s.prodMaxW):4000}
+function apCondType(t){AP.cond=t==='surplus'?{type:t,seuil:Math.min(1500,Math.round(apProdMax()/200)*100),duree:2}:t==='horaire'?{type:t,de:'12:00',a:'14:00',jours:[1,2,3,4,5,6,7]}:t==='hc'?{type:t}:{type:t,source:'int',sens:'dessous',val:18};apAller('progReg')}
 function apVueProgReg(){var c=AP.cond,h=apRetour('prog',{surplus:'Surplus solaire',horaire:'Plage horaire',hc:'Heures creuses',temp:'Température'}[c.type]);
- if(c.type==='surplus')h+='<label class="aplab">Surplus au-dessus de <b id="apv1">'+f0.format(c.seuil)+' W</b><input type="range" min="100" max="6000" step="100" value="'+c.seuil+'" oninput="AP.cond.seuil=+this.value;document.getElementById(\'apv1\').textContent=f0.format(this.value)+\' W\'"></label><label class="aplab">Pendant au moins <b id="apv2">'+c.duree+' min</b><input type="range" min="1" max="15" step="1" value="'+c.duree+'" oninput="AP.cond.duree=+this.value;document.getElementById(\'apv2\').textContent=this.value+\' min\'"></label>';
+ if(c.type==='surplus')h+='<label class="aplab">Surplus au-dessus de <b id="apv1">'+f0.format(c.seuil)+' W</b><input type="range" min="100" max="'+apProdMax()+'" step="100" value="'+Math.min(c.seuil,apProdMax())+'" oninput="AP.cond.seuil=+this.value;document.getElementById(\'apv1\').textContent=f0.format(this.value)+\' W\'"></label><label class="aplab">Pendant au moins <b id="apv2">'+c.duree+' min</b><input type="range" min="1" max="15" step="1" value="'+c.duree+'" oninput="AP.cond.duree=+this.value;document.getElementById(\'apv2\').textContent=this.value+\' min\'"></label>';
  if(c.type==='horaire'){h+='<div class="apduo"><label class="aplab">De<input type="time" value="'+c.de+'" onchange="AP.cond.de=this.value"></label><label class="aplab">À<input type="time" value="'+c.a+'" onchange="AP.cond.a=this.value"></label></div><div class="apseg">';['L','M','M','J','V','S','D'].forEach(function(j,i){h+='<span class="'+(c.jours.indexOf(i+1)>=0?'on':'')+'" onclick="apJour('+(i+1)+')">'+j+'</span>'});h+='</div>'}
  if(c.type==='hc')h+='<div class="apinfo">Pendant toutes les heures creuses, avec les horaires donnés à l\'installation'+(plages(etat()).length?'':' (aucune heure creuse n\'est réglée pour le moment)')+'.</div>';
- if(c.type==='temp'){h+='<div class="osous"><span>Quelle température ?</span></div>';apSondes().forEach(function(s){h+='<div class="apcoche'+(c.source===s.id?' on':'')+'" onclick="AP.cond.source=\''+s.id+'\';apDessiner()"><span class="apcb rond">'+(c.source===s.id?ic('ok',16):'')+'</span><span class="otn"><b>'+esc(s.nom)+'</b><small>'+esc(s.sous)+'</small></span></div>'});
+ if(c.type==='temp'){h+='<div class="osous"><span>Quelle température ?</span></div>';apSondes().forEach(function(s){h+='<div class="apcoche'+(c.source===s.id?' on':'')+'" onclick="AP.cond.source=\''+s.id+'\';apDessiner()"><span class="apcb rond">'+(c.source===s.id?ic('ok',16):'')+'</span><span class="otn"><b>'+esc(s.nom)+'</b><small>'+esc(s.sous)+'</small></span><b class="apval">'+(s.v!=null&&isFinite(s.v)?f1.format(s.v)+'°':'—')+'</b></div>'});
   h+='<div class="apseg"><span class="'+(c.sens!=='dessus'?'on':'')+'" onclick="AP.cond.sens=\'dessous\';apDessiner()">en dessous de</span><span class="'+(c.sens==='dessus'?'on':'')+'" onclick="AP.cond.sens=\'dessus\';apDessiner()">au-dessus de</span></div><label class="aplab">Seuil <b id="apv3">'+c.val+'°</b><input type="range" min="5" max="80" step="1" value="'+c.val+'" oninput="AP.cond.val=+this.value;document.getElementById(\'apv3\').textContent=this.value+\'°\'"></label>'}
  return h+'<div class="aperr" id="aperr" aria-live="polite"></div><button class="btn" onclick="apCondOk()">Valider</button>'}
 function apJour(j){var a=AP.cond.jours,i=a.indexOf(j);if(i>=0)a.splice(i,1);else a.push(j);a.sort();apDessiner()}
