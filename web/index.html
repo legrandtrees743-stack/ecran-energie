@@ -348,6 +348,15 @@ body.endemo .page{padding-bottom:60px}
 .apcb{width:28px;height:28px;border-radius:8px;border:2px solid #3A3E48;display:flex;align-items:center;justify-content:center;flex:none;color:#1A1405}.apcb.rond{border-radius:50%}.apcoche.on .apcb{background:#F0B44F;border-color:#F0B44F}
 .apgc{display:grid;grid-template-columns:1fr 1fr;gap:12px}.apco{display:flex;flex-direction:column;gap:6px;background:#0F1014;border:1px solid #2A2D35;border-radius:16px;padding:16px;color:#F0B44F}.apco b{color:#E8EAED;font-size:20px}.apco small{color:#8A90A0;font-size:15px}
 .apvue>*{flex:none}.apval{font:700 24px 'Oxanium',sans-serif;margin-left:auto}.apetapes{display:flex;flex-direction:column;gap:10px}.apetape{display:flex;align-items:flex-start;gap:14px;background:#0F1014;border:1px solid #2A2D35;border-radius:14px;padding:14px;line-height:1.4}.apduo{display:flex;gap:12px}.apduo .aplab{flex:1}
+#appave{position:fixed;top:0;right:0;bottom:0;left:0;z-index:85}
+.appv{position:absolute;left:0;right:0;bottom:0;background:#1C1F26;border-top:1px solid #2A2D35;border-radius:24px 24px 0 0;padding:20px 22px 24px;animation:appvin .3s cubic-bezier(.3,.9,.4,1) both}
+@keyframes appvin{from{transform:translateY(100%)}to{transform:none}}
+.appvh{display:flex;gap:12px}.appvh input{flex:1;min-width:0;font:500 22px Inter,sans-serif;background:#0F1014;border:1px solid #2A2D35;border-radius:14px;color:#E8EAED;padding:14px}
+.appvok{background:#F0B44F;color:#1A1405;border:0;border-radius:14px;padding:0 26px;font:700 22px Inter,sans-serif}
+.appvs{display:block;color:#8A90A0;font-size:14px;margin:8px 0 14px}
+.appvk{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.appvt{height:92px;border-radius:16px;background:#2A2D35;border:2px solid transparent;color:#E8EAED;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:500 15px Inter,sans-serif;padding:0}
+.appvr{display:flex;align-items:center;justify-content:space-between;background:#0F1014;border:1px solid #2A2D35;border-radius:14px;padding:12px 16px;margin-top:12px;font-size:20px}.apcons{display:flex;align-items:center;gap:18px}.apcons b{font:700 34px 'Oxanium',sans-serif;min-width:80px;text-align:center}.apcons button{width:56px;height:56px;border-radius:50%;background:#2A2D35;border:0;color:#E8EAED;font-size:30px}.appvt span{color:#9AA0AA}.appvt.on{background:#3A3016;border-color:#F0B44F;color:#F0C46E}.appvt.on span{color:#F0C46E}
 </style></head><body>
 
 <div id="install"></div>
@@ -1300,7 +1309,7 @@ var AP={vue:'liste',filtre:'',vus:{},fiche:null,prog:null,cond:null,ci:-1,poll:0
 function apJ(n,d){try{return JSON.parse(R[n]()||d)}catch(e){return JSON.parse(d)}}
 function apAutres(){return R.apAutres?apJ('apAutres','[]'):[]}
 function apProgs(){return R.progListe?apJ('progListe','[]'):[]}
-function apReset(){AP.vue='liste';AP.fiche=null;clearInterval(AP.poll);var m=document.getElementById('apmenu');if(m)m.remove()}
+function apReset(){AP.vue='liste';AP.fiche=null;apPaveFermer();clearInterval(AP.poll);var m=document.getElementById('apmenu');if(m)m.remove()}
 function apAller(v){AP.vue=v;toucheT=Date.now();apDessiner()}
 function ic(n,c){var P={plus:'M12 5v14M5 12h14',fl:'M15 6l-6 6 6 6',ch:'M9 6l6 6-6 6',x:'M6 6l12 12M18 6L6 18',ok:'M5 12l5 5 9-10',radar:'M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M12 3a9 9 0 1 0 9 9M12 7a5 5 0 1 0 5 5',
  prise:'M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4',lampe:'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z',video:'M3 7h12v10H3zM15 11l6-3v8l-6-3',
@@ -1308,10 +1317,10 @@ function ic(n,c){var P={plus:'M12 5v14M5 12h14',fl:'M15 6l-6 6 6 6',ch:'M9 6l6 6
  horloge:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',lune:'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z',thermo:'M10 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0z',maison:'M3 11l9-7 9 7M5 10v10h14V10'};
  return '<svg width="'+(c||24)+'" height="'+(c||24)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+P[n]+'"/></svg>'}
 // --- noms des appareils pilotables (Tuya du compte + appareils ajoutes)
-function apPilotables(){var r=[];mods().forEach(function(m){if(estMeteo(m))return;var st=m.st||{};if(stv(st,['switch','switch_1','switch_led'])==null&&stv(st,['temp_set'])==null)return;r.push({id:'tuya:'+m.id,nom:m.nom,g:estRad(m)?'Radiateurs':estEau(m)?'Eau chaude':'Autres appareils',cons:stv(st,['temp_set'])!=null})});
- apAutres().forEach(function(a){r.push({id:a.id,nom:a.nom,g:'Autres appareils',cons:false})});return r}
+function apPilotables(){var r=[];mods().forEach(function(m){if(estMeteo(m))return;var st=m.st||{};if(stv(st,['switch','switch_1','switch_led'])==null&&stv(st,['temp_set'])==null)return;var id='tuya:'+m.id,ty=apTypeDe(id,apTypeAuto(m));r.push({id:id,nom:apNomDe(id,m.nom),g:APSEC.filter(function(x){return x[0]===APT[ty][1]})[0][1],cons:stv(st,['temp_set'])!=null,clim:stv(st,['temp_set'])!=null&&(ty==='clim'||ty==='pac'||ty==='radiateur'||estRad(m)||m.cat==='kt'||m.cat==='rs'||/clim|pac\b|pompe|chaleur|air ?cond|heat ?pump/i.test(m.nom))})});
+ apAutres().forEach(function(a){r.push({id:a.id,nom:apNomDe(a.id,a.nom),g:'Prises et lumières',cons:false})});r.sort(function(x,y){return APSEC.map(function(s){return s[1]}).indexOf(x.g)-APSEC.map(function(s){return s[1]}).indexOf(y.g)});return r}
 function apTempTuya(m){var st=m.st||{};return estRad(m)?temp(stv(st,['temp_current','va_temperature']),50):temp(stv(st,['va_temperature','temp_current','temp_value']),100)}
-function apSondes(){var s=etat(),ti=s.capteurOn&&s.temp!=null?+s.temp:null,r=[{id:'int',nom:'Intérieur',sous:'capteur de la maison',v:ti}];mods().forEach(function(m){if(estMeteo(m))return;var v=apTempTuya(m);if(v==null)return;r.push({id:'tuya:'+m.id,nom:m.nom,sous:m.en?'sonde':'hors ligne',v:m.en?v:null})});
+function apSondes(){var s=etat(),ti=s.capteurOn&&s.temp!=null?+s.temp:null,r=[{id:'int',nom:'Intérieur',sous:'capteur de la maison',v:ti}];mods().forEach(function(m){if(estMeteo(m))return;var v=apTempTuya(m);if(v==null)return;r.push({id:'tuya:'+m.id,nom:apNomDe('tuya:'+m.id,m.nom),sous:m.en?'sonde':'hors ligne',v:m.en?v:null})});
  apAutres().forEach(function(a){if(a.t!=null)r.push({id:a.id,nom:a.nom,sous:'sonde',v:a.en===false?null:a.t})});return r}
 function apNom(id){var l=apPilotables().concat(apSondes());for(var i=0;i<l.length;i++)if(l[i].id===id)return l[i].nom;return '?'}
 // --- phrase en clair
@@ -1319,8 +1328,45 @@ function apCondTxt(c,court){if(c.type==='surplus')return (court?'surplus > ':'le
  if(c.type==='horaire'){var J=['','lun','mar','mer','jeu','ven','sam','dim'],j=(c.jours||[]).length===7||!(c.jours||[]).length?'tous les jours':(c.jours||[]).map(function(k){return J[k]}).join(' ');return (court?'':'il est ')+'de '+c.de+' à '+c.a+', '+j}
  if(c.type==='hc')return court?'heures creuses':'on est en heures creuses';
  if(c.type==='temp')return (court?'':'la température de ')+(c.source==='int'?'l\'intérieur':apNom(c.source))+(c.sens==='dessus'?' > ':' < ')+c.val+'°';return ''}
-function apActTxt(p){return p.action==='eteindre'?'Éteindre':p.action==='consigne'?'Mettre à '+p.consigne+'°':'Allumer'}
-function apPhrase(p){var n=p.appareils.map(apNom).join(', ')||'…',c=p.conds.map(function(x){return apCondTxt(x,false)}).join(p.mode==='ou'?' ou que ':' et que ');return apActTxt(p)+' '+n+(c?' quand '+c:'')+'.'}
+function apActTxt(p){return p.action==='eteindre'?'Éteindre':p.action==='consigne'?'Mettre à '+p.consigne+'°':'Allumer'+(p.cible!=null?' à '+p.cible+'°':'')}
+function apAvecClim(p){return p.appareils.some(function(id){return apPilotables().some(function(a){return a.id===id&&a.clim})})}
+function apPhrase(p){var n=p.appareils.map(apNom).join(', ')||'…',c=p.conds.map(function(x){return apCondTxt(x,false)}).join(p.mode==='ou'?' ou que ':' et que ');return (p.action==='allumer'&&p.cible!=null?'Allumer '+n+' à '+p.cible+'°':apActTxt(p)+' '+n)+(c?' quand '+c:'')+'.'}
+// --- types d'appareils (pave de logos) : nom et logo propres a cette tablette
+var APT={radiateur:['radiateur','ch','M5 4v16M9.5 4v16M14 4v16M18.5 4v16M3 8h18M3 16h18'],clim:['clim','ch','M3 5h18v8H3zM6 9h12M7 16v3M12 16v4M17 16v3'],pac:['pompe à chaleur','ch','M4 4h16v16H4zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 12l3-2M12 12l-3 2M12 12v-3'],
+ sonde:['sonde temp.','ch','M10 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0zM12 9v6'],ballon:['ballon eau chaude','eau','M7 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM12 9c-1.5 2-2.5 3-2.5 4.5a2.5 2.5 0 0 0 5 0C14.5 12 13.5 11 12 9z'],prise:['prise connectée','pr','M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4'],
+ lampe:['lampe','pr','M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z'],inter:['interrupteur','pr','M7 4h10v16H7zM10 8h4v5h-4z'],compteur:['compteur','en','M4 18a8 8 0 1 1 16 0M12 18l4-6'],
+ panneaux:['panneaux','en','M3 18l3-12h12l3 12zM5 12h14M9.5 6l-1 12M14.5 6l1 12'],camera:['caméra','au','M3 7h12v10H3zM15 11l6-3v8l-6-3'],volet:['volet','pr','M4 4h16v16H4zM4 8h16M4 12h16M4 16h16'],
+ ventil:['ventilateur','pr','M12 12m-1.5 0a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0M12 10.5C12 6 14 4 16 4s2 3-4 6.5M13.5 12c4.5 0 6.5 2 6.5 4s-3 2-6.5-4M10.5 13C8 17 5 18 4 16.5s1-3.5 6.5-3.5'],ecran:['écran, télé','au','M3 5h18v11H3zM8 20h8M12 16v4'],autre:['autre','au','M6 12h.01M12 12h.01M18 12h.01']};
+var APSEC=[['ch','Chauffage et clim','#3A2614','#F0A35E'],['eau','Eau chaude','#3A2614','#F0A35E'],['pr','Prises et lumières','#13301F','#7DD3A8'],['en','Énergie','#383015','#F5D76E'],['au','Autres appareils','#232733','#C9CDD4']];
+function apSvg(t,n){return '<svg width="'+(n||24)+'" height="'+(n||24)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(APT[t]||APT.autre)[2]+'"/></svg>'}
+function apPerso(){return lireLS('apPerso',{})}
+function apTypeAuto(m){var st=m.st||{},c=m.cat,n=m.nom||'';if(c==='kt')return 'clim';if(estRad(m))return /sonde/i.test(n)?'sonde':'radiateur';if(/clim|air ?cond/i.test(n))return 'clim';if(/pompe|pac\b|chaleur/i.test(n))return 'pac';
+ if(c==='wsdcg')return /ballon|tampon|ecs|eau/i.test(n)?'ballon':'sonde';if(estEau(m))return /ballon|tampon/i.test(n)?'ballon':'prise';if(c==='dj'||c==='dd'||c==='fwd')return 'lampe';if(c==='kg'||c==='tdq')return 'inter';
+ if(c==='cl'||c==='clkg')return 'volet';if(c==='fs')return 'ventil';if(c==='sp')return 'camera';if(c==='zndb'||c==='dlq'||/compteur|meter|conso|r[ée]injection/i.test(n))return 'compteur';if(c==='cz'||c==='pc')return 'prise';return 'autre'}
+function apTypeDe(id,auto){var p=apPerso()[id];return p&&p.type&&APT[p.type]?p.type:auto}
+function apNomDe(id,nom){var p=apPerso()[id];return p&&p.nom?p.nom:nom}
+function apInfo(m,ty){var st=m.st||{},val='',sous=m.en?'en ligne':'hors ligne',chauf=ty==='radiateur'||ty==='clim'||ty==='pac',mesT=chauf||ty==='sonde'||ty==='ballon',t=mesT?apTempTuya(m):null,sw=stv(st,['switch','switch_1','switch_led']),c=temp(stv(st,['temp_set','temp_set_f']),50),pw=stv(st,['cur_power']),hu=stv(st,['va_humidity','humidity_value']);
+ if(t!=null)val=f1.format(t)+'°';else if(sw!=null)val=sw?'ON':'OFF';
+ if(m.en){if(sw===false)sous='éteint';else if(chauf&&c!=null)sous='consigne '+f0.format(c)+'°';else if(hu!=null)sous='humidité '+f0.format(hu)+' %';else if(sw&&pw!=null&&pw>0)sous=f1.format(pw/10000)+' kW';else if(sw)sous='allumé'}
+ return [m.en?val:'—',sous]}
+function apTous(){var r=[];mods().forEach(function(m){var id='tuya:'+m.id,ty=apTypeDe(id,apTypeAuto(m)),i=apInfo(m,ty);r.push({id:id,nom:apNomDe(id,m.nom),orig:m.nom,type:ty,en:m.en,val:i[0],sous:i[1],cons:temp(stv(m.st||{},['temp_set','temp_set_f']),50),on:stv(m.st||{},['switch','switch_1','switch_led']),tuya:1})});
+ apAutres().forEach(function(a){var on=a.on;r.push({id:a.id,nom:apNomDe(a.id,a.nom),orig:a.nom,on:a.on,type:apTypeDe(a.id,a.type==='lampe'?'lampe':'prise'),en:a.en!==false,val:a.en===false?'—':a.t!=null?f1.format(a.t)+'°':on==null?'':on?'ON':'OFF',sous:a.en===false?'hors ligne':on==null?'lecture…':on?(a.w>0?f0.format(a.w)+' W':'allumé'):'éteint'})});return r}
+function apTuile(a){var s=APSEC.filter(function(x){return x[0]===APT[a.type][1]})[0];
+ return '<div class="otuile'+(a.en?'':' off')+'" onclick="apPave(\''+a.id+'\')"><span class="olog" style="width:40px;height:40px;background:'+s[2]+';color:'+s[3]+'">'+apSvg(a.type,22)+'</span><span class="otn"><b>'+esc(a.nom)+'</b><small'+(a.en?'':' class="ko"')+'>'+esc(a.sous)+'</small></span><span class="otv">'+a.val+'</span></div>'}
+// --- pave de logos
+function apPave(id){toucheT=Date.now();var a=apTous().filter(function(x){return x.id===id})[0];if(!a)return;AP.pave={id:id,type:a.type,orig:a.orig,cons:a.cons,on:a.on,en:a.en};
+ var d=document.getElementById('appave');if(d)d.remove();d=document.createElement('div');d.id='appave';
+ d.innerHTML='<div class="mfond" onclick="apPaveFermer()"></div><div class="appv"><div class="appvh"><input id="appvn" aria-label="Nom sur cette tablette"><button class="appvok" onclick="apPaveOk()">OK</button></div><div id="appvc"></div><small class="appvs">Nom et logo seulement sur cette tablette · nom dans Smart Life : <span id="appvo"></span></small><div class="appvk" id="appvk"></div></div>';
+ document.body.appendChild(d);document.getElementById('appvn').value=a.nom;document.getElementById('appvo').textContent=a.orig;apPaveTouches();apPaveCmd()}
+function apPaveCmd(){var p=AP.pave,e=document.getElementById('appvc');if(!e)return;var h='';if(!p.en){e.innerHTML='';return}
+ if(p.on!=null)h+='<div class="appvr"><span>'+(p.on?'Allumé':'Éteint')+'</span><span class="apsw'+(p.on?' on':'')+'" role="switch" aria-checked="'+(!!p.on)+'" onclick="apPaveOnOff()"></span></div>';
+ if(p.cons!=null&&(p.type==='radiateur'||p.type==='clim'||p.type==='pac'))h+='<div class="appvr"><span>Température</span><span class="apcons"><button onclick="apPaveT(-1)" aria-label="Moins">−</button><b>'+f0.format(p.cons)+'°</b><button onclick="apPaveT(1)" aria-label="Plus">+</button></span></div>';
+ e.innerHTML=h}
+function apPaveOnOff(){var p=AP.pave;p.on=!p.on;R.apCommander(p.id,p.on);apPaveCmd()}
+var apTT=0;function apPaveT(d){var p=AP.pave;p.cons=Math.max(p.type==='radiateur'?5:16,Math.min(30,Math.round(p.cons)+d));apPaveCmd();clearTimeout(apTT);apTT=setTimeout(function(){if(R.apConsigne)R.apConsigne(p.id,p.cons)},900)}
+function apPaveTouches(){document.getElementById('appvk').innerHTML=Object.keys(APT).map(function(k){return '<button class="appvt'+(k===AP.pave.type?' on':'')+'" onclick="AP.pave.type=\''+k+'\';apPaveTouches()">'+apSvg(k,34)+'<span>'+APT[k][0]+'</span></button>'}).join('')}
+function apPaveFermer(){var d=document.getElementById('appave');if(d)d.remove();AP.pave=null}
+function apPaveOk(){var p=apPerso(),id=AP.pave.id,n=document.getElementById('appvn').value.trim();p[id]={type:AP.pave.type,nom:n&&n!==AP.pave.orig?n:''};ecrireLS('apPerso',p);apPaveFermer();pageChauffage()}
 // --- page liste
 function tuileProg(p){var c=(p.conds||[])[0]||{},k={surplus:'soleil',horaire:'horloge',hc:'lune',temp:'thermo'}[c.type]||'horloge';
  return '<div class="approg" onclick="apEditer(\''+p.id+'\')"><span class="apic">'+ic(k,26)+'</span><span class="otn"><b>'+esc((p.appareils||[]).map(apNom).join(', '))+'</b><small>'+esc(apActTxt(p)+' · '+(p.conds||[]).map(function(x){return apCondTxt(x,true)}).join(p.mode==='ou'?' ou ':' et '))+(p.actif===false?' · en pause':p.enCours?' · <span class="apon">actif en ce moment</span>':'')+'</small></span>'
@@ -1331,12 +1377,9 @@ function tuileAutre(a){var on=a.on,k=a.type==='lampe'?'lampe':'prise',sous=a.en=
 function pageChauffage(){var e=document.getElementById('pg-ch');if(!e)return;if(AP.vue!=='liste'){if(!e.querySelector('.apvue'))apDessiner();return}
  var l=mods(),h='<div class="ostitre aptitre"><span>Appareils</span>'+(R.apAutres?'<button class="applus" aria-label="Ajouter" onclick="apMenu(this)">'+ic('plus',26)+'</button>':'')+'</div>';
  var pr=apProgs();if(pr.length)h+='<div class="osous"><span>Programmes</span><small>'+pr.length+'</small></div><div class="aplst">'+pr.map(tuileProg).join('')+'</div>';
- if(!R.modules)h+='<div class="ovide">Appareils Tuya indisponibles pour le moment.</div>';
- else if(!l.length)h+='<div class="ovide">Lecture des appareils Tuya…</div>';
- else{var rad=l.filter(estRad),eau=l.filter(estEau),hors=rad.filter(function(m){return !m.en}).length;
-  if(rad.length)h+='<div class="osous"><span>Radiateurs</span><small>'+(hors?hors+' hors ligne':'')+'</small></div><div class="ogrille">'+rad.map(tuileModule).join('')+'</div>';
-  if(eau.length)h+='<div class="osous"><span>Eau chaude</span><small>ballons et chauffe-eau</small></div><div class="ogrille">'+eau.map(tuileModule).join('')+'</div>'}
- var au=apAutres();if(au.length)h+='<div class="osous"><span>Autres appareils</span><small>Shelly, Hue</small></div><div class="ogrille">'+au.map(tuileAutre).join('')+'</div>';
+ if(R.modules&&!l.length)h+='<div class="ovide">Lecture des appareils Tuya…</div>';
+ var tous=apTous();APSEC.forEach(function(sc){var g=tous.filter(function(a){return APT[a.type][1]===sc[0]});if(!g.length)return;var hors=g.filter(function(a){return !a.en}).length;
+  h+='<div class="osous"><span>'+sc[1]+'</span><small>'+(hors?hors+' hors ligne':'')+'</small></div><div class="ogrille">'+g.map(apTuile).join('')+'</div>'});
  var mt=modulesData&&modulesData.t?new Date(modulesData.t):null;if(mt)h+='<div class="ovide">Relevé à '+('0'+mt.getHours()).slice(-2)+':'+('0'+mt.getMinutes()).slice(-2)+'</div>';
  if(AP.msg){h+='<div class="apmsg">'+esc(AP.msg)+'</div>';AP.msg=''}
  e.innerHTML=h}
@@ -1412,11 +1455,12 @@ function apVueProg(){var p=AP.prog,h=apRetour('liste',p.id?'Programme':'Nouveau 
  h+='<div class="apaj" onclick="AP.ci=-1;apAller(\'progCond\')">'+ic('plus',20)+' Ajouter une condition</div></div>';
  var cons=p.appareils.length&&p.appareils.every(function(id){return apPilotables().some(function(a){return a.id===id&&a.cons})});
  h+='<div class="apbl apcol"><div class="apbh"><span class="apn">3</span><span class="otn"><small>Action</small><b>'+apActTxt(p)+'</b></span></div><div class="apseg">'+[['allumer','Allumer'],['eteindre','Éteindre']].concat(cons?[['consigne','Consigne']]:[]).map(function(a){return '<span class="'+(p.action===a[0]?'on':'')+'" onclick="AP.prog.action=\''+a[0]+'\';apDessiner()">'+a[1]+'</span>'}).join('')+'</div>'
+  +(p.action==='allumer'&&apAvecClim(p)?'<div class="apcoche'+(p.cible!=null?' on':'')+'" onclick="AP.prog.cible=AP.prog.cible==null?22:null;apDessiner()"><span class="apcb">'+(p.cible!=null?ic('ok',18):'')+'</span><span class="otn"><b>Température cible</b><small>radiateur, clim ou pompe à chaleur</small></span></div>'+(p.cible!=null?'<label class="aplab">Température cible : <b id="apcib">'+p.cible+'°</b><input type="range" min="7" max="30" step="1" value="'+p.cible+'" oninput="AP.prog.cible=+this.value;document.getElementById(\'apcib\').textContent=this.value+\'°\';document.getElementById(\'apph\').textContent=apPhrase(AP.prog)"></label>':''):'')
   +(p.action==='consigne'?'<label class="aplab">Consigne : <b id="apcv">'+p.consigne+'°</b><input type="range" min="7" max="28" step="1" value="'+p.consigne+'" oninput="AP.prog.consigne=+this.value;document.getElementById(\'apcv\').textContent=this.value+\'°\';document.getElementById(\'apph\').textContent=apPhrase(AP.prog)"></label>':'')+'</div>';
  h+='<div class="osous"><span>En résumé</span></div><div class="apph" id="apph">'+esc(apPhrase(p))+'<br><small>Quand la condition n\'est plus remplie, les appareils reviennent comme avant.</small></div><div class="aperr" id="aperr" aria-live="polite"></div><button class="btn" onclick="apProgOk()">Enregistrer le programme</button>'+(p.id?'<button class="btn2" style="margin-top:10px" onclick="R.progRetirer(\''+p.id+'\');apReset();pageChauffage()">Supprimer ce programme</button>':'');return h}
 function apProgOk(){var p=AP.prog,er=document.getElementById('aperr');if(!p.appareils.length){er.textContent='Choisissez au moins un appareil.';return}if(!p.conds.length){er.textContent='Ajoutez au moins une condition.';return}
  if(p.action==='consigne'&&!p.appareils.every(function(id){return apPilotables().some(function(a){return a.id===id&&a.cons})}))p.action='allumer';
- var o={id:p.id||'',appareils:p.appareils,conds:p.conds,mode:p.mode,action:p.action,consigne:p.consigne,actif:p.actif!==false};R.progEnregistrer(JSON.stringify(o));AP.msg='Programme enregistré.';apReset();setTimeout(pageChauffage,200)}
+ if(p.action!=='allumer'||!apAvecClim(p))p.cible=null;var o={id:p.id||'',appareils:p.appareils,conds:p.conds,mode:p.mode,action:p.action,consigne:p.consigne,actif:p.actif!==false};if(p.cible!=null)o.cible=p.cible;R.progEnregistrer(JSON.stringify(o));AP.msg='Programme enregistré.';apReset();setTimeout(pageChauffage,200)}
 function apVueProgAp(){var p=AP.prog,h=apRetour('prog','Appareils concernés'),g='';apPilotables().forEach(function(a){if(a.g!==g){g=a.g;h+='<div class="osous"><span>'+g+'</span></div>'}var on=p.appareils.indexOf(a.id)>=0;
   h+='<div class="apcoche'+(on?' on':'')+'" onclick="apCocher(\''+a.id+'\')"><span class="apcb">'+(on?ic('ok',18):'')+'</span><span>'+esc(a.nom)+'</span></div>'});
  if(!apPilotables().length)h+='<div class="ovide">Aucun appareil pilotable pour le moment.</div>';return h+'<button class="btn" onclick="apAller(\'prog\')">Valider ('+p.appareils.length+')</button>'}
