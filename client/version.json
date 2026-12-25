@@ -1,5 +1,5 @@
 {
- "web": 63,
+ "web": 64,
  "apk": 67,
  "nom": "2.67",
  "apkFichier": "ecran-energie.apk",
@@ -17,7 +17,7 @@
   "Jumelage par Internet jusqu'à la connexion d'une autre maison"
  ],
  "hachages": {
-  "index.html": "ed2bea473ea0aa9eab02f33c02c2b5d8d006e63053eb674002b067fb6c9e3ee3",
+  "index.html": "4254e3feaf99b92f83b8968ae2e3eecbfe7cc70e5bfc94178a8a9161d806d1f3",
   "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
   "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
   "inter700.woff2": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
@@ -26,5 +26,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEUCIFdFpoZMhTNb7G5Pm8yA61fcohEW1OFyeM60zzsA72FvAiEA2lXjtt0AhRv0bMUib0ga9K/JBilUWZ+ZgZ6F1e9yghw="
+ "signature": "MEUCIQCaXL0IEnr5Dz61HTZwDXHkjAMaxnHhQ+ngul04j/Cz6QIgYyaMCAiwnJiLd0z7EhTwew3cRE4qI23TA2ysAuZgVHQ="
 }

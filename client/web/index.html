@@ -229,6 +229,7 @@ body.endemo .page{padding-bottom:60px}
 .opan{flex:1;min-height:0;background:#24272F;border-radius:22px;padding:22px 22px;display:flex;flex-direction:column;overflow:hidden}.opan.premier{border-radius:0 22px 22px 22px}
 .opage{flex:1;min-height:0;flex-direction:column;gap:14px;overflow:hidden}
 .mtpage{position:relative;margin:-22px;border-radius:0 0 22px 22px}
+.ocartes.avecth .obatc{flex:0 0 auto;min-width:0;padding:14px}.ocartes.avecth .obatc .olbl{font-size:14px}.othc{flex:0 0 auto!important;align-items:center;justify-content:flex-start;padding:14px 20px}.othc .olbl{font-size:14px}.oth{display:flex;flex-direction:column;align-items:center;gap:2px;font:700 34px 'Oxanium',sans-serif;line-height:1.05}.oth small{font-size:.5em;color:#9AA0AA;margin-left:2px}.oth #ohc{display:flex;align-items:center;gap:4px;font-size:26px;color:#C9DFF5}.oth svg{width:18px;height:18px}
 .ocartes{display:flex;gap:12px}.ocarte{flex:1;padding:14px 18px;border-radius:18px;background:#30343D;border:1px solid #3C414B;display:flex;flex-direction:column;gap:4px}
 .olbl{font-size:16px;font-weight:600;color:#9AA0AA;letter-spacing:1px;text-transform:uppercase}.olbl2{font-size:15px;color:#9AA0AA}
 .ofv{font:700 38px 'Oxanium',sans-serif;line-height:1.1}.ofj{display:flex;flex-direction:column;gap:2px;font:700 27px 'Oxanium',sans-serif;line-height:1.02;flex:1;align-items:center;justify-content:center;text-align:center}.ofj .hp{color:#F7A3A1;background:none}.ofj .hc{color:#7DD3A8;background:none}.ocartes .ocarte{padding:10px 18px;gap:2px}.ofjl{font:600 13px Inter,sans-serif;color:#9AA0AA;letter-spacing:1px;text-transform:uppercase}.obat{position:static !important;display:flex;align-items:center;gap:14px}
@@ -866,7 +867,7 @@ function carteFacturation(){var j=+saisies.jourFact||1,m=+saisies.moisFact||1,oj
 
    +'<div class="aide" style="font-size:16px">Comme sur votre facture. Les bilans du mois et de l\'année repartent de zéro ce jour-là.</div></div>'}
 
-function aller(nom,s){pageActuelle=nom;arreterPluie();if(nom!=='wifi')clearInterval(wifiBoucle);else setTimeout(wifiDebut,50);if(nom==='accueil')setTimeout(lancerPluie,30);if(nom==='relie')setTimeout(function(){if(pageActuelle==='relie')aller('affichage')},3000);var html=P[nom](s||etat());install.innerHTML='<div class="page" id="pg0">'+html+'</div>';install.scrollTop=0;
+function aller(nom,s){var pgNeuve=nom!==pageActuelle;pageActuelle=nom;arreterPluie();if(nom!=='wifi')clearInterval(wifiBoucle);else setTimeout(wifiDebut,50);if(nom==='accueil')setTimeout(lancerPluie,30);if(nom==='relie')setTimeout(function(){if(pageActuelle==='relie')aller('affichage')},3000);var html=P[nom](s||etat());install.innerHTML='<div class="page'+(pgNeuve?' entree':'')+'" id="pg0">'+html+'</div>';install.scrollTop=0;
   var p=document.getElementById('pg0');requestAnimationFrame(function(){requestAnimationFrame(function(){p.classList.add('visible')})})}
 function redessiner(){var y=install.scrollTop;install.innerHTML='<div class="page visible">'+P[pageActuelle](etat())+'</div>';install.scrollTop=y}
 function erreurChamp(t){var e=document.getElementById('e');if(e)e.textContent=t}
@@ -1452,20 +1453,22 @@ function majEcran(s){
   var ec=conPro(s), C=ec[0], pan=ec[1], cs=document.getElementById('cs'), pp=document.getElementById('pp'), lib=document.getElementById('lib');
   var net=C==null?null:((s.reseau!=null&&s.reseau!==-1)?s.reseau:C-pan);   // version client : le surplus vient de la pince A, meme sans production mesuree
   if(!cs){}  // video camera affichee a la place de la consommation
-  else if(net==null){cs.innerHTML='-';pp.innerHTML=''}
+  else if(net==null){cs.innerHTML='-';cs.dataset.tv='';pp.innerHTML='';pp.dataset.tv=''}
   else if(s.consoOn===false){cs.innerHTML=f0.format(Math.max(0,pan))+'<span class="u">W</span>';cs.className='gros vert';lib.textContent='production';pp.innerHTML=''}   // production seule suivie
-  else{var sur=net<0;cs.innerHTML=f0.format(Math.abs(net))+'<span class="u">W</span>';cs.className=sur?'gros vert':'gros';lib.textContent=sur?'surplus':'consommation';
-    pp.innerHTML=affActuel().prod&&pan>=1?f0.format(pan)+'<span class="u">W</span>':''}   // production des panneaux sur le cote des qu'ils produisent
+  else{var sur=net<0;tw(cs,Math.abs(net),function(x){return f0.format(x)},'<span class="u">W</span>');cs.className=sur?'gros vert':'gros';lib.textContent=sur?'surplus':'consommation';
+    if(affActuel().prod&&pan>=1)tw(pp,pan,function(x){return f0.format(x)},'<span class="u">W</span>');else{pp.innerHTML='';pp.dataset.tv=''}}   // production des panneaux sur le cote des qu'ils produisent
   var af=affActuel();
   if(demo&&af.cam&&af.camMouv&&(af.cams||[]).length&&Date.now()-mouvDemo>40000){mouvDemo=Date.now();if(!document.getElementById('menucam')&&!(ongletsOn&&ongletActif==='ca')){retourConso();montrerCamera(af.cams[0],15000)}}
   if(!demo&&af.cam&&af.camMouv&&R.mouvement){try{var mv=JSON.parse(R.mouvement());if(mv.t>mouvVu){mouvVu=mv.t;if((af.cams||[]).indexOf(mv.id)>=0&&!document.getElementById('menucam')&&!(ongletsOn&&ongletActif==='ca')){retourConso();montrerCamera(mv.id,15000)}}}catch(e){}}
-  var tn=document.getElementById('tn');if(tn)tn.textContent=s.tension>0?'tension '+f1.format(s.tension)+' V':'- V';
-  var tt=document.getElementById('tt'),hh=document.getElementById('hh'),thOn=(affActuel().th!==false||ongletsOn)&&s.capteurOn;
+  var tn=document.getElementById('tn');if(tn){if(s.tension>0)tw(tn,s.tension,function(x){return 'tension '+f1.format(x)},' V');else{tn.textContent='- V';tn.dataset.tv=''}}
+  var otc=document.getElementById('otc'),ohc=document.getElementById('ohc');
+  if(otc){otc.innerHTML=s.temp!=null?f1.format(s.temp)+'<small>°C</small>':'-';ohc.innerHTML=s.hum!=null?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5C9 7 5.5 10.5 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10.5 15 7 12 2.5z" fill="#5AB4FF"/></svg>'+f0.format(s.hum)+'<small>%</small>':''}
+  var tt=document.getElementById('tt'),hh=document.getElementById('hh'),thOn=(affActuel().th!==false||ongletsOn)&&s.capteurOn&&!otc;
   if(tt)tt.innerHTML=thOn&&s.temp!=null?f1.format(s.temp)+'<span class="thu">°C</span>':'';
   if(hh)hh.innerHTML=thOn&&s.hum!=null?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5C9 7 5.5 10.5 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10.5 15 7 12 2.5z" fill="#5AB4FF"/></svg>'+f0.format(s.hum)+'<span class="thu">%</span>':'';
   var pb=document.getElementById('pb');if(pb)pb.innerHTML='<span>jour <b>'+f2.format(s.prod_j||0)+'</b> kWh</span><span>mois <b>'+f1.format(s.prod_m||0)+'</b> kWh</span><span>année <b>'+fan(s.prod_a||0).format(s.prod_a||0)+'</b> kWh</span>';
-  var fe=document.getElementById('fe');if(fe)fe.textContent=f2.format((s.hp_me||0)+(s.hc_me||0)+aboMoisEntier(s))+' €';
-  var fjp=document.getElementById('fjp'),fjc=document.getElementById('fjc');if(fjp)fjp.textContent='+'+f2.format(s.hp_je||0)+' €';if(fjc)fjc.textContent='+'+f2.format(s.hc_je||0)+' €';
+  var fe=document.getElementById('fe');if(fe)tw(fe,(s.hp_me||0)+(s.hc_me||0)+aboMoisEntier(s),function(x){return f2.format(x)},' €');
+  var fjp=document.getElementById('fjp'),fjc=document.getElementById('fjc');if(fjp)tw(fjp,s.hp_je||0,function(x){return '+'+f2.format(x)},' €');if(fjc)tw(fjc,s.hc_je||0,function(x){return '+'+f2.format(x)},' €');
   var bz=document.getElementById('batz');
   if(bz){var m=s.batMois!=null?s.batMois:(s.bat||0)/(s.consoMois||250),p=remplBat(m)*100,c=couleurBat(p),w=Math.max(3,Math.round(45*p/100));
     bz.innerHTML='<svg width="64" height="32" viewBox="0 0 64 32" aria-hidden="true"><rect x="1.5" y="1.5" width="55" height="29" rx="7" fill="none" stroke="'+c+'" stroke-width="3"/><rect x="58" y="10" width="5" height="12" rx="2" fill="'+c+'"/><rect x="6" y="6" width="'+w+'" height="20" rx="3.5" fill="'+c+'"/></svg>'
@@ -1510,7 +1513,10 @@ function construireOnglets(s,centre,cols,c1,c2){
     h+='<button class="ong" id="ong-'+o[0]+'" onclick="allerOnglet(\''+o[0]+'\')">'+ologo(o[0],40,23)+'<span class="onom">'+o[1]+'</span>'+(o[0]==='en'?'<span class="oval" id="oval"><span class="ovp" id="ovp"></span><span class="ovv" id="ovv"></span></span>':'')+'</button>'});
   h+='</div>'}h+='<div class="opan" id="opan">';
   h+='<div class="opage" id="pg-en">';
-  var cartes=(s.batOn||facture)?'<div class="ocartes">'+(s.batOn?'<div class="ocarte"><div class="olbl">batterie virtuelle</div><div id="batz" class="obat"></div></div>':'')
+  // capteur de temperature/humidite : carte entre batterie (reduite) et facture
+  var thC=vertical&&!!s.capteurOn&&(s.temp!=null||s.hum!=null);   // seulement a la verticale
+  var cartes=(s.batOn||facture||thC)?'<div class="ocartes'+(thC?' avecth':'')+'">'+(s.batOn?'<div class="ocarte obatc"><div class="olbl">batterie</div><div id="batz" class="obat"></div></div>':'')
+     +(thC?'<div class="ocarte othc"><div class="olbl">intérieur</div><div class="oth"><span id="otc">-</span><span id="ohc"></span></div></div>':'')
      +(facture?'<div class="ocarte" style="flex-direction:row;align-items:stretch;gap:12px"><div style="display:flex;flex-direction:column;gap:4px"><div class="olbl">facture du mois</div><div class="ofv" id="fe">-</div></div>'+(avecHc?'<div class="ofj"><span class="ofjl">aujourd\'hui</span><span class="hp" id="fjp">-</span><span class="hc" id="fjc">-</span></div>':'')+'</div>':'')+'</div>':'';
   var badge=avecHc?'<div class="ligtarif" id="lt"><div class="tarif" id="tf"></div><div class="infohc" id="ih"></div></div>':'';
   var courbe='<div class="obloc ocourbe"><div class="ogt"><span>aujourd\'hui</span><span><b style="color:#F0524F">— conso</b>'+(s.prod>=0?'  <b style="color:#2FBF71">— production</b>':'')+'</span></div><div id="gj" class="og"></div></div>';
@@ -1956,5 +1962,24 @@ function placer(f,w){var tr=f.querySelector('.otrio'),bc=w.querySelector('.jb.c'
 var dern={};
 setInterval(function(){maj();try{var f=document.querySelector('.fond.ongl'),w=document.querySelector('.opan .chiffresw');if(f&&w)placer(f,w)}catch(e){}},1000);setTimeout(maj,300);
 })();
+
+// ======================= ANIMATIONS (chiffres, pages, appuis) =======================
+// les valeurs defilent jusqu'a la nouvelle (650 ms) au lieu de sauter ; rien ne bouge si l'appareil demande moins d'animations
+var ANIMATIONS=false;   // mises de cote a la demande de Yael : passer a true pour les activer
+var moinsAnim=!ANIMATIONS;try{if(ANIMATIONS)moinsAnim=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+function tw(el,v,fmt,suf){if(!el)return;suf=suf||'';var de=parseFloat(el.dataset.tv);el.dataset.tv=v;
+  if(moinsAnim||!isFinite(de)||Math.abs(de-v)<0.005||document.hidden){el._tw=(el._tw||0)+1;el.innerHTML=fmt(v)+suf;return}
+  var t0=performance.now(),id=el._tw=(el._tw||0)+1;
+  (function f(t){if(el._tw!==id)return;var k=Math.min(1,(t-t0)/650),e=1-Math.pow(1-k,3);el.innerHTML=fmt(de+(v-de)*e)+suf;if(k<1)requestAnimationFrame(f)})(t0)}
+if(ANIMATIONS)(function(){var _c=construire;construire=function(s){_c(s);var f=document.getElementById('fond');if(f&&!moinsAnim){f.classList.remove('neuf');void f.offsetWidth;f.classList.add('neuf')}};
+ var st=document.createElement('style');st.textContent=
+  'button,.bcoin,.appareil,.btn,.btn2,.rond{transition:transform .12s ease,background-color .2s,border-color .2s,opacity .2s}'
+ +'button:active,.bcoin:active,.appareil:active,.btn:active,.btn2:active,.rond:active{transform:scale(.96)}'
+ +'.page.entree{animation:pgin .34s cubic-bezier(.2,.8,.2,1) both}@keyframes pgin{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}'
+ +'#fond.neuf{animation:fdin .45s ease both}@keyframes fdin{from{opacity:0}to{opacity:1}}'
+ +'.mboite{animation:popin .24s cubic-bezier(.2,.8,.2,1) both;transform-origin:90% 0}@keyframes popin{from{opacity:0;transform:scale(.94) translateY(-8px)}to{opacity:1;transform:none}}'
+ +'.mfond,#mchg{animation:fdin .2s ease both}'
+ +'@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}';
+ document.head.appendChild(st)})();
 </script><div id="apz"></div>
 </body></html>
