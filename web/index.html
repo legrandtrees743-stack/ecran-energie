@@ -797,10 +797,75 @@ var _aller=aller;aller=function(n,s){
     batTemp={etaitOn:!!e.batOn,batOn:!!e.batOn,bat:e.batOn?decimal(Math.round((e.bat||0)*10)/10):'',batPrixHp:decimal(e.batPrixHp||''),batPrixHc:decimal(e.batPrixHc||''),aboStockJour:e.aboStockJour>0?decimal(e.aboStockJour):'',consoMois:decimal(e.consoMois||250)};batTemp.batInit=batTemp.bat}
   _aller(n,s)};
 
+// ======================= AUTRES MAISONS (menu a cote de l'engrenage) =======================
+// Les valeurs des autres maisons viennent de leur tablette par le jumelage. Seules les valeurs sont gardees
+// en memoire (par Android), jamais une deuxieme page : on reutilise le meme affichage.
+var ICO_MAISON='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/></svg>';
+function maisonsOk(){try{return !!(R.maisons&&R.choisirMaison)}catch(e){return false}}
+function maisonAct(){try{return maisonsOk()?R.maisonActive():''}catch(e){return ''}}
+function listeMaisons(){try{return maisonsOk()?JSON.parse(R.maisons()):[]}catch(e){return []}}
+function nomChezMoi(){return lireLS('nomMaison','Sablonnière')}
+function btnMaisons(){if(!maisonsOk())return '';var a=maisonAct(),m=a?listeMaisons().filter(function(x){return x.id===a})[0]:null;
+  return '<button class="bcoin'+(a?' mact':'')+'" aria-label="Choisir la maison affichée" onclick="ouvrirMaisons()">'+ICO_MAISON+'</button>'}
+var menuMaisons=false,ajoutMaison=false;
+function wfmt(v){return v==null||v<0?'':(Math.round(v)>=1000?(Math.round(v/100)/10).toString().replace('.',',')+' kW':Math.round(v)+' W')}
+function ouvrirMaisons(){menuMaisons=true;ajoutMaison=false;dessinerMaisons()}
+function fermerMaisons(){menuMaisons=false;var p=document.getElementById('mpan');if(p)p.remove()}
+function dessinerMaisons(){var p=document.getElementById('mpan');if(!menuMaisons){if(p)p.remove();return}
+  if(!p){p=document.createElement('div');p.id='mpan';document.body.appendChild(p)}
+  var a=maisonAct(),l=listeMaisons(),moi=etatLocal(),h='<div class="mfond" onclick="fermerMaisons()"></div><div class="mboite">';
+  h+='<div class="mligne'+(a?'':' on')+'" onclick="choisirMaison(\'\')"><span class="mdot" style="background:#2FBF71"></span><span class="mn">'+esc(nomChezMoi())+'</span><span class="mv">'
+    +(moi&&moi.prod>70?'<small>prod '+wfmt(moi.prod)+'</small>':'')+'<b>'+(moi?wfmt(moi.conso):'')+'</b></span></div>';
+  l.forEach(function(m){h+='<div class="mligne'+(a===m.id?' on':'')+'" onclick="choisirMaison(\''+esc(m.id)+'\')"><span class="mdot" style="background:'+(m.frais?'#2FBF71':'#5A606C')+'"></span><span class="mn">'+esc(m.nom)
+    +'<small>'+(m.garder?'gardée en arrière-plan':'chargée à la demande')+'</small></span><span class="mv">'+(m.connu&&m.prod>70?'<small>prod '+wfmt(m.prod)+'</small>':'')+'<b>'+(m.connu?wfmt(m.conso):'')+'</b></span>'
+    +'<button class="mopt" aria-label="Options de '+esc(m.nom)+'" onclick="event.stopPropagation();optionsMaison(\''+esc(m.id)+'\')">⋯</button></div>'});
+  if(!ajoutMaison)h+='<div class="mligne mplus" onclick="ajoutMaison=true;dessinerMaisons()"><span style="font-size:26px;width:16px;text-align:center">+</span><span class="mn">Ajouter une tablette</span></div>';
+  else h+='<div class="majout"><div class="mt">Ajouter une tablette</div>'
+    +'<label class="mlab">Code de jumelage (affiché sur l\'autre tablette)<input id="mcode" class="champ" inputmode="numeric" maxlength="7" placeholder="123456"></label>'
+    +'<label class="mlab">Nom de la maison<input id="mnomin" class="champ" maxlength="30" placeholder="Grands-parents"></label>'
+    +'<label class="mcase"><input type="checkbox" id="mgarder"> Garder les valeurs en arrière-plan<small>bascule instantanée ; sinon les valeurs sont chargées quand on choisit cette maison</small></label>'
+    +'<div class="merr" id="merr"></div><div style="display:flex;gap:10px"><button class="btn2" onclick="ajoutMaison=false;dessinerMaisons()">Annuler</button><button class="btn" id="mok" onclick="validerMaison()">Ajouter</button></div></div>';
+  p.innerHTML=h+'</div>'}
+function etatLocal(){try{if(maisonAct())return null;return etat()}catch(e){return null}}
+function choisirMaison(id){try{R.choisirMaison(id)}catch(e){}fermerMaisons();chargementMaison();try{majEcran(etat())}catch(e){}}
+function optionsMaison(id){var m=listeMaisons().filter(function(x){return x.id===id})[0];if(!m)return;
+  var b=document.querySelector('#mpan .mboite');if(!b)return;
+  b.innerHTML='<div class="mt">'+esc(m.nom)+'</div><label class="mcase"><input type="checkbox" id="mg2"'+(m.garder?' checked':'')+' onchange="R.garderMaison(\''+esc(id)+'\',this.checked)"> Garder les valeurs en arrière-plan</label>'
+    +'<div style="display:flex;gap:10px;margin-top:8px"><button class="btn2" onclick="dessinerMaisons()">Retour</button><button class="btn2" style="color:#F0524F" onclick="if(maisonAct()===\''+esc(id)+'\')choisirMaison(\'\');R.retirerMaison(\''+esc(id)+'\');menuMaisons=true;dessinerMaisons()">Retirer cette maison</button></div>'}
+function validerMaison(){var c=(document.getElementById('mcode').value||'').replace(/\D/g,''),n=document.getElementById('mnomin').value||'',g=document.getElementById('mgarder').checked,e=document.getElementById('merr'),b=document.getElementById('mok');
+  if(c.length!==6){e.textContent='Le code de jumelage fait 6 chiffres.';return}
+  e.textContent='';b.disabled=true;b.textContent='Recherche…';try{R.ajouterMaison(c,n,g)}catch(x){e.textContent='Pas disponible sur cette version.';b.disabled=false;b.textContent='Ajouter';return}
+  var k=0,t=setInterval(function(){var r='';try{r=R.maisonResultat()}catch(x){}if(r===''&&++k<60)return;clearInterval(t);
+    if(r==='ok'){ajoutMaison=false;dessinerMaisons()}else{e.textContent=r||'Pas de réponse, réessayez.';b.disabled=false;b.textContent='Ajouter'}},500)}
+// chargement d'une maison qui n'est pas gardee en arriere-plan : les deux jauges montent et descendent
+function badgeMaison(){var a=maisonAct(),g=document.getElementById('mbadge'),m=a?listeMaisons().filter(function(x){return x.id===a})[0]:null;
+  if(!m){if(g)g.remove();return}
+  if(!g){g=document.createElement('div');g.id='mbadge';g.onclick=ouvrirMaisons;document.body.appendChild(g)}
+  var t=ICO_MAISON.replace('width="28" height="28"','width="20" height="20"')+esc(m.nom)+(m.frais?'':' · connexion…');if(g.dataset.t!==t){g.innerHTML=t;g.dataset.t=t}}
+function chargementMaison(){badgeMaison();var a=maisonAct(),o=document.getElementById('mchg');
+  var s=null;try{s=a?etat():null}catch(e){}
+  if(!a||!s||!s.chargement){if(o)o.remove();return}
+  if(!o){o=document.createElement('div');o.id='mchg';document.body.appendChild(o)}
+  o.innerHTML='<div class="mbar"><span class="r"></span><span class="v"></span></div><div class="mcn">'+esc(s.maison||'')+'</div><div class="mcs">récupération des valeurs…</div>'
+    +'<button class="btn2" style="margin-top:28px;width:auto;padding:0 26px" onclick="choisirMaison(\'\')">Revenir à '+esc(nomChezMoi())+'</button>'}
+setInterval(function(){chargementMaison();if(menuMaisons&&!ajoutMaison&&!document.querySelector('#mpan .mboite .mt'))dessinerMaisons()},1000);
+(function(){var st=document.createElement('style');st.textContent=
+ '#mbadge{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:8px;background:#13301F;border:1px solid #1F5A36;color:#7DD3A8;border-radius:22px;padding:8px 18px;font:600 18px Inter,sans-serif}.bcoin.mact{background:#13301F;border-color:#1F5A36;color:#7DD3A8}.bcoin{color:#9AA0AA}'
++'#mpan{position:fixed;inset:0;z-index:80}.mfond{position:absolute;inset:0;background:rgba(0,0,0,.45)}'
++'.mboite{position:absolute;top:96px;right:22px;width:min(560px,92vw);max-height:80vh;overflow:auto;background:#16181D;border:1px solid #2A2D35;border-radius:24px;padding:10px;font-family:Inter,sans-serif;color:#E8EAED}'
++'.mligne{display:flex;align-items:center;gap:14px;padding:16px;border-radius:16px;font-size:20px}.mligne.on{background:#232733}.mdot{width:12px;height:12px;border-radius:6px;flex:none}'
++'.mn{flex:1;display:flex;flex-direction:column}.mn small,.mv small{font-size:14px;color:#8A90A0}.mv{display:flex;align-items:baseline;gap:10px}.mv b{color:#F0524F;font:600 24px Rajdhani,Inter,sans-serif}.mv small{color:#2FBF71}'
++'.mopt{background:none;border:0;color:#9AA0AA;font-size:26px;width:44px;height:44px}.mplus{color:#9AA0AA}.majout,.mt{padding:8px 10px}.mt{font-size:20px;font-weight:600}'
++'.mlab{display:flex;flex-direction:column;gap:8px;font-size:15px;color:#C9CDD4;margin:10px 0}.mcase{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:17px;margin:12px 0}.mcase input{width:24px;height:24px}.mcase small{flex-basis:100%;font-size:13px;color:#8A90A0;padding-left:34px}.merr{color:#F0524F;font-size:15px;min-height:20px}'
++'#mchg{position:fixed;inset:0;z-index:70;background:#0B0C0F;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Inter,sans-serif;color:#E8EAED}'
++'.mbar{display:flex;gap:26px;align-items:flex-end;height:120px}.mbar span{width:28px;height:120px;border-radius:14px;transform-origin:50% 100%;animation:mbar 1.1s ease-in-out infinite}.mbar .r{background:#F0524F}.mbar .v{background:#2FBF71;animation-delay:.35s}'
++'@keyframes mbar{0%,100%{transform:scaleY(.2)}50%{transform:scaleY(1)}}.mcn{font-size:30px;font-weight:600;margin-top:26px}.mcs{font-size:18px;color:#8A90A0;margin-top:6px}';
+ document.head.appendChild(st)})();
+
 // ======================= REGLAGES (engrenage) =======================
 function ligneVersion(s){return 'Version '+esc(s.version||'')+(s.maj?' · <b style="color:#7DD3A8">mise à jour disponible</b>':' · à jour')+(M().majSilencieuse&&M().majSilencieuse()?'<br>Mises à jour automatiques':'<br><span style="color:#F5A142">Mises à jour à confirmer à l\'écran</span>')+(s.majVerif||s.majRes?'<br>'+(s.majVerif?'Vérifiée à '+hm(Math.floor((new Date(s.majVerif)).getHours()*60+(new Date(s.majVerif)).getMinutes()))+' · ':'Vérification : ')+esc(s.majRes||'en cours…'):'')}
 function majLigneVersion(){var e=document.getElementById('lgv');if(e&&enReglages)e.innerHTML=ligneVersion(etat())}
-function ouvrirReglages(){setTimeout(majLigneVersion,4000);setTimeout(majLigneVersion,12000);if(ongletsOn&&ongletActif==='ca')arreterCamOng();try{if(R.verifierMaj)R.verifierMaj()}catch(e){}enReglages=true;modeReglage=false;var e=document.getElementById('ecran');e.style.display='none';e.style.opacity=0;enEcran=false;
+function ouvrirReglages(){if(maisonAct()){try{R.choisirMaison('')}catch(e){}}setTimeout(majLigneVersion,4000);setTimeout(majLigneVersion,12000);if(ongletsOn&&ongletActif==='ca')arreterCamOng();try{if(R.verifierMaj)R.verifierMaj()}catch(e){}enReglages=true;modeReglage=false;var e=document.getElementById('ecran');e.style.display='none';e.style.opacity=0;enEcran=false;
   install.style.display='block';aller('reglages')}
 function fermerReglages(){enReglages=false;modeReglage=false;pageActuelle='';suivre();if(ongletsOn&&ongletActif==='ca')setTimeout(pageCameras,300)}
 function reglagesPage(p){modeReglage=true;if(p==='hc'){var e=etat(),pl=plages(e);saisies.avecHc=pl.length>0;saisies.jourFact=e.jourFact||1;saisies.moisFact=e.moisFact||1;
@@ -923,7 +988,7 @@ function construire(s){
   var boutons='<div style="position:absolute;top:22px;right:22px;display:flex;align-items:center;gap:14px;z-index:3">'
     +(aboOn(s)||s.hp_me>0||s.hc_me>0?'<div class="factm"><div class="fl">facture du mois</div><div class="fv" id="fe">-</div></div>':'')
     +(a.cam?'<button class="bcoin" aria-label="Caméras" onclick="ouvrirCameras()">'+ICO_CAMERA+'</button>':'')
-    +btnParc()+'<button class="bcoin" aria-label="Réglages" onclick="ouvrirReglages()">'+ICO_ENGRENAGE+'</button>'
+    +btnMaisons()+btnParc()+'<button class="bcoin" aria-label="Réglages" onclick="ouvrirReglages()">'+ICO_ENGRENAGE+'</button>'
     +(sec?'':'<button class="bcoin" aria-label="Afficher le code de jumelage" onclick="ouvrirJumelage()">'+SVG.qr+'</button>')+'</div>';
   var bat=s.batOn?'<div id="batz" style="position:absolute;top:26px;left:30px;display:flex;align-items:center;gap:14px;z-index:3"></div>':'';
   var avecCols=(montrerG||montrerD)&&!rien;
@@ -976,7 +1041,7 @@ function aboOn(s){return (s.aboJour||0)+(s.aboStockJour||0)>0}
 // abonnement du mois de facturation compte en entier des le premier jour (prix d'un jour x nombre de jours du mois de facturation)
 function aboMoisEntier(s){var pj=(s.aboJour||0)+(s.aboStockJour||0);if(!(pj>0))return 0;var jf=Math.min(28,Math.max(1,s.jourFact||1)),n=new Date(),d=new Date(n.getFullYear(),n.getMonth(),jf);
   if(n<d)d.setMonth(d.getMonth()-1);var f=new Date(d);f.setMonth(f.getMonth()+1);return pj*Math.round((f-d)/86400000)}
-function cleEcran(s){return [ongletsActifs(),aboOn(s)||s.hp_me>0||s.hc_me>0,!!s.capteurOn,s.prod>=0,s.role,!!s.batOn,plages(s).length>0,s.prod>=0,JSON.stringify(affActuel())].join('|')}
+function cleEcran(s){return [s.maisonId||'',ongletsActifs(),aboOn(s)||s.hp_me>0||s.hc_me>0,!!s.capteurOn,s.prod>=0,s.role,!!s.batOn,plages(s).length>0,s.prod>=0,JSON.stringify(affActuel())].join('|')}
 var tailleCadre='';
 function ajuster(){var iw=window.innerWidth||document.documentElement.clientWidth,ih=window.innerHeight||document.documentElement.clientHeight;
   if(!(iw>50&&ih>50)){tailleCadre='';return}            // la vue n'a pas encore sa taille : on reessaie a la prochaine seconde
@@ -1056,7 +1121,7 @@ function ologo(k,n,i){var c=OCOUL[k]||OCOUL.tv;return '<span class="olog" style=
 function construireOnglets(s,centre,cols,c1,c2){
   var a=affActuel(),avecHc=plages(s).length>0,facture=aboOn(s)||s.hp_me>0||s.hc_me>0;
   var h='<div class="ohaut"><div class="oheure"><span class="ohr" id="hr">--:--</span><span class="th g" id="tt"></span><span class="th d" id="hh"></span><span class="ometeo" id="ometeo"></span><span class="opile" id="obat"></span></div>'
-    +btnParc()+'<button class="bcoin" aria-label="Réglages" onclick="ouvrirReglages()">'+ICO_ENGRENAGE+'</button><button class="bcoin" aria-label="Afficher le code de jumelage" onclick="ouvrirJumelage()">'+SVG.qr+'</button></div>';
+    +btnMaisons()+btnParc()+'<button class="bcoin" aria-label="Réglages" onclick="ouvrirReglages()">'+ICO_ENGRENAGE+'</button><button class="bcoin" aria-label="Afficher le code de jumelage" onclick="ouvrirJumelage()">'+SVG.qr+'</button></div>';
   var barre=ongletsActifs(),cams=camerasDispo().length>0;
   if(!barre&&cams)h=h.replace('<button class="bcoin" aria-label="Réglages"','<button class="bcoin" aria-label="Caméras" onclick="ouvrirCameras()">'+ICO_CAMERA+'</button><button class="bcoin" aria-label="Réglages"');
   if(barre){h+='<div class="obarre">';
@@ -1357,7 +1422,7 @@ function carteVerrou(){var k=kEtat();if(!k.proprietaire)return '';
   if(k.code)return '<div class="appareil" style="cursor:default">Tablette verrouillée<small>Android est bloqué. Maintenance : appui long 3 s sur l\'heure, puis le code</small></div>';
   return '<button class="appareil" onclick="verrouillerTablette()">Verrouiller la tablette<small>Seule l\'appli reste accessible. Paramètres Android avec le code (appui long 3 s sur l\'heure)</small></button>'}
 var parcTimer=null,sigEtat='';
-function btnParc(){return etat().role==='s'?'':'<button class="bcoin" aria-label="Tablettes clients" onclick="ouvrirParc()">'+ICO_PARC+'</button>'}
+function btnParc(){return etat().role==='s'||maisonAct()?'':'<button class="bcoin" aria-label="Tablettes clients" onclick="ouvrirParc()">'+ICO_PARC+'</button>'}
 function lireParc(){try{return JSON.parse(R.parc())}catch(e){return {tablettes:{}}}}
 function etatTab(t,now){if(now-(t.recu||0)>2.5*3600000)return 'hors';return (t.problemes||[]).length?'pb':'ok'}
 function depuis(ms){var m=Math.round(ms/60000);return m<1?"à l'instant":m<60?'il y a '+m+' min':m<1440?'il y a '+Math.round(m/60)+' h':'il y a '+Math.round(m/1440)+' j'}

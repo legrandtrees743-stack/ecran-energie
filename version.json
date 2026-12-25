@@ -1,7 +1,7 @@
 {
- "web": 66,
- "apk": 66,
- "nom": "2.66",
+ "web": 67,
+ "apk": 67,
+ "nom": "2.67",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -14,12 +14,11 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
-  "Compatibilité avec les modules Tuya récents (protocole 3.5)",
-  "Connexion à Tuya plus fiable",
-  "Jumelage par Internet facilité"
+  "Menu des maisons : afficher les autres tablettes jumelées",
+  "Valeurs gardées en arrière-plan si vous le choisissez"
  ],
  "hachages": {
-  "index.html": "e61e83822ba746626decdfead3393d165cc6b8e67ddd6c0c1bba48fa61a4b560",
+  "index.html": "af4c9dbba4e8e32b9443a501ee8132d523779bef311f39c275f2697322b76c84",
   "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
   "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
   "inter700.woff2": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
@@ -28,5 +27,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEUCIB2vHQxIeekUcMcmW1EPa3RfVFfoHvZZP7SWkbDriuTvAiEA+93qKDzCEl93HtKO+Z9ZwwQD0ISPA6U+kvPIkgNUvqg="
+ "signature": "MEQCIA9W3VztVLO3Q5vIY7hK96INtIENSs+VsgcpTo6q8SVfAiAGkyGlHmgwhKLFl9PkpM/irD5D9tNaPM5XCohxTTorVw=="
 }

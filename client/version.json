@@ -1,7 +1,7 @@
 {
  "web": 63,
- "apk": 66,
- "nom": "2.66",
+ "apk": 67,
+ "nom": "2.67",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -14,8 +14,7 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
-  "Alerte automatique à l'installateur en cas de coupure des mesures ou de redémarrage forcé",
-  "Jumelage par Internet facilité"
+  "Jumelage par Internet jusqu'à la connexion d'une autre maison"
  ],
  "hachages": {
   "index.html": "ed2bea473ea0aa9eab02f33c02c2b5d8d006e63053eb674002b067fb6c9e3ee3",
@@ -27,5 +26,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEUCID3iS23XPxV5iFRjcz8cxkfERhxeuCA9eqjZELExVRjlAiEAwp4cbayyDm8RSOx4F3igKdJrwc7IEaDDo/xeGcIxPFY="
+ "signature": "MEUCIFdFpoZMhTNb7G5Pm8yA61fcohEW1OFyeM60zzsA72FvAiEA2lXjtt0AhRv0bMUib0ga9K/JBilUWZ+ZgZ6F1e9yghw="
 }
