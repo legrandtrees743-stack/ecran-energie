@@ -1,5 +1,5 @@
 {
- "web": 62,
+ "web": 63,
  "apk": 66,
  "nom": "2.66",
  "apkFichier": "ecran-energie.apk",
@@ -18,7 +18,7 @@
   "Jumelage par Internet facilité"
  ],
  "hachages": {
-  "index.html": "6233c0376044aacea81dbe50851c0a1066a6258f10efcdaf1cfd44e38e3a1c54",
+  "index.html": "ed2bea473ea0aa9eab02f33c02c2b5d8d006e63053eb674002b067fb6c9e3ee3",
   "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
   "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
   "inter700.woff2": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
@@ -27,5 +27,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEQCIGy9wYggYpfw2JHRZrdkMaGs4xCkiHOOfJrH1dH60xdGAiA8rCVXS9pDRvcat775/0Hx5ZD8eaeZuDIhGNqNAfZ+1Q=="
+ "signature": "MEUCID3iS23XPxV5iFRjcz8cxkfERhxeuCA9eqjZELExVRjlAiEAwp4cbayyDm8RSOx4F3igKdJrwc7IEaDDo/xeGcIxPFY="
 }
