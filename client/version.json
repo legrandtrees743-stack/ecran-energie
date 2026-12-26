@@ -1,5 +1,5 @@
 {
- "web": 65,
+ "web": 66,
  "apk": 70,
  "nom": "2.70",
  "apkFichier": "ecran-energie.apk",
@@ -19,7 +19,7 @@
   "Ajout d'appareils (Shelly, Hue, caméras Tapo) et programmes"
  ],
  "hachages": {
-  "index.html": "4254e3feaf99b92f83b8968ae2e3eecbfe7cc70e5bfc94178a8a9161d806d1f3",
+  "index.html": "90c4300cfa78fc09c90736c4fdb73c9b187032956464aa6a7bff18531ea2ee12",
   "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
   "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
   "inter700.woff2": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
@@ -28,5 +28,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEUCIEFXODTAcT/byZY5vziwSYY431H/I/K0L7tvC3nFesI+AiEA6F/vbPa61kcwBPlpE0s5Sb2oDdn4DXKJBs5Bv3peYa8="
+ "signature": "MEUCIQCR9fFT5Cx3OnMebVc/8yYYh8NMfQKlB4OvMwmIAIsL+wIgc8Be/r2NKq0pmqzU84+3u2SVikyFiRVxpyP3+RxSkV8="
 }
