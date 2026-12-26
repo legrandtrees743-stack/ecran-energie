@@ -394,7 +394,7 @@ body.endemo .page{padding-bottom:60px}
 .fvgo{height:56px;border-radius:14px;border:none;background:#F2F3F5;color:#16181D;font:700 19px Inter,sans-serif}
 .ofbtn{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:16px;background:#000000;border:1px solid #2A2D35;color:#F2F3F5;text-align:left;font-family:inherit}.ofbtn>svg{color:#6B7180;flex:none}
 .ofact,.factm{cursor:pointer}
-@media (max-width:560px){.fvn{width:54px;font-size:18px}.fvttc{width:62px}.fvr{gap:6px}.fvrl{font-size:16px}.fvrl small{font-size:12px}.pt{margin-right:5px}.fvh{padding:14px 14px 10px;gap:10px}.fvc{padding:14px 12px 30px}.fvs{padding:12px 12px 6px}.fvenv span{display:none}.fvenv{padding:0 14px}.fvttl b{font-size:32px}.fvt b{font-size:24px}}
+@media (max-width:560px){.fvn{width:54px;font-size:18px}.fvttc{width:62px}.fvr{gap:6px}.fvrl{font-size:16px}.fvrl small{font-size:12px}.pt{margin-right:5px}.fvh{padding:14px 14px 10px;gap:10px}.fvc{padding:14px 12px 30px}.fvs{padding:12px 12px 6px}.fvenv span{display:none}.fvenv{padding:0 14px}.fvl{padding:14px;gap:10px}.fvlm b{font-size:21px}.fvlm small{font-size:13px}.fvlv{font-size:23px}.fvlv small{font-size:12px}.fvttl b{font-size:32px}.fvt b{font-size:24px}}
 </style></head><body><div id="mchg" data-boot="1" style="position:fixed;top:0;right:0;bottom:0;left:0;z-index:70;background:#000000;display:flex;flex-direction:column;align-items:center;justify-content:center"><svg viewBox="-2 -2 28 28" style="width:150px;height:150px;overflow:visible" aria-hidden="true"><path d="M12 3 L22 11.5 L19 11.5 L19 21 L5 21 L5 11.5 L2 11.5 Z" fill="none" stroke="#23262D" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
 
 <div id="install"></div>
@@ -1252,7 +1252,10 @@ var ongletsOn=false,ongletActif='en',toucheT=Date.now(),courbesT=0,courbesData=n
 document.addEventListener('touchstart',function(){toucheT=Date.now()},true);
 document.addEventListener('mousedown',function(){toucheT=Date.now()},true);
 function avecOnglets(s){return true}
-function ongletsActifs(){return vertical&&etat().role!=='s'&&!!lireLS('onglets',true)}
+function ongletsActifs(){return vertical&&!!lireLS('onglets',true)}
+// telephone / tablette jumelee : les pages qui ont leurs donnees (conso, courbe et factures, meteo ; cameras si ce telephone en a)
+function ongListe(){var l=[['en','Conso'],['ch','Appareils'],['ca','Caméras'],['co','Courbe'],['me','Météo']];if(etat().role!=='s')return l;var cams=camerasDispo().length>0;
+ return l.filter(function(o){return o[0]==='en'||o[0]==='co'||o[0]==='me'||(o[0]==='ca'&&cams)})}
 function basculerOnglets(){ecrireLS('onglets',!lireLS('onglets',true));redessiner()}
 var OIC={en:'M13 2 4 14h7l-1 8 9-12h-7z',ch:'M14 14.8V4a2 2 0 0 0-4 0v10.8a4 4 0 1 0 4 0z',ca:'M3 7h12v10H3zM15 10l6-3v10l-6-3',co:'M3 3v18h18M7 15l4-4 3 3 6-7',
   ac:'M3 5h18v8H3zM7 17l-1 3M12 17v3M17 17l1 3',ba:'M8 3h8v18H8zM8 8h8M12 12v4',pg:'M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4',tv:'M3 5h18v12H3zM8 21h8',
@@ -1281,7 +1284,7 @@ function construireOnglets(s,centre,cols,c1,c2){
   }else h+=cartes+badge+courbe+centre+(cols?'<div class="cols mesure">'+cols+'</div>':'')+'</div>';
   if(barre)h+='<div class="opage" id="pg-ch"></div><div class="opage" id="pg-ca"></div><div class="opage" id="pg-co"></div>';h+='<div class="opage mtpage" id="pg-me"></div></div>';
   if(barre){h+='<div class="obas" id="obas"><svg id="oligne" preserveAspectRatio="none" aria-hidden="true"><path id="olb" fill="none" stroke="#2A2D35" stroke-width="1.6"/><defs><linearGradient id="olg" gradientUnits="userSpaceOnUse"><stop offset="0" stop-opacity="0"/><stop offset=".32"/><stop offset=".68"/><stop offset="1" stop-opacity="0"/></linearGradient></defs><path id="olc" fill="none" stroke="url(#olg)" stroke-width="2.4" stroke-linecap="round"/></svg><div class="obarre">';
-  [['en','Conso'],['ch','Appareils'],['ca','Caméras'],['co','Courbe'],['me','Météo']].forEach(function(o){
+  ongListe().forEach(function(o){
     h+='<button class="ong" id="ong-'+o[0]+'" aria-label="'+o[1]+'" onclick="allerOnglet(\''+o[0]+'\')"><span class="ohalo"></span><svg viewBox="0 0 24 24" aria-hidden="true">'+TABICO[o[0]]+'</svg></button>'});
   h+='</div></div>'}
   return h}
@@ -1296,7 +1299,7 @@ function ongCoul(o){return o==='en'?(ongSur?'#2FBF71':'#F0524F'):o==='ch'?'#F0B4
 function rgbaH(h,a){var n=parseInt(h.slice(1),16);return 'rgba('+(n>>16)+','+((n>>8)&255)+','+(n&255)+','+a+')'}
 function ongLigne(){var bas=document.getElementById('obas'),sv=document.getElementById('oligne');if(!bas||!sv)return;var W=bas.clientWidth,br=bas.getBoundingClientRect();if(!W||!br.width)return;
   var k=W/br.width,C={},R=Math.min(66,W/ONGS.length*0.42),D=19,y0=3;
-  ONGS.forEach(function(o){var b=document.getElementById('ong-'+o);if(b){var r=b.getBoundingClientRect();C[o]=(r.left-br.left+r.width/2)*k}});
+  ONGS.forEach(function(o){var b=document.getElementById('ong-'+o);if(b){var r=b.getBoundingClientRect();C[o]=(r.left-br.left+r.width/2)*k}});R=Math.min(66,W/Math.max(1,Object.keys(C).length)*0.42);
   function y(x){var v=y0;ONGS.forEach(function(o){if(C[o]==null)return;var u=(x-C[o])/R;if(Math.abs(u)<1)v+=D*(ongProf[o]||0)*(Math.cos(Math.PI*u)+1)/2});return v}
   sv.setAttribute('viewBox','0 0 '+W+' 26');
   var p='';for(var x=0;x<=W;x+=3)p+=(p?'L':'M')+x+' '+y(x).toFixed(1);document.getElementById('olb').setAttribute('d',p);
