@@ -1450,7 +1450,7 @@ function factEnv(){toucheT=Date.now();var d=document.getElementById('fvenvp');if
  document.body.appendChild(d);factEnvMode(FV.env)}
 function factEnvMode(m){FV.env=m;var i=document.getElementById('fvdest');if(!i)return;['mail','sms'].forEach(function(k){document.getElementById('fvm-'+k).className=k===m?'on':''});
  i.type=m==='mail'?'email':'tel';i.setAttribute('inputmode',m==='mail'?'email':'tel');i.placeholder=m==='mail'?'adresse mail':'numéro de téléphone';i.value=lireLS(m==='mail'?'factMail':'factTel','');
- var cr=courReglage();FV.app=false;document.getElementById('fvmsg').textContent=m==='mail'?(cr&&cr.ok?'La facture part en PDF depuis '+cr.adresse+'.':'La facture part en PDF avec l\'application de mail. Pour un envoi automatique, réglez l\'adresse d\'envoi dans les Réglages.'):'Le résumé de la facture part par SMS.';document.getElementById('fvmsg').className='fvmsg'}
+ var cr=courReglage();FV.app=false;document.getElementById('fvmsg').textContent=m==='mail'?(cr&&(cr.ok||cr.integre)?'La facture part en PDF depuis '+(cr.ok?cr.adresse:cr.integre)+'.':'La facture part en PDF avec l\'application de mail. Pour un envoi automatique, réglez l\'adresse d\'envoi dans les Réglages.'):'Le résumé de la facture part par SMS.';document.getElementById('fvmsg').className='fvmsg'}
 function factEnvFermer(){var d=document.getElementById('fvenvp');if(d)d.remove()}
 function factEnvGo(){toucheT=Date.now();var m=FV.env,i=document.getElementById('fvdest'),v=(i.value||'').trim(),msg=document.getElementById('fvmsg');
  if(m==='mail'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){msg.className='fvmsg err';msg.textContent='Écrivez une adresse mail, par exemple nom@gmail.com.';return}
@@ -1504,7 +1504,7 @@ function factImage(c){var W=1240,cv=document.createElement('canvas');cv.width=W;
 // --- envoi des factures par mail depuis la tablette (adresse d'envoi + mot de passe d'application, tapes ici)
 var CR={edit:false,t:0},CR_SRV={'gmail.com':['smtp.gmail.com',465],'googlemail.com':['smtp.gmail.com',465],'orange.fr':['smtp.orange.fr',465],'wanadoo.fr':['smtp.orange.fr',465],
  'free.fr':['smtp.free.fr',465],'sfr.fr':['smtp.sfr.fr',465],'neuf.fr':['smtp.sfr.fr',465],'laposte.net':['smtp.laposte.net',465],'yahoo.fr':['smtp.mail.yahoo.com',465],'yahoo.com':['smtp.mail.yahoo.com',465],
- 'icloud.com':['smtp.mail.me.com',587],'me.com':['smtp.mail.me.com',587]};
+ 'icloud.com':['smtp.mail.me.com',587],'me.com':['smtp.mail.me.com',587],'gmx.fr':['mail.gmx.com',465],'gmx.com':['mail.gmx.com',465],'gmx.net':['mail.gmx.com',465],'gmx.de':['mail.gmx.com',465]};
 function courReglage(){try{return R.courrielReglage?JSON.parse(R.courrielReglage()):null}catch(e){return null}}
 function courDomaine(a){return String(a||'').toLowerCase().split('@')[1]||''}
 function courServeur(){var a=document.getElementById('cr-ad'),z=document.getElementById('cr-svz');if(!a||!z)return;var d=courDomaine(a.value),k=CR_SRV[d],i=document.getElementById('cr-sv');
@@ -1512,14 +1512,16 @@ function courServeur(){var a=document.getElementById('cr-ad'),z=document.getElem
  if(!d||k){z.innerHTML=k?'Serveur : '+k[0]+' · port '+k[1]:'';return}
  if(!i){z.innerHTML='Serveur d\'envoi de '+esc(d)+' : <input class="champ" style="height:46px;margin-top:6px" id="cr-sv" value="smtp.'+esc(d)+':465">'}}
 function carteCourriel(){var c=courReglage();if(!c)return '';var h='<div class="carte" style="display:flex;flex-direction:column;gap:12px" id="ccour"><div class="groupe">Factures par mail</div>';
- if(c.ok&&!CR.edit)h+='<div style="font-size:19px;word-break:break-all">'+esc(c.adresse)+'</div><div class="aide">Les factures partent toutes seules depuis cette adresse, sans application de mail.</div><div class="err" id="e-cour"></div>'
+ if(c.integre&&!c.ok&&!CR.edit)h+='<div style="font-size:19px;word-break:break-all">'+esc(c.integre)+'</div><div class="aide">Adresse d\'envoi de l\'appli : les factures partent toutes seules, rien à régler.</div><div class="err" id="e-cour"></div>'
+   +'<div style="display:flex;gap:10px"><button class="btn2" style="height:54px;flex:1" onclick="courEssai(false)">Envoyer un essai</button><button class="btn2" style="height:54px;flex:1" onclick="CR.edit=true;majCour()">Autre adresse</button></div>';
+ else if(c.ok&&!CR.edit)h+='<div style="font-size:19px;word-break:break-all">'+esc(c.adresse)+'</div><div class="aide">Les factures partent toutes seules depuis cette adresse, sans application de mail.</div><div class="err" id="e-cour"></div>'
    +'<div style="display:flex;gap:10px"><button class="btn2" style="height:54px;flex:1" onclick="courEssai(false)">Envoyer un essai</button><button class="btn2" style="height:54px;flex:1" onclick="CR.edit=true;majCour()">Changer</button></div>';
  else h+='<div class="aide">Pour que la tablette envoie elle-même les factures : une adresse d\'envoi (Gmail conseillé) et son mot de passe d\'application.</div>'
    +'<label class="chp" style="font-size:15px">Adresse d\'envoi<input class="champ" style="height:54px" id="cr-ad" type="email" autocomplete="off" value="'+esc(c.adresse||'')+'" oninput="courServeur()"></label>'
    +'<label class="chp" style="font-size:15px">Mot de passe d\'application<input class="champ" style="height:54px" id="cr-mp" type="password" autocomplete="off" placeholder="'+(c.ok?'inchangé si vide':'16 lettres')+'"></label>'
    +'<div class="aide" id="cr-svz"></div><div class="aide">Gmail : activez la validation en 2 étapes, puis myaccount.google.com › Sécurité › Mots de passe des applications.</div>'
    +'<div class="err" id="e-cour"></div><button class="btn" style="height:54px" onclick="courEssai(true)">Enregistrer et envoyer un essai</button>'
-   +(c.ok?'<div style="display:flex;gap:10px"><button class="btn2" style="height:54px;flex:1" onclick="CR.edit=false;majCour()">Annuler</button><button class="btn2" style="height:54px;flex:1;color:#F7A3A1;border-color:#5A2826" onclick="R.courrielRetirer();CR.edit=false;majCour()">Retirer</button></div>':'');
+   +(c.ok||c.integre?'<div style="display:flex;gap:10px"><button class="btn2" style="height:54px;flex:1" onclick="CR.edit=false;majCour()">Annuler</button>'+(c.ok?'<button class="btn2" style="height:54px;flex:1;color:#F7A3A1;border-color:#5A2826" onclick="R.courrielRetirer();CR.edit=false;majCour()">Retirer</button>':'')+'</div>':'');
  return h+'</div>'}
 function majCour(){var e=document.getElementById('ccour');if(e){e.outerHTML=carteCourriel();courServeur()}}
 function courMsg(t,ok){var e=document.getElementById('e-cour');if(e){e.style.color=ok?'#7DD3A8':ok===0?'#9AA0AA':'';e.textContent=t}}
@@ -1530,7 +1532,7 @@ function courEssai(nouveau){var o={enregistrer:!!nouveau};
   var mp=(document.getElementById('cr-mp').value||'').replace(/\s/g,'');if(!mp&&!(c.ok&&c.adresse===a))return courMsg('Écrivez le mot de passe d\'application.');
   var srv=k?k:sv&&sv.value.trim()?[sv.value.trim().split(':')[0],+(sv.value.split(':')[1]||465)]:[c.serveur,c.port];if(!srv[0])return courMsg('Écrivez le serveur d\'envoi.');
   o.adresse=a;o.mdp=mp;o.serveur=srv[0];o.port=srv[1]||465}
- else{var r=courReglage()||{};o.adresse=r.adresse;o.serveur=r.serveur;o.port=r.port}
+ else{var r=courReglage()||{};if(!r.ok&&r.integre){o.integre=true;o.adresse=r.integre}else{o.adresse=r.adresse;o.serveur=r.serveur;o.port=r.port}}
  var res=R.courrielEssayer(JSON.stringify(o));if(res!=='envoi')return courMsg(res.replace(/^erreur:/,''));
  courMsg('Envoi de l\'essai…',0);clearInterval(CR.t);var n=0;CR.t=setInterval(function(){var e=R.courrielEtat();if(e==='envoi'&&++n<120)return;clearInterval(CR.t);
   if(e==='ok'){if(nouveau){CR.edit=false;majCour()}courMsg('Essai envoyé à '+o.adresse+' : regardez la boîte de réception.',true)}else courMsg(e==='envoi'?'Pas de réponse du serveur.':e.replace(/^erreur:/,''))},500)}
