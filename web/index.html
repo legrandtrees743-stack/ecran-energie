@@ -347,7 +347,7 @@ body.endemo .page{padding-bottom:60px}
 .apcoche .otn small{display:block;color:#8A90A0;font-size:14px}
 .apcb{width:28px;height:28px;border-radius:8px;border:2px solid #3A3E48;display:flex;align-items:center;justify-content:center;flex:none;color:#1A1405}.apcb.rond{border-radius:50%}.apcoche.on .apcb{background:#F0B44F;border-color:#F0B44F}
 .apgc{display:grid;grid-template-columns:1fr 1fr;gap:12px}.apco{display:flex;flex-direction:column;gap:6px;background:#0F1014;border:1px solid #2A2D35;border-radius:16px;padding:16px;color:#F0B44F}.apco b{color:#E8EAED;font-size:20px}.apco small{color:#8A90A0;font-size:15px}
-.apvue>*{flex:none}.apval{font:700 24px 'Oxanium',sans-serif;margin-left:auto}.apetapes{display:flex;flex-direction:column;gap:10px}.apetape{display:flex;align-items:flex-start;gap:14px;background:#0F1014;border:1px solid #2A2D35;border-radius:14px;padding:14px;line-height:1.4}.apduo{display:flex;gap:12px}.apduo .aplab{flex:1}
+.apvue>*{flex:none}.apcloud{display:flex;flex-direction:column;gap:4px;background:#2B2410;border:1px solid #F0B44F;border-radius:16px;padding:14px 16px;color:#F0C46E;font-size:17px;line-height:1.35}.apcloud b{font-size:20px}.apval{font:700 24px 'Oxanium',sans-serif;margin-left:auto}.apetapes{display:flex;flex-direction:column;gap:10px}.apetape{display:flex;align-items:flex-start;gap:14px;background:#0F1014;border:1px solid #2A2D35;border-radius:14px;padding:14px;line-height:1.4}.apduo{display:flex;gap:12px}.apduo .aplab{flex:1}
 #appave{position:fixed;top:0;right:0;bottom:0;left:0;z-index:85}
 .appv{position:absolute;left:0;right:0;bottom:0;background:#1C1F26;border-top:1px solid #2A2D35;border-radius:24px 24px 0 0;padding:20px 22px 24px;animation:appvin .3s cubic-bezier(.3,.9,.4,1) both}
 @keyframes appvin{from{transform:translateY(100%)}to{transform:none}}
@@ -608,6 +608,7 @@ var P={
    +'<ol style="margin:0;padding-left:24px;font-size:18px;color:#C9CDD4;line-height:1.6"><li>Ouvrez platform.tuya.com</li><li>Cloud, puis Development</li><li>Cliquez sur votre projet</li><li>Onglet Overview : copiez les deux codes</li></ol></div>';
    return barre(3)+titre('Codes Tuya','Ils permettent à la tablette de reconnaître votre module.')
    +(v?aideC+champs:'<div class="cote">'+champs+aideC+'</div>')
+   +'<div class="carte" style="display:flex;gap:14px;align-items:flex-start;border-color:#4A3A15;background:#1E1A10;margin-top:18px"><span style="flex:none;color:#F0B44F">'+SVG.info+'</span><div style="font-size:18px;color:#F0C46E;line-height:1.5"><b>À savoir :</b> le service Tuya gratuit (IoT Core) est valable 6 mois. Si vous utilisez la page Appareils avec des appareils Smart Life ou Tuya, il faudra le prolonger dans 6 mois, gratuitement, sur platform.tuya.com (« Extend Trial Period »). La tablette continue de fonctionner sans, et vous dira quoi faire si elle en a besoin.</div></div>'
    +bas('aller(\'role\')','valCodes()')},
  hc:function(){var c=saisies.avecHc,h=(modeReglage?'':barre(4))+titre('Vos heures creuses','')
    +'<div class="grille2"><button class="option'+(c===true?' on':'')+'" onclick="saisies.avecHc=true;if(!saisies.hc.length)saisies.hc=[[\'\',\'\']];redessiner()">J\'ai des heures creuses</button>'
@@ -1384,6 +1385,14 @@ var apTT=0;function apPaveT(d){var p=AP.pave;p.cons=Math.max(p.type==='radiateur
 function apPaveTouches(){document.getElementById('appvk').innerHTML=Object.keys(APT).map(function(k){return '<button class="appvt'+(k===AP.pave.type?' on':'')+'" onclick="AP.pave.type=\''+k+'\';apPaveTouches()">'+apSvg(k,34)+'<span>'+APT[k][0]+'</span></button>'}).join('')}
 function apPaveFermer(){var d=document.getElementById('appave');if(d)d.remove();AP.pave=null}
 function apPaveOk(){var p=apPerso(),id=AP.pave.id,n=document.getElementById('appvn').value.trim();p[id]={type:AP.pave.type,nom:n&&n!==AP.pave.orig?n:''};ecrireLS('apPerso',p);apPaveFermer();pageChauffage()}
+// --- cloud Tuya : action demandee au client quand il en faut (cle d'un appareil reappaire, nouvel appareil, essai expire)
+function apCloud(){try{return JSON.parse(R.tuyaCloud?R.tuyaCloud():'{}')}catch(e){return {}}}
+function apBanniereCloud(){var c=apCloud();if(!c.panne||!((c.besoin||[]).length||AP.cloudDemande))return '';
+ return '<div class="apcloud" onclick="apAller(\'tuyaCloud\')"><b>Action nécessaire</b><span>'+((c.besoin||[]).length?esc(c.besoin.join(', '))+' : la tablette a besoin du service Tuya pour s\'y reconnecter.':'La tablette attend que le service Tuya soit réactivé.')+' Touchez ici pour voir comment faire.</span></div>'}
+function apVueTuyaCloud(){var c=apCloud(),h=apRetour('liste','Réactiver le service Tuya');
+ h+='<div class="apinfo" style="background:#2B2410;border-color:#4A3A15;color:#F0C46E">'+(c.expire?'L\'essai gratuit du service Tuya (IoT Core) de votre compte a expiré.':'Le service Tuya de votre compte ne répond plus.')+' La tablette continue de fonctionner, mais pour retrouver la clé d\'un appareil réappairé ou ajouter un nouvel appareil, il faut le réactiver. C\'est gratuit et ça prend deux minutes.</div><div class="apetapes">';
+ ['Sur un ordinateur, allez sur platform.tuya.com et connectez-vous avec le compte Tuya créé à l\'installation.','Menu Cloud › Project Management, puis ouvrez votre projet.','Onglet « Service API », ligne « IoT Core » : cliquez sur « Extend Trial Period » (pas sur « Subscribe » ni « Buy », qui sont payants).','Remplissez le petit formulaire et choisissez 6 mois. La validation prend de quelques heures à une journée.','Touchez « J\'ai fait la demande » : la tablette vérifie toute seule et se reconnecte dès que c\'est validé.'].forEach(function(t,i){h+='<div class="apetape"><span class="apn">'+(i+1)+'</span><span>'+esc(t)+'</span></div>'});
+ h+='</div>'+(c.msg?'<small class="apaide">Réponse de Tuya : '+esc(c.msg)+'</small>':'')+'<button class="btn" onclick="AP.cloudDemande=true;if(R.tuyaReessayer)R.tuyaReessayer();AP.msg=\'La tablette vérifie le service Tuya toutes les 2 minutes et se reconnectera seule.\';apReset();pageChauffage()">J\'ai fait la demande</button>';return h}
 // --- page liste
 function tuileProg(p){var c=(p.conds||[])[0]||{},k={surplus:'soleil',horaire:'horloge',hc:'lune',temp:'thermo'}[c.type]||'horloge';
  return '<div class="approg" onclick="apEditer(\''+p.id+'\')"><span class="apic">'+ic(k,26)+'</span><span class="otn"><b>'+esc((p.appareils||[]).map(apNom).join(', '))+'</b><small>'+esc(apActTxt(p)+' · '+(p.conds||[]).map(function(x){return apCondTxt(x,true)}).join(p.mode==='ou'?' ou ':' et '))+(p.actif===false?' · en pause':p.enCours?' · <span class="apon">actif en ce moment</span>':'')+'</small></span>'
@@ -1393,6 +1402,7 @@ function tuileAutre(a){var on=a.on,k=a.type==='lampe'?'lampe':'prise',sous=a.en=
  return '<div class="otuile'+(a.en===false?' off':'')+'"><span class="olog apic" style="width:40px;height:40px">'+ic(k,22)+'</span><span class="otn"><b>'+esc(a.nom)+'</b><small>'+sous+'</small></span><span class="otv">'+(a.en===false?'—':on==null?'':on?'ON':'OFF')+'</span></div>'}
 function pageChauffage(){var e=document.getElementById('pg-ch');if(!e)return;if(AP.vue!=='liste'){if(!e.querySelector('.apvue'))apDessiner();return}
  var l=mods(),h='<div class="ostitre aptitre"><span>Appareils</span>'+(R.apAutres?'<button class="applus" aria-label="Ajouter" onclick="apMenu(this)">'+ic('plus',26)+'</button>':'')+'</div>';
+ h+=apBanniereCloud();
  var pr=apProgs();if(pr.length)h+='<div class="osous"><span>Programmes</span><small>'+pr.length+'</small></div><div class="aplst">'+pr.map(tuileProg).join('')+'</div>';
  if(R.modules&&!l.length)h+='<div class="ovide">Lecture des appareils Tuya…</div>';
  var tous=apTous();APSEC.forEach(function(sc){var g=tous.filter(function(a){return APT[a.type][1]===sc[0]});if(!g.length)return;var hors=g.filter(function(a){return !a.en}).length;
@@ -1416,6 +1426,7 @@ function apDessiner(){var e=document.getElementById('pg-ch');if(!e)return;clearI
  if(v==='ajout'){h+=apRetour('liste','Ajouter un appareil')+'<div class="apscan" onclick="apRadar(\'\')"><span class="apson">'+ic('radar',30)+'</span><span><b>Rechercher autour</b><small>trouve les appareils du réseau</small></span></div><div class="osous"><span>Ou choisir la marque</span></div>';
   AP_MARQUES.forEach(function(m){h+='<div class="apmq" onclick="apMarque(\''+m[0]+'\')"><span class="otn"><b>'+m[1]+'</b><small>'+m[2]+'</small></span>'+(m[3]?'<span class="apact">'+m[3]+'</span>':'<span class="apokk">'+ic('ok',22)+'</span>')+'<span class="apchev">'+ic('ch',20)+'</span></div>'})}
  else if(v==='marque')h+=apVueMarque();
+ else if(v==='tuyaCloud')h+=apVueTuyaCloud();
  else if(v==='tuya'){h+=apRetour('ajout','Tuya · Smart Life')+'<div class="apinfo">'+ic('ok',22)+' Les appareils de votre compte Smart Life s\'affichent tout seuls sur la page Appareils, avec les codes du début. Pour en ajouter un, ajoutez-le dans l\'appli Smart Life : il apparaîtra ici quelques minutes plus tard.</div>'}
  else if(v==='radar'){h+=apRetour(AP.filtre?'marque':'ajout',AP.filtre?apNomMarque(AP.filtre):'Recherche autour')+'<div class="aprad" id="aprad"><div class="apcer" style="top:0;right:0;bottom:0;left:0"></div><div class="apcer" style="top:16%;right:16%;bottom:16%;left:16%"></div><div class="apcer" style="top:32%;right:32%;bottom:32%;left:32%"></div><div class="apbal"></div><div class="apon1"></div><div class="apon1 b"></div><div class="apon1 c"></div><div class="apctr">'+ic('radar',30)+'</div></div><div class="apnb" id="apnb">recherche…</div>'
   +(AP.filtre==='camera'||AP.filtre==='shelly'?'<button class="aplien" onclick="apManuel()">Ajouter par son adresse</button>':'')+'<div class="apfiche" id="apfiche"></div>'}
@@ -1446,6 +1457,7 @@ function apFiche(x){toucheT=Date.now();AP.fiche=x;var f=document.getElementById(
  if(x.compatible){if(x.marque==='camera')h+='<label class="aplab">Identifiant de la caméra<input id="apus" value="'+esc(AP.camU||'')+'"></label><label class="aplab">Mot de passe de la caméra<input id="apmd" type="password" value="'+esc(AP.camP||'')+'"></label><small class="apaide">Sur une Tapo : appli Tapo › la caméra › Paramètres avancés › Compte de la caméra.</small>';
   if(x.marque==='hue')h+='<small class="apaide">Appuyez sur le bouton rond au centre du pont Hue, puis touchez « Ajouter » dans les 30 secondes.</small>';
   h+='<div id="apmdz"></div><div class="aperr" id="aperr" aria-live="polite"></div><button class="btn" id="apok" onclick="apAjouter()">Ajouter cet appareil</button>'}
+ if(x.marque==='tuya'&&x.cloud)h+='<button class="btn" onclick="apAller(\'tuyaCloud\')">Que faire ?</button>';
  f.innerHTML=h;f.classList.add('vu')}
 function apFicheFermer(){var f=document.getElementById('apfiche');if(f)f.classList.remove('vu');AP.fiche=null}
 function apVal(id){var e=document.getElementById(id);return e?e.value.trim():''}

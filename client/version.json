@@ -1,7 +1,7 @@
 {
- "web": 70,
- "apk": 75,
- "nom": "2.75",
+ "web": 72,
+ "apk": 77,
+ "nom": "2.77",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -14,12 +14,12 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
-  "Page Caméras : toutes les caméras, 2 par ligne, toucher une caméra pour l'agrandir",
-  "Ajout d'une caméra : le code est vérifié avant l'enregistrement",
-  "Caméras : l'image revient toujours en revenant sur la page"
+  "Appareils Tuya : commandes en direct sur le réseau local, le cloud seulement en secours",
+  "Si le service Tuya ne répond plus, les appareils sont lus en direct",
+  "Message guidé quand un appareil a besoin d'une nouvelle clé (service Tuya à réactiver)"
  ],
  "hachages": {
-  "index.html": "a43f24ea3d6fdbd7a16446c26aa8f52c9712081f7724d51b7428dfcab96fa393",
+  "index.html": "d8377bb6ae94410601e4f66bd0098289cf7f2c30acf1dadeb8797c93a2f8821f",
   "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
   "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
   "inter700.woff2": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
@@ -28,5 +28,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEQCIFFqWitU5nlVCPGXK6rbfgRW3/leYRLi+F7C3ty5rYrQAiBjn8C2hUBCIN7lek9EZSrLFEEEmaI2IoBhHGLe2BTnSA=="
+ "signature": "MEUCIQDnR7urKoe0C/3QF44QURSMuqy/guhIdq2fZFT9Rr+OtwIgEiz1z9PzqRDOZSLSzxwA2Wm+rjtvfXgh6981+4nxddg="
 }
