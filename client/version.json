@@ -1,7 +1,7 @@
 {
- "web": 64,
- "apk": 67,
- "nom": "2.67",
+ "web": 65,
+ "apk": 70,
+ "nom": "2.70",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -14,7 +14,9 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
-  "Jumelage par Internet jusqu'à la connexion d'une autre maison"
+  "Onglets en bas de l'écran",
+  "Page Appareils : tous les appareils, marche/arrêt, température, nom et logo",
+  "Ajout d'appareils (Shelly, Hue, caméras Tapo) et programmes"
  ],
  "hachages": {
   "index.html": "4254e3feaf99b92f83b8968ae2e3eecbfe7cc70e5bfc94178a8a9161d806d1f3",
@@ -26,5 +28,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEUCIQCaXL0IEnr5Dz61HTZwDXHkjAMaxnHhQ+ngul04j/Cz6QIgYyaMCAiwnJiLd0z7EhTwew3cRE4qI23TA2ysAuZgVHQ="
+ "signature": "MEUCIEFXODTAcT/byZY5vziwSYY431H/I/K0L7tvC3nFesI+AiEA6F/vbPa61kcwBPlpE0s5Sb2oDdn4DXKJBs5Bv3peYa8="
 }
