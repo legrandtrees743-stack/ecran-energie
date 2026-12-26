@@ -1,7 +1,7 @@
 {
- "web": 87,
- "apk": 81,
- "nom": "2.81",
+ "web": 88,
+ "apk": 82,
+ "nom": "2.82",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -14,12 +14,13 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
-  "Mouvement : la caméra s'ouvre et se referme comme un vieil écran, en étoile",
-  "Météo des tablettes jumelées : celle de la maison affichée",
-  "La météo est chargée avant la fin de l'écran de chargement"
+  "Factures : touchez « facture du mois » pour le détail HP / HC, batterie, production, en € HT et TTC",
+  "Bouton Factures en haut de la page Courbe : les factures sont enregistrées chaque mois",
+  "Envoi d'une facture par mail (PDF) ou par SMS",
+  "Page Courbe : les courbes prennent toute la hauteur"
  ],
  "hachages": {
-  "index.html": "4cdb032503523bea8f4ea59e3ff31a289e5d835d49c9c8eb0b8cae3b49242702",
+  "index.html": "f2f1a778b87215cfd3bdf0c4a9eee6489398eabb03f6158610b5ac8cdfaf8da8",
   "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
   "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
   "inter700.woff2": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
@@ -28,5 +29,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEYCIQCW3PCEp/D4seAaq/nV6o+MpimPBCuWOZJHe5QrHrbQUAIhAMiFA5H2KLAThFr8P3XFamVL9dBbQm+gW+Jdn9+oZztU"
+ "signature": "MEQCICxEE6s1JLDOkbv2qdiOB6ABZWNudvOho6L+r2Nvjz6fAiAwBdmDq6X+deB0Kv36HzRwH1tbeyTXs4xfb2o1caGphw=="
 }
