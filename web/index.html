@@ -356,9 +356,9 @@ body.endemo .page{padding-bottom:60px}
 .appvs{display:block;color:#8A90A0;font-size:14px;margin:8px 0 14px}
 .appvk{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .appvt{height:92px;border-radius:16px;background:#2A2D35;border:2px solid transparent;color:#E8EAED;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:500 15px Inter,sans-serif;padding:0}
-.appvr{display:flex;align-items:center;justify-content:space-between;background:#0F1014;border:1px solid #2A2D35;border-radius:14px;padding:12px 16px;margin-top:12px;font-size:20px}.apcons{display:flex;align-items:center;gap:18px}.apcons b{font:700 34px 'Oxanium',sans-serif;min-width:80px;text-align:center}.apcons button{width:56px;height:56px;border-radius:50%;background:#2A2D35;border:0;color:#E8EAED;font-size:30px}.appvt span{color:#9AA0AA}.appvt.on{background:#3A3016;border-color:#F0B44F;color:#F0C46E}.appvt.on span{color:#F0C46E}
+.appvr{display:flex;align-items:center;justify-content:space-between;background:#0F1014;border:1px solid #2A2D35;border-radius:14px;padding:12px 16px;margin-top:12px;font-size:20px}.apcons{display:flex;align-items:center;gap:18px}.apcons b{font:700 34px 'Oxanium',sans-serif;min-width:80px;text-align:center}.apcons button{width:56px;height:56px;border-radius:50%;background:#2A2D35;border:0;color:#E8EAED;font-size:30px}.apetatc{min-height:22px;margin-top:8px;font-size:16px;color:#9AA0AA;text-align:right}.appvt span{color:#9AA0AA}.appvt.on{background:#3A3016;border-color:#F0B44F;color:#F0C46E}.appvt.on span{color:#F0C46E}
 .monte{animation:monte .45s cubic-bezier(.3,.8,.3,1) both}@keyframes monte{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-</style></head><body>
+</style></head><body><div id="mchg" data-boot="1" style="position:fixed;top:0;right:0;bottom:0;left:0;z-index:70;background:#0B0C0F;display:flex;flex-direction:column;align-items:center;justify-content:center"><svg viewBox="-2 -2 28 28" style="width:150px;height:150px;overflow:visible" aria-hidden="true"><path d="M12 3 L22 11.5 L19 11.5 L19 21 L5 21 L5 11.5 L2 11.5 Z" fill="none" stroke="#23262D" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
 
 <div id="install"></div>
 <div class="badgedemo" id="badgeDemo">MODE DÉMO</div>
@@ -922,12 +922,13 @@ function chargementMaison(){badgeMaison();var a=maisonAct(),o=document.getElemen
   // au demarrage de l'appli aussi : ecran de chargement jusqu'aux premieres valeurs a jour (45 s au plus)
   var moi=!a&&s&&s.phase==='ecran'&&!premierFrais;if(moi&&(s.frais||Date.now()-debutPage>45000||demo))premierFrais=true,moi=false;
   if(o&&o.dataset.sortie)return;
-  if(!s||!(a&&s.chargement||moi)){if(o)sortieChargement(o);return}
+  if(!s||!(a&&s.chargement||moi)){if(o){if(o.dataset.boot&&(!s||s.phase!=='ecran'))o.remove();else sortieChargement(o)}return}
   if(!o){o=document.createElement('div');o.id='mchg';document.body.appendChild(o)}
   var hm='<svg class="mmai" viewBox="-2 -2 28 28" aria-hidden="true"><path d="M12 3 L22 11.5 L19 11.5 L19 21 L5 21 L5 11.5 L2 11.5 Z" fill="none" stroke="#23262D" stroke-width="1.6" stroke-linejoin="round"/><path class="mtrace" style="stroke-dasharray:0 999" d="M12 3 L22 11.5 L19 11.5 L19 21 L5 21 L5 11.5 L2 11.5 Z" fill="none" stroke="#2FBF71" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="mcn">'+esc(a?s.maison||'':nomChezMoi())+'</div><div class="mcs">'+(s.lent?'la tablette ne répond pas pour le moment…':'récupération des valeurs…')+'</div>'
     +(a?'<button class="btn2" style="margin-top:28px;width:auto;padding:0 26px" onclick="choisirMaison(\'\')">Revenir à '+esc(nomChezMoi())+'</button>':'');
-  if(o.dataset.h!==hm){o.dataset.h=hm;o.innerHTML=hm}
+  if(o.dataset.h!==hm){o.dataset.h=hm;o.innerHTML=hm;o.removeAttribute('data-boot')}
   if(!mTraceAnim)mTraceAnim=requestAnimationFrame(tracerMaison)}
+setTimeout(chargementMaison,0);   // des le demarrage : pas d'ecran sans valeurs avant le chargement
 setInterval(function(){chargementMaison();if(menuMaisons&&!ajoutMaison&&!document.querySelector('#mpan .mboite .mt'))dessinerMaisons()},1000);
 (function(){var st=document.createElement('style');st.textContent=
  '#mbadge{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:8px;background:#13301F;border:1px solid #1F5A36;color:#7DD3A8;border-radius:22px;padding:8px 18px;font:600 18px Inter,sans-serif}.bcoin.mact{background:#13301F;border-color:#1F5A36;color:#7DD3A8}.bcoin{color:#9AA0AA}'
@@ -1379,11 +1380,16 @@ function apPave(id){toucheT=Date.now();var a=apTous().filter(function(x){return 
 function apPaveCmd(){var p=AP.pave,e=document.getElementById('appvc');if(!e)return;var h='';if(!p.en){e.innerHTML='';return}
  if(p.on!=null)h+='<div class="appvr"><span>'+(p.on?'Allumé':'Éteint')+'</span><span class="apsw'+(p.on?' on':'')+'" role="switch" aria-checked="'+(!!p.on)+'" onclick="apPaveOnOff()"></span></div>';
  if(p.cons!=null&&(p.type==='radiateur'||p.type==='clim'||p.type==='pac'))h+='<div class="appvr"><span>Température</span><span class="apcons"><button onclick="apPaveT(-1)" aria-label="Moins">−</button><b>'+f0.format(p.cons)+'°</b><button onclick="apPaveT(1)" aria-label="Plus">+</button></span></div>';
- e.innerHTML=h}
-function apPaveOnOff(){var p=AP.pave;p.on=!p.on;R.apCommander(p.id,p.on);apPaveCmd()}
-var apTT=0;function apPaveT(d){var p=AP.pave;p.cons=Math.max(p.type==='radiateur'?5:16,Math.min(30,Math.round(p.cons)+d));apPaveCmd();clearTimeout(apTT);apTT=setTimeout(function(){if(R.apConsigne)R.apConsigne(p.id,p.cons)},900)}
+ h+='<div class="apetatc" id="apetatc" aria-live="polite">'+(AP.cmdTxt||'')+'</div>';e.innerHTML=h}
+// retour immediat : l'interrupteur bascule tout de suite, on bloque les appuis pendant l'envoi et on dit par ou c'est passe
+var apCmdT=0,apCmdBloque=0;function apSuivreCmd(id){var t0=Date.now();if(id.indexOf('tuya:')!==0){AP.cmdTxt='✓ envoyé';if(AP.pave)apPaveCmd();return}AP.cmdTxt='envoi…';apCmdBloque=t0+1500;clearInterval(apCmdT);
+ apCmdT=setInterval(function(){var d={};try{d=JSON.parse(R.apDerniereCommande?R.apDerniereCommande():'{}')}catch(e){}
+  if(d.id===id&&d.t>=t0-200){clearInterval(apCmdT);apCmdBloque=0;AP.cmdTxt=d.voie==='direct'?'✓ fait ('+f1.format(d.ms/1000)+' s)':d.voie==='cloud'?'✓ fait par le cloud ('+f0.format(d.ms/1000)+' s)':'⚠ l\'appareil ne répond pas';if(AP.pave)apPaveCmd();return}
+  if(Date.now()-t0>25000){clearInterval(apCmdT);apCmdBloque=0;AP.cmdTxt='⚠ pas de réponse';if(AP.pave)apPaveCmd()}},300);if(AP.pave)apPaveCmd()}
+function apPaveOnOff(){var p=AP.pave;if(Date.now()<apCmdBloque)return;p.on=!p.on;R.apCommander(p.id,p.on);apSuivreCmd(p.id)}
+var apTT=0;function apPaveT(d){var p=AP.pave;p.cons=Math.max(p.type==='radiateur'?5:16,Math.min(30,Math.round(p.cons)+d));apPaveCmd();clearTimeout(apTT);apTT=setTimeout(function(){if(R.apConsigne){R.apConsigne(p.id,p.cons);apSuivreCmd(p.id)}},700)}
 function apPaveTouches(){document.getElementById('appvk').innerHTML=Object.keys(APT).map(function(k){return '<button class="appvt'+(k===AP.pave.type?' on':'')+'" onclick="AP.pave.type=\''+k+'\';apPaveTouches()">'+apSvg(k,34)+'<span>'+APT[k][0]+'</span></button>'}).join('')}
-function apPaveFermer(){var d=document.getElementById('appave');if(d)d.remove();AP.pave=null}
+function apPaveFermer(){var d=document.getElementById('appave');if(d)d.remove();AP.pave=null;AP.cmdTxt='';clearInterval(apCmdT)}
 function apPaveOk(){var p=apPerso(),id=AP.pave.id,n=document.getElementById('appvn').value.trim();p[id]={type:AP.pave.type,nom:n&&n!==AP.pave.orig?n:''};ecrireLS('apPerso',p);apPaveFermer();pageChauffage()}
 // --- cloud Tuya : action demandee au client quand il en faut (cle d'un appareil reappaire, nouvel appareil, essai expire)
 function apCloud(){try{return JSON.parse(R.tuyaCloud?R.tuyaCloud():'{}')}catch(e){return {}}}
@@ -1447,7 +1453,7 @@ function apMarqueOk(){if(AP.filtre==='camera'){if(!apVal('apus')||!apVal('apmd')
 function apRadar(f){AP.filtre=f;AP.vus={};AP.fiche=null;if(R.apRechercher)R.apRechercher();apAller('radar')}
 function apRadarSuivre(){var n=0;function tour(){if(AP.vue!=='radar'){clearInterval(AP.poll);return}var r=apJ('apRecherche','{"fini":true,"liste":[]}'),rad=document.getElementById('aprad');if(!rad)return;
   var l=r.liste.filter(function(x){return !AP.filtre||x.marque===AP.filtre});
-  l.forEach(function(x){if(AP.vus[x.ip])return;var i=Object.keys(AP.vus).length;AP.vus[x.ip]=x;var a=i*2.4+.6,rr=30+((i*17)%14),d=document.createElement('div');d.className='apblip '+(x.compatible?'ok':'ko');d.style.left=(50+rr*Math.cos(a))+'%';d.style.top=(50+rr*Math.sin(a))+'%';
+  l.forEach(function(x){if(AP.vus[x.ip])return;var i=Object.keys(AP.vus).length;AP.vus[x.ip]=x;var a=i*2.4+.6,rr=30+((i*17)%14),d=document.createElement('div');d.className='apblip '+(x.compatible?'ok':'ko');d.setAttribute('data-ip',x.ip);d.style.left=(50+rr*Math.cos(a))+'%';d.style.top=(50+rr*Math.sin(a))+'%';
    d.innerHTML='<span class="aplo">'+ic(x.icone==='video'?'video':x.icone==='bulb'?'lampe':x.icone==='toggle-right'?'prise':'inconnu',26)+'</span><span class="apbn">'+esc(x.nom)+'</span>';d.onclick=function(){apFiche(x)};rad.appendChild(d)});
   var k=l.length,nb=document.getElementById('apnb');if(nb)nb.textContent=r.fini?(k?k+(k>1?' appareils trouvés':' appareil trouvé')+' · touchez-en un pour le détail':'Aucun nouvel appareil trouvé'):(k?k+(k>1?' appareils trouvés…':' appareil trouvé…'):'recherche…');
   if(r.fini){clearInterval(AP.poll);rad.classList.add('fini')}}
@@ -1465,7 +1471,7 @@ function apAjouter(){var x=AP.fiche;if(!x)return;var er=document.getElementById(
  if(x.marque==='camera'&&(!apVal('apus')||!apVal('apmd'))){er.textContent='Entrez l\'identifiant et le mot de passe de la caméra.';return}
  er.textContent='';b.textContent='Ajout…';R.apAjouter(x.marque,x.ip,x.marque==='camera'?x.nom:'',apVal('apus'),apVal('apmd'));
  var t=setInterval(function(){var r=R.apAjoutResultat();if(r==='cours')return;clearInterval(t);b.textContent='Ajouter cet appareil';
-  if(r==='ok'){AP.msg=x.nom+' a été ajouté.';apReset();pageChauffage();return}
+  if(r==='ok'){if(AP.enInstall){AP.ajoutes=(AP.ajoutes||0)+1;apFicheFermer();var bl=document.querySelector('.apblip[data-ip="'+x.ip+'"]');if(bl)bl.remove();var t=document.getElementById('apajt');if(t)t.textContent=AP.ajoutes+(AP.ajoutes>1?' appareils ajoutés':' appareil ajouté');return}AP.msg=x.nom+' a été ajouté.';apReset();pageChauffage();return}
   if(r==='bouton'){er.textContent='Le pont attend encore l\'appui sur son bouton : appuyez dessus puis touchez « Ajouter ».';return}
   if(r==='mdp'){document.getElementById('apmdz').innerHTML='<label class="aplab">Mot de passe du Shelly<input id="apmd" type="password"></label>';er.textContent='Ce Shelly est protégé par un mot de passe.';return}
   er.textContent=r},500)}
