@@ -1,5 +1,5 @@
 {
- "web": 84,
+ "web": 85,
  "apk": 79,
  "nom": "2.79",
  "apkFichier": "ecran-energie.apk",
@@ -14,11 +14,11 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
-  "Commandes Tuya en direct sur le réseau, sans attente, avec « ✓ fait » dans la fiche",
-  "Écran de chargement dès l'ouverture de l'appli"
+  "Noirs en noir profond (OLED)",
+  "L'écran de chargement reste 2 secondes de plus, une fois les valeurs à jour"
  ],
  "hachages": {
-  "index.html": "e0c261f4a4f693e876e20dfdac2132ee7e902b51b27e8d76d470ff3a9932ad8f",
+  "index.html": "bd18383cebb3cf8d9da8b7b9a1d5a8a0729aba6abe561a4dcbc705b762bff04f",
   "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
   "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
   "inter700.woff2": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
@@ -27,5 +27,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEYCIQDdU04CXX1R2iTQJbAychTCtgOumCNdL68D0esOMr8o7wIhAMtr6VmCbHipUCfCBOXg/fcNm4kKp+Ev+u/w3yVHQlp/"
+ "signature": "MEYCIQDtQTdivIpayYJePGp6W4KLUuLFcS9F81QDdRroEyy30AIhALIyt5rpnvxMdqRHMe15yv9GbqfPJiQ9y/zB88b0s9R/"
 }
