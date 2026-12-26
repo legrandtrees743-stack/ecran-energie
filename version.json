@@ -1,7 +1,7 @@
 {
- "web": 93,
- "apk": 85,
- "nom": "2.85",
+ "web": 94,
+ "apk": 86,
+ "nom": "2.86",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -14,11 +14,12 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
-  "Factures envoyées par mail depuis l'adresse de l'appli (nouvelle adresse)",
-  "En cas de refus, le message du serveur d'envoi s'affiche tel quel"
+  "Case « Envoyer chaque mois » : la facture part toute seule le lendemain de la fin du mois, à 10h",
+  "Mail des factures : « Facture de <mois> » avec le PDF",
+  "Mail plus propre pour éviter les spams"
  ],
  "hachages": {
-  "index.html": "84a9ae110236053f8eac1bb7054e84891e1609771061dec78ba3d560afdb1ff0",
+  "index.html": "229e3381bb96c2be1eaa28291f2c85080a3c7f8c3d03da7fc06112b4d73f2d2a",
   "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
   "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
   "inter700.woff2": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
@@ -27,5 +28,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEUCIEFHjvimdpueuv1HT6IZ3+gwenYRpTjfvahujLU9CfFmAiEAvNu3Wwa06DBBi0hyRHHcHVlTXWHAQLsm7j9ueqPMRJs="
+ "signature": "MEQCIASQgU5l2AMxW1gDuNQ3Mo6CGgSqGAPvhUpNkDm9DtTjAiAP/zr0nXM/eBgGYwkrRxtRW0d/dVuhp9N2jYKFpnxVIw=="
 }

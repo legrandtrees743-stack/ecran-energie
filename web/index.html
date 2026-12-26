@@ -396,6 +396,7 @@ body.endemo .page{padding-bottom:60px}
 .ofact,.factm{cursor:pointer}
 @media (max-width:560px){.fvn{width:54px;font-size:18px}.fvttc{width:62px}.fvr{gap:6px}.fvrl{font-size:16px}.fvrl small{font-size:12px}.fvpt{margin-right:5px}.fvh{padding:14px 14px 10px;gap:10px}.fvc{padding:14px 12px 30px}.fvs{padding:12px 12px 6px}.fvenv span{display:none}.fvenv{padding:0 14px}.fvl{padding:14px;gap:10px}.fvlm b{font-size:21px}.fvlm small{font-size:13px}.fvlv{font-size:23px}.fvlv small{font-size:12px}.fvttl b{font-size:32px}.fvt b{font-size:24px}}
 .ocerr{display:block;font:500 13px Inter,sans-serif;color:#F5A142;text-transform:none;letter-spacing:0;margin-top:2px;white-space:normal;word-break:break-word}
+.fvauto{display:flex;align-items:center;gap:14px;font-size:18px;color:#F2F3F5;padding:2px 2px}.fvauto input{width:28px;height:28px;flex:none;accent-color:#F5D76E;margin:0}.fvauto small{display:block;font-size:13px;color:#9AA0AA;margin-top:2px}
 </style></head><body><div id="mchg" data-boot="1" style="position:fixed;top:0;right:0;bottom:0;left:0;z-index:70;background:#000000;display:flex;flex-direction:column;align-items:center;justify-content:center"><svg viewBox="-2 -2 28 28" style="width:150px;height:150px;overflow:visible" aria-hidden="true"><path d="M12 3 L22 11.5 L19 11.5 L19 21 L5 21 L5 11.5 L2 11.5 Z" fill="none" stroke="#23262D" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
 
 <div id="install"></div>
@@ -1418,6 +1419,7 @@ function factDessiner(){var v=document.getElementById('facv');if(!v){v=document.
  var m=FV.pile[FV.pile.length-1],h;
  if(m==='liste'){h='<div class="fvh"><button class="fvb" aria-label="Retour" onclick="factRetour()">'+fvBtn('fl')+'</button><div class="fvt"><b>Factures</b><small>'+esc(fvNom())+'</small></div></div><div class="fvc">';
   FV.liste.forEach(function(x,i){var c=fvCalc(x);h+='<button class="fvl'+(x.enCours?' enc':'')+'" onclick="factVoir('+i+')"><span class="fvlm"><b>'+fvTitre(x)+'</b><small>'+fvJ(c.debut)+' → '+fvJ(c.fin)+(x.enCours?' · <i>en cours</i>':'')+'</small></span><span class="fvlv">'+fvE(c.total)+'<small> € TTC</small></span>'+fvBtn('ch')+'</button>'});
+  var fa=lireLS('factAuto',null);if(fa&&fa.dest&&factAutoOk())h+='<div class="fvnote" style="color:#7DD3A8">Envoi automatique à '+esc(fa.dest)+' chaque mois, le lendemain de la fin du mois à 10h (case à décocher dans « Envoyer »).</div>';
   if(FV.liste.length<2)h+='<div class="fvnote">Chaque facture est enregistrée toute seule à la fin du mois de facturation et reste consultable ici.</div>';
   v.innerHTML=h+'</div>';return}
  var x=FV.liste[FV.i];if(!x)return factFermer();var c=fvCalc(x);
@@ -1446,11 +1448,11 @@ function factHtml(c){var x=c.x,h='<div class="fvper"><b>'+fvPeriode(c)+'</b>'+(x
 // --- envoi par mail ou SMS
 function factEnv(){toucheT=Date.now();var d=document.getElementById('fvenvp');if(d)d.remove();d=document.createElement('div');d.id='fvenvp';
  d.innerHTML='<div class="fvfond" onclick="factEnvFermer()"></div><div class="fvep"><div class="fvet">Envoyer la facture</div><div class="fvmode"><button id="fvm-mail" onclick="factEnvMode(\'mail\')">Par mail</button><button id="fvm-sms" onclick="factEnvMode(\'sms\')">Par SMS</button></div>'
-  +'<input id="fvdest" class="fvin" autocomplete="off"><div class="fvmsg" id="fvmsg" aria-live="polite"></div><button class="fvgo" onclick="factEnvGo()">Envoyer</button></div>';
+  +'<input id="fvdest" class="fvin" autocomplete="off" oninput="factAutoMaj()"><label class="fvauto" id="fvautol" style="display:none"><input type="checkbox" id="fvauto" onchange="factAutoCoche()"><span>Envoyer chaque mois<small>le lendemain de la fin du mois, à 10h, à cette adresse</small></span></label><div class="fvmsg" id="fvmsg" aria-live="polite"></div><button class="fvgo" onclick="factEnvGo()">Envoyer</button></div>';
  document.body.appendChild(d);factEnvMode(FV.env)}
 function factEnvMode(m){FV.env=m;var i=document.getElementById('fvdest');if(!i)return;['mail','sms'].forEach(function(k){document.getElementById('fvm-'+k).className=k===m?'on':''});
  i.type=m==='mail'?'email':'tel';i.setAttribute('inputmode',m==='mail'?'email':'tel');i.placeholder=m==='mail'?'adresse mail':'numéro de téléphone';i.value=lireLS(m==='mail'?'factMail':'factTel','');
- var cr=courReglage();FV.app=false;document.getElementById('fvmsg').textContent=m==='mail'?(cr&&(cr.ok||cr.integre)?'La facture part en PDF depuis '+(cr.ok?cr.adresse:cr.integre)+'.':'L\'application de mail s\'ouvre avec la facture en PDF et l\'adresse remplie : il reste à appuyer sur envoyer.'):'Le résumé de la facture part par SMS.';document.getElementById('fvmsg').className='fvmsg'}
+ var cr=courReglage();FV.app=false;document.getElementById('fvmsg').textContent=m==='mail'?(cr&&(cr.ok||cr.integre)?'La facture part en PDF depuis '+(cr.ok?cr.adresse:cr.integre)+'.':'L\'application de mail s\'ouvre avec la facture en PDF et l\'adresse remplie : il reste à appuyer sur envoyer.'):'Le résumé de la facture part par SMS.';document.getElementById('fvmsg').className='fvmsg';factAutoMaj()}
 function factEnvFermer(){var d=document.getElementById('fvenvp');if(d)d.remove()}
 function factEnvGo(){toucheT=Date.now();var m=FV.env,i=document.getElementById('fvdest'),v=(i.value||'').trim(),msg=document.getElementById('fvmsg');
  if(m==='mail'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){msg.className='fvmsg err';msg.textContent='Écrivez une adresse mail, par exemple nom@gmail.com.';return}
@@ -1459,7 +1461,8 @@ function factEnvGo(){toucheT=Date.now();var m=FV.env,i=document.getElementById('
  var txt='Facture d\'électricité'+(nom?' '+nom:'')+' du '+fvJ(c.debut,true)+' au '+fvJ(c.fin,true)+(c.x.enCours?' (en cours)':'')+' : ';
  c.res.forEach(function(r){txt+=r.l+' '+fvK(r.k)+' kWh '+fvE(r.e)+' €, '});if(c.bat)txt+='batterie '+fvK(c.bl.reduce(function(a,r){return a+r.k},0))+' kWh, ';
  if(c.prod)txt+='production '+fvK(c.produit)+' kWh, ';txt+='total '+fvE(c.total)+' € TTC ('+fvE(c.totalHt)+' € HT). Estimation Écran énergie.';
- var o={mode:m==='mail'&&FV.app?'mailApp':m,dest:v,sujet:'Facture d\'électricité '+t+(nom?' · '+nom:''),texte:txt,nom:'Facture-electricite-'+c.x.mois};
+ var fm=(/^[aeiouyéèêàâîôûh]/i.test(t)?'Facture d\'':'Facture de ')+t;   // mail : seulement « Facture de décembre 2026 » (texte et objet)
+ var o={mode:m==='mail'&&FV.app?'mailApp':m,dest:v,sujet:m==='mail'?fm:'Facture d\'électricité '+t+(nom?' · '+nom:''),texte:m==='mail'?fm:txt,texteMail:fm,nom:'Facture-electricite-'+c.x.mois};
  msg.className='fvmsg';msg.textContent='Préparation…';
  setTimeout(function(){var r=window.Android?'maj':'demo';try{o.png=factImage(c).split(',')[1];if(R.envoyerFacture)r=R.envoyerFacture(JSON.stringify(o))}catch(e){r='erreur'}
   if(r==='envoi'){msg.className='fvmsg';msg.textContent='Envoi du mail…';var n=0,t=setInterval(function(){var e=R.courrielEtat();if(e==='envoi'&&++n<120)return;clearInterval(t);
@@ -1536,6 +1539,23 @@ function courEssai(nouveau){var o={enregistrer:!!nouveau};
  var res=R.courrielEssayer(JSON.stringify(o));if(res!=='envoi')return courMsg(res.replace(/^erreur:/,''));
  courMsg('Envoi de l\'essai…',0);clearInterval(CR.t);var n=0;CR.t=setInterval(function(){var e=R.courrielEtat();if(e==='envoi'&&++n<120)return;clearInterval(CR.t);
   if(e==='ok'){if(nouveau){CR.edit=false;majCour()}courMsg('Essai envoyé à '+o.adresse+' : regardez la boîte de réception.',true)}else courMsg(e==='envoi'?'Pas de réponse du serveur.':e.replace(/^erreur:/,''))},500)}
+// --- envoi automatique chaque mois (tablette principale, sa propre maison) : le lendemain de la fin du mois de facturation, a 10h
+var FA={t:0};
+function factAutoOk(){var s=etat();return s.role!=='s'&&!(typeof maisonAct==='function'&&maisonAct())&&!!R.envoyerFacture}
+function factPrecedente(s){var jf=Math.min(28,Math.max(1,s.jourFact||1)),n=new Date(),d=new Date(n.getFullYear(),n.getMonth(),jf);if(n<d)d.setMonth(d.getMonth()-1);d.setHours(10);
+ var p=new Date(d);p.setMonth(p.getMonth()-1);return {cle:p.getFullYear()+'-'+('0'+(p.getMonth()+1)).slice(-2),a:d.getTime()}}
+function factAutoCoche(){var c=document.getElementById('fvauto'),i=document.getElementById('fvdest'),msg=document.getElementById('fvmsg'),v=(i.value||'').trim();
+ if(c.checked){if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){c.checked=false;msg.className='fvmsg err';msg.textContent='Écrivez d\'abord l\'adresse qui recevra les factures.';return}
+  ecrireLS('factMail',v);ecrireLS('factAuto',{dest:v,fait:factPrecedente(etat()).cle});msg.className='fvmsg ok';msg.textContent='Chaque facture partira à '+v+' le lendemain de la fin du mois, à 10h.'}
+ else{ecrireLS('factAuto',null);msg.className='fvmsg';msg.textContent='Envoi automatique arrêté.'}}
+function factAutoMaj(){var l=document.getElementById('fvautol'),c=document.getElementById('fvauto'),i=document.getElementById('fvdest');if(!l)return;var cr=courReglage(),a=lireLS('factAuto',null);
+ var ok=FV.env==='mail'&&factAutoOk()&&cr&&(cr.ok||cr.integre);l.style.display=ok?'':'none';c.checked=!!(a&&a.dest&&i&&a.dest===(i.value||'').trim())}
+setInterval(function(){try{var a=lireLS('factAuto',null);if(!a||!a.dest||!factAutoOk())return;var s=etat(),p=factPrecedente(s);
+ if(a.fait===p.cle||Date.now()<p.a||Date.now()-FA.t<1800000)return;var cr=courReglage();if(!cr||!(cr.ok||cr.integre))return;
+ var x=fvArchives().filter(function(f){return f.mois===p.cle})[0];if(!x)return;                    // facture du mois pas encore enregistree
+ FA.t=Date.now();var c=fvCalc(x),t=fvTitre(x).toLowerCase(),fm=(/^[aeiouyéèêàâîôûh]/i.test(t)?'Facture d\'':'Facture de ')+t;
+ var r=R.envoyerFacture(JSON.stringify({mode:'mail',dest:a.dest,sujet:fm,texte:fm,texteMail:fm,nom:'Facture-electricite-'+x.mois,png:factImage(c).split(',')[1]}));if(r!=='envoi')return;
+ var n=0,iv=setInterval(function(){var e=R.courrielEtat();if(e==='envoi'&&++n<120)return;clearInterval(iv);if(e==='ok'){a.fait=p.cle;a.dernier=Date.now();ecrireLS('factAuto',a)}},1000)}catch(e){}},60000);
 // bouton « Factures » en haut de la page Courbe
 function blocFactures(){var s=etat();if(!(aboOn(s)||s.hp_me>0||s.hc_me>0))return '';var n=0;try{n=((courbesData||{}).factures||[]).length}catch(e){}
  var c=fvCalc(fvCourante(s));return '<button class="ofbtn" onclick="factListeOuvrir()"><span class="olog" style="width:44px;height:44px;background:#383015;color:#F5D76E">'+fvBtn('fact')+'</span><span class="otn"><b>Factures</b><small>'+fvTitre(c.x)+' en cours : '+fvE(c.total)+' € TTC'+(n?' · '+n+' enregistrée'+(n>1?'s':''):'')+'</small></span>'+fvBtn('ch')+'</button>'}
