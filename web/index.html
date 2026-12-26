@@ -357,6 +357,7 @@ body.endemo .page{padding-bottom:60px}
 .appvk{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .appvt{height:92px;border-radius:16px;background:#2A2D35;border:2px solid transparent;color:#E8EAED;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:500 15px Inter,sans-serif;padding:0}
 .appvr{display:flex;align-items:center;justify-content:space-between;background:#0F1014;border:1px solid #2A2D35;border-radius:14px;padding:12px 16px;margin-top:12px;font-size:20px}.apcons{display:flex;align-items:center;gap:18px}.apcons b{font:700 34px 'Oxanium',sans-serif;min-width:80px;text-align:center}.apcons button{width:56px;height:56px;border-radius:50%;background:#2A2D35;border:0;color:#E8EAED;font-size:30px}.appvt span{color:#9AA0AA}.appvt.on{background:#3A3016;border-color:#F0B44F;color:#F0C46E}.appvt.on span{color:#F0C46E}
+.monte{animation:monte .45s cubic-bezier(.3,.8,.3,1) both}@keyframes monte{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 </style></head><body>
 
 <div id="install"></div>
@@ -902,16 +903,28 @@ function badgeMaison(){var a=maisonAct(),g=document.getElementById('mbadge'),m=a
   if(!g){g=document.createElement('div');g.id='mbadge';g.onclick=ouvrirMaisons;document.body.appendChild(g)}
   var t=ICO_MAISON.replace('width="28" height="28"','width="20" height="20"')+esc(m.nom)+(m.frais?'':' · connexion…');if(g.dataset.t!==t){g.innerHTML=t;g.dataset.t=t}}
 // chargement : une maison qui se trace, le trait s'allonge et se raccourcit sans jamais se refermer
-var mTraceT0=0,mTraceAnim=0;
-function tracerMaison(){var p=document.querySelector('#mchg .mtrace');if(!p){mTraceAnim=0;return}var L=p.getTotalLength();if(!mTraceT0)mTraceT0=performance.now();
+var mTraceT0=0,mTraceAnim=0,mSortie=false;
+// fin du chargement (A) : le trait boucle la maison, elle s'illumine puis s'efface, et les tuiles montent une a une
+function sortieChargement(o){if(o.dataset.sortie)return;o.dataset.sortie='1';mSortie=true;var p=o.querySelector('.mtrace'),sv=o.querySelector('.mmai');
+ function fin(){o.style.transition='opacity .45s ease';o.style.opacity='0';if(sv){sv.style.transition='transform .45s cubic-bezier(.3,.8,.3,1)';sv.style.transform='scale(1.25)'}
+  setTimeout(function(){monterTuiles(ongletsOn?ongletActif:'')},80);setTimeout(function(){o.remove();mSortie=false;mTraceT0=0},520)}
+ if(!p){fin();return}var L=p.getTotalLength(),d0=parseFloat(p.style.strokeDasharray)||L*.4,o0=parseFloat(p.style.strokeDashoffset)||0,t0=performance.now();
+ (function f(t){var q=Math.min(1,(t-t0)/450),e=1-Math.pow(1-q,3);p.style.strokeDasharray=(d0+(L-d0)*e)+' '+Math.max(0.01,(L-d0)*(1-e));p.style.strokeDashoffset=o0*(1-e);
+  if(q<1){requestAnimationFrame(f);return}p.style.strokeDasharray='none';p.style.transition='filter .25s';p.style.filter='drop-shadow(0 0 16px #2FBF71)';setTimeout(function(){p.style.filter='drop-shadow(0 0 5px #2FBF71)'},250);setTimeout(fin,420)})(t0)}
+
+function tracerMaison(){var p=document.querySelector('#mchg .mtrace');if(!p||mSortie){mTraceAnim=0;return}var L=p.getTotalLength();if(!mTraceT0)mTraceT0=performance.now();
   var s=(performance.now()-mTraceT0)/1000,k=(Math.sin(s*2.4)+1)/2,lg=L*(0.12+0.68*k),off=(s*0.42%1)*L+L*0.34*(1-Math.cos(s*2.4))/2;
   p.style.strokeDasharray=lg+' '+(L-lg);p.style.strokeDashoffset=-off;mTraceAnim=requestAnimationFrame(tracerMaison)}
+var premierFrais=false,debutPage=Date.now();
 function chargementMaison(){badgeMaison();var a=maisonAct(),o=document.getElementById('mchg');
-  var s=null;try{s=a?etat():null}catch(e){}
-  if(!a||!s||!s.chargement){if(o)o.remove();return}
+  var s=null;try{s=etat()}catch(e){}
+  // au demarrage de l'appli aussi : ecran de chargement jusqu'aux premieres valeurs a jour (45 s au plus)
+  var moi=!a&&s&&s.phase==='ecran'&&!premierFrais;if(moi&&(s.frais||Date.now()-debutPage>45000||demo))premierFrais=true,moi=false;
+  if(o&&o.dataset.sortie)return;
+  if(!s||!(a&&s.chargement||moi)){if(o)sortieChargement(o);return}
   if(!o){o=document.createElement('div');o.id='mchg';document.body.appendChild(o)}
-  var hm='<svg class="mmai" viewBox="-2 -2 28 28" aria-hidden="true"><path d="M12 3 L22 11.5 L19 11.5 L19 21 L5 21 L5 11.5 L2 11.5 Z" fill="none" stroke="#23262D" stroke-width="1.6" stroke-linejoin="round"/><path class="mtrace" style="stroke-dasharray:0 999" d="M12 3 L22 11.5 L19 11.5 L19 21 L5 21 L5 11.5 L2 11.5 Z" fill="none" stroke="#2FBF71" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="mcn">'+esc(s.maison||'')+'</div><div class="mcs">récupération des valeurs…</div>'
-    +'<button class="btn2" style="margin-top:28px;width:auto;padding:0 26px" onclick="choisirMaison(\'\')">Revenir à '+esc(nomChezMoi())+'</button>';
+  var hm='<svg class="mmai" viewBox="-2 -2 28 28" aria-hidden="true"><path d="M12 3 L22 11.5 L19 11.5 L19 21 L5 21 L5 11.5 L2 11.5 Z" fill="none" stroke="#23262D" stroke-width="1.6" stroke-linejoin="round"/><path class="mtrace" style="stroke-dasharray:0 999" d="M12 3 L22 11.5 L19 11.5 L19 21 L5 21 L5 11.5 L2 11.5 Z" fill="none" stroke="#2FBF71" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="mcn">'+esc(a?s.maison||'':nomChezMoi())+'</div><div class="mcs">'+(s.lent?'la tablette ne répond pas pour le moment…':'récupération des valeurs…')+'</div>'
+    +(a?'<button class="btn2" style="margin-top:28px;width:auto;padding:0 26px" onclick="choisirMaison(\'\')">Revenir à '+esc(nomChezMoi())+'</button>':'');
   if(o.dataset.h!==hm){o.dataset.h=hm;o.innerHTML=hm}
   if(!mTraceAnim)mTraceAnim=requestAnimationFrame(tracerMaison)}
 setInterval(function(){chargementMaison();if(menuMaisons&&!ajoutMaison&&!document.querySelector('#mpan .mboite .mt'))dessinerMaisons()},1000);
@@ -1243,7 +1256,11 @@ function allerOnglet(o){if(o===ongletActif&&document.getElementById('pg-'+o).sty
   if(o!=='ch')apReset();
   if(ongletActif==='ca'&&o!=='ca')arreterCamOng();
   if(ongletActif==='en'&&o!=='en')finCamera();
-  var change=o!==ongletActif;ongletActif=o;toucheT=Date.now();if(change){ongReformer();ongDessiner(o)}majOnglets(etat(),true)}
+  var change=o!==ongletActif;ongletActif=o;toucheT=Date.now();if(change){ongReformer();ongDessiner(o)}majOnglets(etat(),true);if(change)requestAnimationFrame(function(){monterTuiles(o)})}
+var MONTE_SEL='.ocarte,.ligtarif,.ocourbe,.centre .etiq,.chiffresw,.tension,.prodbilan,.cols .col,.ostitre,.osous,.otuile,.approg,.obloc,.ocaml,.ocamv,.apmsg,.apscan,.apmq,.apbl,.mtpor>*,.ligheure';
+function monterTuiles(o){var p=o?document.getElementById('pg-'+o):document.getElementById('fond');if(!p||p.style.display==='none')return;
+ var l=[].slice.call(p.querySelectorAll(MONTE_SEL)).filter(function(e){if(!e.offsetHeight)return false;var a=e.parentElement;while(a&&a!==p){if(a.matches&&a.matches(MONTE_SEL))return false;a=a.parentElement}return true});
+ l.slice(0,30).forEach(function(e,i){e.classList.remove('monte');void e.offsetWidth;e.style.animationDelay=Math.min(i*45,900)+'ms';e.classList.add('monte')})}
 function conPro(s){var pan=s.prod>0?s.prod:0;if(s.conso==null||s.conso<0)return [null,pan];return [Math.max(0,s.conso),pan]}
 function retourConso(){if(ongletsOn&&ongletActif!=='en'&&ongletActif!=='ca')allerOnglet('en')}
 function majOnglets(s,force){setTimeout(prechargerCams,4000);if(!ongletsOn)return;
