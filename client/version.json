@@ -1,7 +1,7 @@
 {
  "web": 66,
- "apk": 70,
- "nom": "2.70",
+ "apk": 71,
+ "nom": "2.71",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -14,9 +14,9 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
+  "La tablette s'annonce toute seule à l'installateur, sans code de jumelage",
   "Onglets en bas de l'écran",
-  "Page Appareils : tous les appareils, marche/arrêt, température, nom et logo",
-  "Ajout d'appareils (Shelly, Hue, caméras Tapo) et programmes"
+  "Page Appareils : tous les appareils, marche/arrêt, température, nom et logo"
  ],
  "hachages": {
   "index.html": "90c4300cfa78fc09c90736c4fdb73c9b187032956464aa6a7bff18531ea2ee12",
@@ -28,5 +28,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEUCIQCR9fFT5Cx3OnMebVc/8yYYh8NMfQKlB4OvMwmIAIsL+wIgc8Be/r2NKq0pmqzU84+3u2SVikyFiRVxpyP3+RxSkV8="
+ "signature": "MEYCIQCc4+B4SQSrkwoFUnFHDr1v7Rywt4x8f/u4uN0SFlHqcQIhAIGfCR0URRWi283Swm8T0GHmWQiCv24FGl4U7iK7rX83"
 }

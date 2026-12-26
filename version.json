@@ -1,7 +1,7 @@
 {
- "web": 75,
- "apk": 70,
- "nom": "2.70",
+ "web": 76,
+ "apk": 71,
+ "nom": "2.71",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -14,12 +14,11 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
-  "Tous les appareils sur la page Appareils, rangés par type",
-  "Toucher un appareil : l'allumer, l'éteindre, régler la température (radiateur, clim, PAC), changer son nom et son logo",
-  "Programmes : température cible, et déclenchement plus rapide"
+  "Les tablettes clients connectées à Internet apparaissent toutes seules dans le menu des maisons",
+  "Renommer une maison dans ses options"
  ],
  "hachages": {
-  "index.html": "f810c9185e1a498e0904125210a11dfe05d394f3cb372fdc9ce80e96ee4d9733",
+  "index.html": "bed5ab2af312517b7d056432f6f4ee7f5f59719c9217d0f4abb586c446507ab6",
   "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
   "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
   "inter700.woff2": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
@@ -28,5 +27,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEUCIAN+IbUW/ZAiNSUV96c4mDuMXsBBwQRruufXOzZWvDUlAiEAkGMmDIhE/R12dvAAji3eZVQnuxF1gH4z8P+oHhEF4mA="
+ "signature": "MEQCIA33AljNab4p5osgHQHH9sBxL6nHc123BBgdgkArooojAiAX2alzqwBQnboNlVyYi8ni3GIrobSsSsUZq9kWXJKypA=="
 }
