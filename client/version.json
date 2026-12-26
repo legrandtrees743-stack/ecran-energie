@@ -1,7 +1,7 @@
 {
- "web": 75,
- "apk": 79,
- "nom": "2.79",
+ "web": 77,
+ "apk": 81,
+ "nom": "2.81",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -14,11 +14,12 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
-  "Noirs en noir profond (OLED)",
-  "L'écran de chargement reste 2 secondes de plus, une fois les valeurs à jour"
+  "Mouvement : la caméra s'ouvre et se referme comme un vieil écran, en étoile",
+  "Météo des tablettes jumelées : celle de la maison affichée",
+  "La météo est chargée avant la fin de l'écran de chargement"
  ],
  "hachages": {
-  "index.html": "3dbaa73feada8ceb71f31d10713b161e392dcdd8eab32d00944a5ad9ad4154d4",
+  "index.html": "aec1815223df5e7154405f8f3b49a09512ba42b35c26886e36388ce2c0035fdf",
   "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
   "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
   "inter700.woff2": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
@@ -27,5 +28,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEQCIB3XIS1b048g0s80WAC66QpU/9o23/0J16SAbHkbZjLXAiAIMVsIyMwvcREpazYvNC+gduWG9rxGsdpWG8t66LeOBQ=="
+ "signature": "MEUCIE4EeQiUO6pDmk6SpTu2sazt4rFP+CRvKJIfogb7sBPMAiEA8SaVcsh2Zbn9wd3hWqq0pU8gSJ8YAlafCN53EFkrrnA="
 }

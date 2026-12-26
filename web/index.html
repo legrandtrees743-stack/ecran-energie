@@ -916,7 +916,7 @@ function sortieChargement(o){if(o.dataset.sortie)return;o.dataset.sortie='1';mSo
 function tracerMaison(){var p=document.querySelector('#mchg .mtrace');if(!p||mSortie){mTraceAnim=0;return}var L=p.getTotalLength();if(!mTraceT0)mTraceT0=performance.now();
   var s=(performance.now()-mTraceT0)/1000,k=(Math.sin(s*2.4)+1)/2,lg=L*(0.12+0.68*k),off=(s*0.42%1)*L+L*0.34*(1-Math.cos(s*2.4))/2;
   p.style.strokeDasharray=lg+' '+(L-lg);p.style.strokeDashoffset=-off;mTraceAnim=requestAnimationFrame(tracerMaison)}
-var premierFrais=false,debutPage=Date.now(),mPretDepuis=0;
+var premierFrais=false,debutPage=Date.now(),mPretDepuis=0,mChargeT=Date.now();
 function chargementMaison(){badgeMaison();var a=maisonAct(),o=document.getElementById('mchg');
   var s=null;try{s=etat()}catch(e){}
   // au demarrage de l'appli aussi : ecran de chargement jusqu'aux premieres valeurs a jour (45 s au plus)
@@ -924,10 +924,13 @@ function chargementMaison(){badgeMaison();var a=maisonAct(),o=document.getElemen
   if(o&&o.dataset.sortie)return;
   if(!s||!(a&&s.chargement||moi)){if(o){if(o.dataset.boot&&(!s||s.phase!=='ecran')){o.remove();return}
     // valeurs a jour pendant 2 s de suite avant d'enlever l'ecran de chargement (pour etre sur que tout s'affiche)
-    if(!s.frais&&!demo&&(a||Date.now()-debutPage<45000)){mPretDepuis=0;return}if(!mPretDepuis)mPretDepuis=Date.now();if(Date.now()-mPretDepuis<2000){setTimeout(chargementMaison,2050-(Date.now()-mPretDepuis));return}
+    if(!s.frais&&!demo&&(a||Date.now()-debutPage<45000)){mPretDepuis=0;return}
+    // la meteo (celle de la maison affichee) fait partie de ce qui doit etre charge
+    var mt=null;try{mt=R.meteo?JSON.parse(R.meteo()):null}catch(x){}var meteoOk=!R.meteo||demo||(mt&&mt.d&&(!(a||s.role==='s')||mt.ailleurs))||Date.now()-mChargeT>15000;if(!meteoOk){mPretDepuis=0;return}
+    if(!mPretDepuis)mPretDepuis=Date.now();if(Date.now()-mPretDepuis<2000){setTimeout(chargementMaison,2050-(Date.now()-mPretDepuis));return}
     mPretDepuis=0;sortieChargement(o)}return}
   mPretDepuis=0;
-  if(!o){o=document.createElement('div');o.id='mchg';document.body.appendChild(o)}
+  if(!o){o=document.createElement('div');o.id='mchg';document.body.appendChild(o);mChargeT=Date.now()}
   var hm='<svg class="mmai" viewBox="-2 -2 28 28" aria-hidden="true"><path d="M12 3 L22 11.5 L19 11.5 L19 21 L5 21 L5 11.5 L2 11.5 Z" fill="none" stroke="#23262D" stroke-width="1.6" stroke-linejoin="round"/><path class="mtrace" style="stroke-dasharray:0 999" d="M12 3 L22 11.5 L19 11.5 L19 21 L5 21 L5 11.5 L2 11.5 Z" fill="none" stroke="#2FBF71" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="mcn">'+esc(a?s.maison||'':nomChezMoi())+'</div><div class="mcs">'+(s.lent?'la tablette ne répond pas pour le moment…':'récupération des valeurs…')+'</div>'
     +(a?'<button class="btn2" style="margin-top:28px;width:auto;padding:0 26px" onclick="choisirMaison(\'\')">Revenir à '+esc(nomChezMoi())+'</button>':'');
   if(o.dataset.h!==hm){o.dataset.h=hm;o.innerHTML=hm;o.removeAttribute('data-boot')}
@@ -1094,7 +1097,13 @@ function construire(s){
   if(ongletsOn)majOnglets(s,true);
 }
 var camMinuteur=null, mouvDemo=Date.now(), mouvVu=Date.now();
-function montrerCamera(id,duree){duree=duree||15000;var c=document.querySelector('#fond .centre');if(!c)return;
+// fenetre de mouvement : le cadre HTML sous la video suit la meme animation cathodique (etoile a quatre pointes)
+function camForme(q){var n=0.55*Math.pow(9/0.55,Math.pow(q,1.6)),s=Math.max(0.001,Math.min(1,Math.pow(q,0.55)*1.04)),p=[];for(var i=0;i<96;i++){var a=i/96*2*Math.PI,c=Math.cos(a),si=Math.sin(a);
+  p.push((50+50*s*Math.sign(c)*Math.pow(Math.abs(c),2/n)).toFixed(2)+'% '+(50+50*s*Math.sign(si)*Math.pow(Math.abs(si),2/n)).toFixed(2)+'%')}return 'polygon('+p.join(',')+')'}
+function camAnimHtml(el,ouvre){if(!el)return;var t0=performance.now();(function f(t){var x=Math.min(1,(t-t0)/620),e=x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,q=ouvre?e:1-e;
+  el.style.clipPath=q>=1?'':camForme(q);if(x<1)requestAnimationFrame(f)})(t0)}
+var camFermeture=false,camFinT=0;
+function montrerCamera(id,duree){duree=duree||15000;camFermeture=false;clearTimeout(camFinT);var c=document.querySelector('#fond .centre');if(!c)return;
   var cam=camerasDispo().filter(function(x){return x.id===id})[0]||{nom:'Caméra'};
   var grand=affActuel().camGrand&&!vertical;document.getElementById('fond').classList.toggle('grandmenu',!!grand);
   var gw=document.getElementById('camgrand');if(gw)gw.remove();
@@ -1103,10 +1112,14 @@ function montrerCamera(id,duree){duree=duree||15000;var c=document.querySelector
   else if(!c.dataset.normal)c.dataset.normal=c.innerHTML;
   c.innerHTML='<div class="camw"><div class="camtitre"><span>'+esc(cam.nom)+'</span><span class="direct">● EN DIRECT</span></div><div class="camv" id="camv"></div><div class="camtemps"><div id="camt" style="width:100%"></div></div></div>';
   var t=document.getElementById('camt');requestAnimationFrame(function(){t.style.transition='width '+(duree/1000)+'s linear';t.style.width='0%'});
+  camAnimHtml(document.getElementById('camv'),true);
   setTimeout(function(){var v=document.getElementById('camv');if(v&&!demo&&R.montrerVideo){var r=v.getBoundingClientRect(),d=window.devicePixelRatio||1;
-    R.montrerVideo(id,Math.round(r.left*d),Math.round(r.top*d),Math.round(r.width*d),Math.round(r.height*d),28*d*(r.width/v.offsetWidth||1))}},60);
+    if(R.animerVideo)R.animerVideo(0,true);R.montrerVideo(id,Math.round(r.left*d),Math.round(r.top*d),Math.round(r.width*d),Math.round(r.height*d),28*d*(r.width/v.offsetWidth||1))}},60);
   clearTimeout(camMinuteur);camMinuteur=setTimeout(finCamera,duree)}
-function finCamera(){clearTimeout(camMinuteur);fermerMenuCam();var gw=document.getElementById('camgrand');if(gw)gw.remove();try{if(R.masquerVideo){R.masquerVideo();camsPrech=false;setTimeout(prechargerCams,500)}else if(R.cacherVideo)R.cacherVideo()}catch(e){}
+// fin du mouvement : la video se referme en etoile puis en point, ensuite seulement on remet l'ecran
+function finCamera(){var v=document.getElementById('camv');if(!v||camFermeture){if(!camFermeture)finCameraSuite();return}camFermeture=true;clearTimeout(camMinuteur);
+  try{if(R.animerVideo&&!demo)R.animerVideo(0,false)}catch(e){}camAnimHtml(v,false);camFinT=setTimeout(function(){camFermeture=false;finCameraSuite()},650)}
+function finCameraSuite(){clearTimeout(camMinuteur);fermerMenuCam();var gw=document.getElementById('camgrand');if(gw)gw.remove();try{if(R.masquerVideo){R.masquerVideo();camsPrech=false;setTimeout(prechargerCams,500)}else if(R.cacherVideo)R.cacherVideo()}catch(e){}
   var c2=document.querySelector('#fond .centre');if(c2&&c2.dataset.normal){c2.innerHTML=c2.dataset.normal;delete c2.dataset.normal}}
 function iconeCam(nom){var n=(nom||'').toLowerCase(),d;
   if(/poul|poule|coq|volaille/.test(n))d='<path d="M15 5.5a3 3 0 0 1 3 3V11a7 7 0 0 1-7 7H9.5A5.5 5.5 0 0 1 4 12.5c0-1 .6-1.9 1.5-2.3L9 12l2.5-3.5"/><path d="M18 8.3l2.6 1-2.6 1"/><path d="M14.6 5.6c-.3-1.2.4-2.3 1.4-2.6.4 1 .3 1.9-.2 2.6"/><path d="M9.5 18v3M13 18v3"/><circle cx="15.8" cy="8.2" r=".5" fill="#F2F3F5"/>';
