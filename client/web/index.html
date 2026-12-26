@@ -1843,7 +1843,7 @@ function factEnv(){toucheT=Date.now();var d=document.getElementById('fvenvp');if
  document.body.appendChild(d);factEnvMode(FV.env)}
 function factEnvMode(m){FV.env=m;var i=document.getElementById('fvdest');if(!i)return;['mail','sms'].forEach(function(k){document.getElementById('fvm-'+k).className=k===m?'on':''});
  i.type=m==='mail'?'email':'tel';i.setAttribute('inputmode',m==='mail'?'email':'tel');i.placeholder=m==='mail'?'adresse mail':'numéro de téléphone';i.value=lireLS(m==='mail'?'factMail':'factTel','');
- var cr=courReglage();FV.app=false;document.getElementById('fvmsg').textContent=m==='mail'?(cr&&(cr.ok||cr.integre)?'La facture part en PDF depuis '+(cr.ok?cr.adresse:cr.integre)+'.':'La facture part en PDF avec l\'application de mail. Pour un envoi automatique, réglez l\'adresse d\'envoi dans les Réglages.'):'Le résumé de la facture part par SMS.';document.getElementById('fvmsg').className='fvmsg'}
+ var cr=courReglage();FV.app=false;document.getElementById('fvmsg').textContent=m==='mail'?(cr&&(cr.ok||cr.integre)?'La facture part en PDF depuis '+(cr.ok?cr.adresse:cr.integre)+'.':'L\'application de mail s\'ouvre avec la facture en PDF et l\'adresse remplie : il reste à appuyer sur envoyer.'):'Le résumé de la facture part par SMS.';document.getElementById('fvmsg').className='fvmsg'}
 function factEnvFermer(){var d=document.getElementById('fvenvp');if(d)d.remove()}
 function factEnvGo(){toucheT=Date.now();var m=FV.env,i=document.getElementById('fvdest'),v=(i.value||'').trim(),msg=document.getElementById('fvmsg');
  if(m==='mail'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){msg.className='fvmsg err';msg.textContent='Écrivez une adresse mail, par exemple nom@gmail.com.';return}

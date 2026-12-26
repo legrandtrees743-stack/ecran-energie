@@ -1,7 +1,7 @@
 {
- "web": 92,
- "apk": 84,
- "nom": "2.84",
+ "web": 93,
+ "apk": 85,
+ "nom": "2.85",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -14,11 +14,11 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
-  "Factures envoyées par mail toutes seules, depuis l'adresse de l'appli (rien à régler)",
-  "Adresses GMX reconnues dans « Factures par mail »"
+  "Factures envoyées par mail depuis l'adresse de l'appli (nouvelle adresse)",
+  "En cas de refus, le message du serveur d'envoi s'affiche tel quel"
  ],
  "hachages": {
-  "index.html": "fbc18830bbc6dd99a7e6081839bbe227bcc351bb820bf615a0862178b9cf46bb",
+  "index.html": "84a9ae110236053f8eac1bb7054e84891e1609771061dec78ba3d560afdb1ff0",
   "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
   "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
   "inter700.woff2": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
@@ -27,5 +27,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEUCIQCggcADJ3hsWX8Q1rUsMYKfYbuz5B+p8M5VoKlsZbatuAIgYbEN5gM9YtQ2HJlBiUUExMWwKiqoMsYZNNqdHcB6wqM="
+ "signature": "MEUCIEFHjvimdpueuv1HT6IZ3+gwenYRpTjfvahujLU9CfFmAiEAvNu3Wwa06DBBi0hyRHHcHVlTXWHAQLsm7j9ueqPMRJs="
 }
