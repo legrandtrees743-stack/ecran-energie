@@ -1,7 +1,7 @@
 {
  "web": 94,
- "apk": 86,
- "nom": "2.86",
+ "apk": 87,
+ "nom": "2.87",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -14,9 +14,9 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
-  "Case « Envoyer chaque mois » : la facture part toute seule le lendemain de la fin du mois, à 10h",
-  "Mail des factures : « Facture de <mois> » avec le PDF",
-  "Mail plus propre pour éviter les spams"
+  "Caméras : l'image ne reste plus noire une fois sur deux",
+  "Caméra qui refusait le lecteur (C310) : mot de passe vidéo calculé par l'appli, ou message clair si les identifiants sont faux",
+  "Mises à jour plus sûres juste après une publication"
  ],
  "hachages": {
   "index.html": "229e3381bb96c2be1eaa28291f2c85080a3c7f8c3d03da7fc06112b4d73f2d2a",
@@ -28,5 +28,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEQCIASQgU5l2AMxW1gDuNQ3Mo6CGgSqGAPvhUpNkDm9DtTjAiAP/zr0nXM/eBgGYwkrRxtRW0d/dVuhp9N2jYKFpnxVIw=="
+ "signature": "MEQCIAfk3OlgqQ8ZChJOZiNVutVx+jkZEc3uRt3nNftB6eEKAiBUonp4V3RySk4kL32qoGuj7BSJNuh3R+k6hlhDFHbwVQ=="
 }
