@@ -1,7 +1,7 @@
 {
- "web": 77,
- "apk": 72,
- "nom": "2.72",
+ "web": 80,
+ "apk": 75,
+ "nom": "2.75",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -14,12 +14,12 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
-  "L'écran de chargement reste jusqu'à ce que les valeurs soient à jour",
-  "Fin du chargement animée : la maison se referme et les tuiles montent une à une",
-  "Les tuiles montent une à une à chaque changement de page"
+  "Page Caméras : toutes les caméras, 2 par ligne, toucher une caméra pour l'agrandir",
+  "Ajout d'une caméra : le code est vérifié avant l'enregistrement",
+  "Caméras : l'image revient toujours en revenant sur la page"
  ],
  "hachages": {
-  "index.html": "0c6bfba84a6c43f858b804fd099dd46125ce7a8cf9d0ac2ba4859133851f09bd",
+  "index.html": "438db27e233ee14bf7a882adfe7dee3e91439e81933173831082b53a013451de",
   "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
   "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
   "inter700.woff2": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
@@ -28,5 +28,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEYCIQDDq/S40HtrXA+b/ICXNXa29mfv372VS8HcIrfuIgb0iAIhALLQ/WlTKvBW62+CbjKfIr2Y/heBKIyNzizABuMIX2nC"
+ "signature": "MEUCIQCqP1V91fG3OLCEp19JK+sv7nUCFr85Sn1qDsIeAZFhPwIgHsZlxIjidHBO4LpYeLFgmi565oX3RYGbGarKYlvfTTk="
 }

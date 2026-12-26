@@ -216,7 +216,7 @@ body.endemo .page{padding-bottom:60px}
 .oliste{display:flex;flex-direction:column;gap:8px}.oapp{display:flex;align-items:center;gap:14px;padding:8px 16px;border-radius:14px;background:#0F1014;border:1px solid #2A2D35}
 .oan{flex:1;font:600 21px 'Rajdhani',sans-serif}.oet{display:flex;align-items:center;gap:8px;font-size:17px}.oet i{width:10px;height:10px;border-radius:50%}.oet.ok{color:#7DD3A8}.oet.ok i{background:#2FBF71}.oet.ko i{background:#F0524F}
 .ocams{display:flex;gap:10px}.ocb{height:56px;padding:0 24px;border-radius:14px;border:1px solid #2A2D35;background:#0F1014;color:#C9CDD4;font:600 22px 'Rajdhani',sans-serif}.ocb.on{border:1.5px solid #6CB6FF;background:#15293A;color:#F2F3F5}
-.ocamv{width:100%;height:390px;border-radius:22px;background:#0B0C0F}.ocaml{font:600 22px 'Rajdhani',sans-serif;color:#C9CDD4;margin-bottom:-6px}
+.ocamv{width:100%;height:390px;border-radius:22px;background:#0B0C0F}.ocamg{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}.ocamt{display:flex;flex-direction:column;gap:10px}.ocamt .ocaml{font-size:19px;margin-bottom:0}.ocamt .ocamv{border-radius:18px}.ocaml{font:600 22px 'Rajdhani',sans-serif;color:#C9CDD4;margin-bottom:-6px}
 .portrait .col .titre{font-size:32px;margin-bottom:4px}.portrait .col .t{font-size:24px;margin-top:16px}.portrait .col .k{font-size:48px}
 
 /* fenetres par-dessus (jumelage, reinitialisation) */
@@ -1257,7 +1257,7 @@ function allerOnglet(o){if(o===ongletActif&&document.getElementById('pg-'+o).sty
   if(ongletActif==='ca'&&o!=='ca')arreterCamOng();
   if(ongletActif==='en'&&o!=='en')finCamera();
   var change=o!==ongletActif;ongletActif=o;toucheT=Date.now();if(change){ongReformer();ongDessiner(o)}majOnglets(etat(),true);if(change)requestAnimationFrame(function(){monterTuiles(o)})}
-var MONTE_SEL='.ocarte,.ligtarif,.ocourbe,.centre .etiq,.chiffresw,.tension,.prodbilan,.cols .col,.ostitre,.osous,.otuile,.approg,.obloc,.ocaml,.ocamv,.apmsg,.apscan,.apmq,.apbl,.mtpor>*,.ligheure';
+var MONTE_SEL='.ocarte,.ligtarif,.ocourbe,.centre .etiq,.chiffresw,.tension,.prodbilan,.cols .col,.ostitre,.osous,.otuile,.approg,.obloc,.apmsg,.apscan,.apmq,.apbl,.mtpor>*,.ligheure';
 function monterTuiles(o){var p=o?document.getElementById('pg-'+o):document.getElementById('fond');if(!p||p.style.display==='none')return;
  var l=[].slice.call(p.querySelectorAll(MONTE_SEL)).filter(function(e){if(!e.offsetHeight)return false;var a=e.parentElement;while(a&&a!==p){if(a.matches&&a.matches(MONTE_SEL))return false;a=a.parentElement}return true});
  l.slice(0,30).forEach(function(e,i){e.classList.remove('monte');void e.offsetWidth;e.style.animationDelay=Math.min(i*45,900)+'ms';e.classList.add('monte')})}
@@ -1653,6 +1653,7 @@ return {rafraichir:redessinerPage,ouvrir:ouvrir,fermer:fermer,chercher:chercher,
 // --- caméras ---
 function pageCameras(){var e=document.getElementById('pg-ca');if(!e)return;var l=camerasDispo();
   if(!l.length){e.innerHTML='<div class="ostitre">Caméras</div><div class="ovide">Aucune caméra ajoutée (bouton engrenage).</div>';return}
+  if(l.length>2&&R.montrerVideoN){pageCamerasGrille(l);return}
   camOng=l[0].id;var autre=l.length>1?l[1]:null,deux=!!(autre&&R.montrerVideo2);
   var h='<div class="ostitre">Caméras</div><div class="ocaml">'+esc(l[0].nom)+'</div><div class="ocamv" id="ocamv"></div>'+(deux?'<div class="ocaml">'+esc(autre.nom)+'</div><div class="ocamv" id="ocamv2"></div>':'')
     +'<div class="ovide">Les mouvements s\'affichent toujours sur la page Conso.</div>';e.innerHTML=h;
@@ -1662,7 +1663,24 @@ function pageCameras(){var e=document.getElementById('pg-ca');if(!e)return;var l
   setTimeout(function(){if(demo||ongletActif!=='ca')return;var d=window.devicePixelRatio||1;
     function rect(id){var v=document.getElementById(id);if(!v)return null;var r=v.getBoundingClientRect();return [Math.round(r.left*d),Math.round(r.top*d),Math.round(r.width*d),Math.round(r.height*d),22*d*(r.width/v.offsetWidth||1)]}
     var a=rect('ocamv');if(a&&R.montrerVideo)R.montrerVideo(camOng,a[0],a[1],a[2],a[3],a[4]);
-    var b=deux?rect('ocamv2'):null;if(b)R.montrerVideo2(autre.id,b[0],b[1],b[2],b[3],b[4])},80)}
+    var b=deux?rect('ocamv2'):null;if(b)R.montrerVideo2(autre.id,b[0],b[1],b[2],b[3],b[4]);
+    if(R.libererVideos)R.libererVideos(deux?2:1)},80)}
+// plus de 2 cameras : 2 par ligne sur la largeur, la derniere seule centree ; toucher une video l'agrandit sur toute la largeur
+var camGrand=null;
+function pageCamerasGrille(l){var e=document.getElementById('pg-ca');l=l.slice(0,6);camOng=l[0].id;
+  if(camGrand&&!l.some(function(c){return c.id===camGrand}))camGrand=null;
+  var ordre=camGrand?l.filter(function(c){return c.id===camGrand}).concat(l.filter(function(c){return c.id!==camGrand})):l;
+  var p=document.getElementById('opan'),W=(p?p.clientWidth-44:690),dispo=(p?p.clientHeight:1000)-150,gap=14,lab=34,tw=(W-gap)/2,th=tw*9/16,gw=W,gh=W*9/16;
+  var n=ordre.length-(camGrand?1:0),rangs=Math.ceil(n/2),besoin=(camGrand?gh+lab+gap:0)+rangs*(th+lab)+Math.max(0,rangs-1)*gap,k=Math.min(1,dispo/besoin);
+  var h='<div class="ostitre">Caméras</div><div class="ocamg">';
+  ordre.forEach(function(c,j){var i=l.indexOf(c),g=camGrand&&j===0,w=(g?gw:tw)*k,hh=(g?gh:th)*k;
+    h+='<div class="ocamt" style="width:'+Math.floor(w)+'px" onclick="grandirCam(\''+esc(c.id)+'\')"><div class="ocaml">'+esc(c.nom)+'</div><div class="ocamv" id="ocv'+i+'" style="width:100%;height:'+Math.round(hh)+'px"></div></div>'});
+  e.innerHTML=h+'</div><div class="ovide">Touchez une caméra pour l\'agrandir'+(camGrand?' ou la remettre en petit':'')+'.</div>';
+  setTimeout(function(){if(demo||ongletActif!=='ca')return;var d=window.devicePixelRatio||1;
+    l.forEach(function(c,i){var v=document.getElementById('ocv'+i);if(!v)return;var r=v.getBoundingClientRect();R.montrerVideoN(i,c.id,Math.round(r.left*d),Math.round(r.top*d),Math.round(r.width*d),Math.round(r.height*d),18*d*(r.width/v.offsetWidth||1))});
+    if(R.libererVideos)R.libererVideos(l.length)},80)}
+function grandirCam(id){camGrand=camGrand===id?null:id;toucheT=Date.now();pageCameras()}
+function toucherCam(n){if(!ongletsOn||ongletActif!=='ca')return;var l=camerasDispo();if(l[n])grandirCam(l[n].id)}
 // les flux restent en marche en arrière-plan : la page Caméras s'affiche sans temps de chargement
 function arreterCamOng(){try{if(R.masquerVideo)R.masquerVideo();else if(R.cacherVideo)R.cacherVideo()}catch(e){}}
 var camsPrech=false;
