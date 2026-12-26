@@ -479,7 +479,7 @@ body.endemo .page{padding-bottom:60px}
 .fvn{width:86px;flex:none;text-align:right;font:600 22px 'Rajdhani',sans-serif;white-space:nowrap}.fvttc{width:96px;font-weight:700}
 .fvhd{padding:2px 0 4px;border-top:none}.fvhd .fvn{font:600 13px Inter,sans-serif;color:#6B7180;text-transform:uppercase;letter-spacing:.5px}
 .fvsum{border-top:1px solid #2A2D35}.fvsum .fvrl{font-weight:600}.fveco,.fveco .fvn{color:#7DD3A8}
-.pt{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:1px}.pt.hp{background:#F0524F}.pt.hc{background:#2FBF71}
+.fvpt{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:1px}.fvpt.hp{background:#F0524F}.fvpt.hc{background:#2FBF71}
 .fvbar{display:flex;height:18px;border-radius:9px;overflow:hidden;margin:8px 0 10px;background:#1A1C22}.fvbar i{display:block;height:100%}
 .fvleg{display:flex;flex-wrap:wrap;gap:6px 22px;padding-bottom:8px;font-size:16px}.fvleg span{display:flex;align-items:center;gap:6px}.fvleg i{width:10px;height:10px;border-radius:50%}.fvleg b{font:700 20px 'Rajdhani',sans-serif}.fvleg small{color:#8A909C;font-size:14px}
 .fvtot{border:1px solid #2A2D35;border-radius:18px;padding:14px 20px;display:flex;flex-direction:column;gap:6px;background:#0D0E11}
@@ -491,14 +491,15 @@ body.endemo .page{padding-bottom:60px}
 .fvl.enc{border-color:#5A4B1E;background:#0F0D06}.fvlm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.fvlm b{font:600 24px 'Rajdhani',sans-serif}.fvlm small{font-size:15px;color:#9AA0AA}.fvlm i{font-style:normal;color:#F5D76E}
 .fvlv{font:700 28px 'Oxanium',sans-serif;white-space:nowrap}.fvlv small{font:500 14px Inter,sans-serif;color:#9AA0AA}.fvl svg{color:#6B7180;flex:none}
 #fvenvp{position:fixed;top:0;right:0;bottom:0;left:0;z-index:88;color:#F2F3F5;font-family:Inter,sans-serif}.fvfond{position:absolute;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.55)}
-.fvep{position:absolute;left:0;right:0;bottom:0;background:#1C1F26;border-top:1px solid #2A2D35;border-radius:24px 24px 0 0;padding:22px 22px 26px;display:flex;flex-direction:column;gap:14px;max-width:820px;margin:0 auto;animation:fvin .25s ease both}
+.fvep{position:absolute;left:0;right:0;top:0;background:#1C1F26;border-bottom:1px solid #2A2D35;border-radius:0 0 24px 24px;padding:26px 22px 22px;display:flex;flex-direction:column;gap:14px;max-width:820px;margin:0 auto;animation:fvhaut .25s ease both}@keyframes fvhaut{from{opacity:0;transform:translateY(-24px)}to{opacity:1;transform:none}}
 .fvet{font:700 24px 'Rajdhani',sans-serif}.fvmode{display:flex;gap:10px}.fvmode button{flex:1;height:50px;border-radius:14px;border:1px solid #2A2D35;background:#000000;color:#C9CDD4;font:600 18px Inter,sans-serif}.fvmode button.on{background:#F5D76E;color:#16181D;border-color:#F5D76E}
 .fvin{height:58px;border-radius:14px;border:1px solid #3A3F4A;background:#000000;color:#F2F3F5;font:500 22px Inter,sans-serif;padding:0 16px;width:100%;box-sizing:border-box}
 .fvmsg{font-size:15px;color:#9AA0AA;min-height:20px}.fvmsg.err{color:#F7A3A1}.fvmsg.ok{color:#7DD3A8}
 .fvgo{height:56px;border-radius:14px;border:none;background:#F2F3F5;color:#16181D;font:700 19px Inter,sans-serif}
 .ofbtn{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:16px;background:#000000;border:1px solid #2A2D35;color:#F2F3F5;text-align:left;font-family:inherit}.ofbtn>svg{color:#6B7180;flex:none}
 .ofact,.factm{cursor:pointer}
-@media (max-width:560px){.fvn{width:54px;font-size:18px}.fvttc{width:62px}.fvr{gap:6px}.fvrl{font-size:16px}.fvrl small{font-size:12px}.pt{margin-right:5px}.fvh{padding:14px 14px 10px;gap:10px}.fvc{padding:14px 12px 30px}.fvs{padding:12px 12px 6px}.fvenv span{display:none}.fvenv{padding:0 14px}.fvl{padding:14px;gap:10px}.fvlm b{font-size:21px}.fvlm small{font-size:13px}.fvlv{font-size:23px}.fvlv small{font-size:12px}.fvttl b{font-size:32px}.fvt b{font-size:24px}}
+@media (max-width:560px){.fvn{width:54px;font-size:18px}.fvttc{width:62px}.fvr{gap:6px}.fvrl{font-size:16px}.fvrl small{font-size:12px}.fvpt{margin-right:5px}.fvh{padding:14px 14px 10px;gap:10px}.fvc{padding:14px 12px 30px}.fvs{padding:12px 12px 6px}.fvenv span{display:none}.fvenv{padding:0 14px}.fvl{padding:14px;gap:10px}.fvlm b{font-size:21px}.fvlm small{font-size:13px}.fvlv{font-size:23px}.fvlv small{font-size:12px}.fvttl b{font-size:32px}.fvt b{font-size:24px}}
+.ocerr{display:block;font:500 13px Inter,sans-serif;color:#F5A142;text-transform:none;letter-spacing:0;margin-top:2px;white-space:normal;word-break:break-word}
 </style></head><body><div id="mchg" data-boot="1" style="position:fixed;top:0;right:0;bottom:0;left:0;z-index:70;background:#000000;display:flex;flex-direction:column;align-items:center;justify-content:center"><svg viewBox="-2 -2 28 28" style="width:150px;height:150px;overflow:visible" aria-hidden="true"><path d="M12 3 L22 11.5 L19 11.5 L19 21 L5 21 L5 11.5 L2 11.5 Z" fill="none" stroke="#23262D" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
 
 <div id="install"></div>
@@ -1207,6 +1208,7 @@ function pageReglages(s){var sec=s.role==='s';if(!sec)jumInternet();var h='<div 
      +(s.lecture?'<div class="aide" style="font-size:14px">Lecture du module : '+esc(s.lecture)+'</div>':'')
      +'<button class="appareil" onclick="voirDonnees=!voirDonnees;redessiner()">Données reçues du module<small>'+(voirDonnees?'touchez pour masquer':'pour le diagnostic de l\'installateur')+'</small></button>'
      +(voirDonnees?'<div style="font:500 13px/1.45 monospace;color:#C9CDD4;white-space:pre-wrap;word-break:break-all;background:#000000;border-radius:12px;padding:12px 14px">'+esc(s.brut||'rien reçu pour l\'instant')+'</div><button class="btn2" style="height:48px" onclick="redessiner()">Actualiser</button>':'')+'</div>';
+  h+=carteCourriel();
   h+='<div style="display:flex;flex-direction:column;gap:16px"><div class="carte" style="display:flex;flex-direction:column;gap:12px"><div class="groupe">Écran</div>'
    +'<button class="appareil" onclick="reglagesPage(\'affichage\')">Données affichées<small>tension, bilans, kWh ou €, sens</small></button>'
    +(sec?'':'<button class="appareil" onclick="reglagesPage(\'hc\')">Heures creuses et facturation<small>'+(plages(s).length?plages(s).map(function(r){return hm(r[0])+'–'+hm(r[1])}).join(' · '):'aucune')+'</small></button>')+'</div>'
@@ -1819,10 +1821,10 @@ function fvLigne(l,sous,k,e,ht,cl){return '<div class="fvr'+(cl?' '+cl:'')+'"><s
 function fvEntete(t,cl){return '<div class="fvs'+(cl?' '+cl:'')+'"><div class="fvst">'+t+'</div><div class="fvr fvhd"><span class="fvrl"></span><span class="fvn">kWh</span><span class="fvn">€ HT</span><span class="fvn">€ TTC</span></div>'}
 function factHtml(c){var x=c.x,h='<div class="fvper"><b>'+fvPeriode(c)+'</b>'+(x.enCours?'<span class="fvenc">en cours · au '+fvJ(new Date())+'</span>':'')+'</div>';
  h+=fvEntete('Consommation réseau (EDF)');
- c.res.forEach(function(r){h+=fvLigne('<i class="pt '+r.c+'"></i>'+r.l,r.k>0?fv4.format(r.e/r.k)+' € TTC/kWh':'',fvK(r.k),r.e,c.ht(r.e))});
+ c.res.forEach(function(r){h+=fvLigne('<i class="fvpt '+r.c+'"></i>'+r.l,r.k>0?fv4.format(r.e/r.k)+' € TTC/kWh':'',fvK(r.k),r.e,c.ht(r.e))});
  c.abos.forEach(function(a){h+=fvLigne(a.l,x.jours+' j × '+decimal(a.j)+' €',null,a.e,c.ht(a.e))});
  h+=fvLigne('Sous-total réseau','',null,c.sRes,c.ht(c.sRes),'fvsum')+'</div>';
- if(c.bat){h+=fvEntete('Batterie virtuelle','bat');c.bl.forEach(function(r){h+=fvLigne((r.c?'<i class="pt '+r.c+'"></i>':'')+r.l,'consommé depuis la batterie',fvK(r.k),r.e,c.ht(r.e))});
+ if(c.bat){h+=fvEntete('Batterie virtuelle','bat');c.bl.forEach(function(r){h+=fvLigne((r.c?'<i class="fvpt '+r.c+'"></i>':'')+r.l,'consommé depuis la batterie',fvK(r.k),r.e,c.ht(r.e))});
   h+=fvLigne('Sous-total batterie','',null,c.sBat,c.ht(c.sBat),'fvsum');if(c.eco>0.005)h+=fvLigne('Économisé grâce à la batterie','par rapport au prix du réseau',null,c.eco,c.ht(c.eco),'fveco');h+='</div>'}
  if(c.prod){h+='<div class="fvs prod"><div class="fvst">Production</div>'+fvLigne('Produit par les panneaux','',fvK(c.produit),null,0)+fvLigne('Consommé sur place','',fvK(c.auto),null,0)+fvLigne('Envoyé sur le réseau','',fvK(c.inj),null,0)+'</div>'}
  if(c.prod&&c.rep.tot>0){var r=c.rep,p=function(v){return Math.round(v/r.tot*100)},seg=[['EDF',r.edf,'#F0524F'],['Batterie',r.bat,'#6FB7F0'],['Production',r.prod,'#2FBF71']].filter(function(s){return s[1]>0});
@@ -1841,7 +1843,7 @@ function factEnv(){toucheT=Date.now();var d=document.getElementById('fvenvp');if
  document.body.appendChild(d);factEnvMode(FV.env)}
 function factEnvMode(m){FV.env=m;var i=document.getElementById('fvdest');if(!i)return;['mail','sms'].forEach(function(k){document.getElementById('fvm-'+k).className=k===m?'on':''});
  i.type=m==='mail'?'email':'tel';i.setAttribute('inputmode',m==='mail'?'email':'tel');i.placeholder=m==='mail'?'adresse mail':'numéro de téléphone';i.value=lireLS(m==='mail'?'factMail':'factTel','');
- document.getElementById('fvmsg').textContent=m==='mail'?'La facture part en PDF avec votre application de mail.':'Le résumé de la facture part par SMS.';document.getElementById('fvmsg').className='fvmsg'}
+ var cr=courReglage();FV.app=false;document.getElementById('fvmsg').textContent=m==='mail'?(cr&&cr.ok?'La facture part en PDF depuis '+cr.adresse+'.':'La facture part en PDF avec l\'application de mail. Pour un envoi automatique, réglez l\'adresse d\'envoi dans les Réglages.'):'Le résumé de la facture part par SMS.';document.getElementById('fvmsg').className='fvmsg'}
 function factEnvFermer(){var d=document.getElementById('fvenvp');if(d)d.remove()}
 function factEnvGo(){toucheT=Date.now();var m=FV.env,i=document.getElementById('fvdest'),v=(i.value||'').trim(),msg=document.getElementById('fvmsg');
  if(m==='mail'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){msg.className='fvmsg err';msg.textContent='Écrivez une adresse mail, par exemple nom@gmail.com.';return}
@@ -1850,9 +1852,12 @@ function factEnvGo(){toucheT=Date.now();var m=FV.env,i=document.getElementById('
  var txt='Facture d\'électricité'+(nom?' '+nom:'')+' du '+fvJ(c.debut,true)+' au '+fvJ(c.fin,true)+(c.x.enCours?' (en cours)':'')+' : ';
  c.res.forEach(function(r){txt+=r.l+' '+fvK(r.k)+' kWh '+fvE(r.e)+' €, '});if(c.bat)txt+='batterie '+fvK(c.bl.reduce(function(a,r){return a+r.k},0))+' kWh, ';
  if(c.prod)txt+='production '+fvK(c.produit)+' kWh, ';txt+='total '+fvE(c.total)+' € TTC ('+fvE(c.totalHt)+' € HT). Estimation Écran énergie.';
- var o={mode:m,dest:v,sujet:'Facture d\'électricité '+t+(nom?' · '+nom:''),texte:txt,nom:'Facture-electricite-'+c.x.mois};
+ var o={mode:m==='mail'&&FV.app?'mailApp':m,dest:v,sujet:'Facture d\'électricité '+t+(nom?' · '+nom:''),texte:txt,nom:'Facture-electricite-'+c.x.mois};
  msg.className='fvmsg';msg.textContent='Préparation…';
  setTimeout(function(){var r=window.Android?'maj':'demo';try{o.png=factImage(c).split(',')[1];if(R.envoyerFacture)r=R.envoyerFacture(JSON.stringify(o))}catch(e){r='erreur'}
+  if(r==='envoi'){msg.className='fvmsg';msg.textContent='Envoi du mail…';var n=0,t=setInterval(function(){var e=R.courrielEtat();if(e==='envoi'&&++n<120)return;clearInterval(t);
+    if(e==='ok'){msg.className='fvmsg ok';msg.textContent='Facture envoyée à '+v+'.';setTimeout(factEnvFermer,2500)}
+    else{msg.className='fvmsg err';msg.innerHTML=esc(e==='envoi'?'Pas de réponse du serveur d\'envoi.':e.replace(/^erreur:/,''))+' <u onclick="FV.app=true;factEnvGo()">Envoyer avec l\'application de mail</u>'}},500);return}
   if(r==='ok'){msg.className='fvmsg ok';msg.textContent=m==='mail'?'Le mail est prêt : appuyez sur envoyer dans l\'application de mail.':'Le SMS est prêt : appuyez sur envoyer dans l\'application de messages.';setTimeout(factEnvFermer,2500)}
   else if(r==='demo'){msg.className='fvmsg ok';msg.textContent='(démo) facture prête à partir vers '+v+'.'}
   else{msg.className='fvmsg err';msg.textContent=r==='pas_mail'?'Aucune application de mail sur cette tablette. Ajoutez un compte dans Gmail, ou envoyez par SMS.':r==='pas_sms'?'Cette tablette ne peut pas envoyer de SMS (pas de carte SIM). Envoyez par mail.':r==='maj'?'Installez d\'abord la mise à jour de l\'appli (réglages) pour envoyer les factures.':'L\'envoi n\'a pas pu démarrer.'}},60)}
@@ -1889,6 +1894,39 @@ function factImage(c){var W=1240,cv=document.createElement('canvas');cv.width=W;
  g.font='400 20px '+F;var mots=note.split(' '),ln='';mots.forEach(function(m){if(g.measureText(ln+m).width>W-2*M){tx(ln,M,y,'400 20px '+F,'#8A909C');y+=30;ln=''}ln+=m+' '});tx(ln,M,y,'400 20px '+F,'#8A909C');y+=30;
  tx('Éditée le '+fvJ(new Date(),true),M,y+6,'400 20px '+F,'#8A909C');
  var H=Math.max(1754,y+80),o=document.createElement('canvas');o.width=W;o.height=H;var og=o.getContext('2d');og.fillStyle='#fff';og.fillRect(0,0,W,H);og.drawImage(cv,0,0);return o.toDataURL('image/png')}
+// --- envoi des factures par mail depuis la tablette (adresse d'envoi + mot de passe d'application, tapes ici)
+var CR={edit:false,t:0},CR_SRV={'gmail.com':['smtp.gmail.com',465],'googlemail.com':['smtp.gmail.com',465],'orange.fr':['smtp.orange.fr',465],'wanadoo.fr':['smtp.orange.fr',465],
+ 'free.fr':['smtp.free.fr',465],'sfr.fr':['smtp.sfr.fr',465],'neuf.fr':['smtp.sfr.fr',465],'laposte.net':['smtp.laposte.net',465],'yahoo.fr':['smtp.mail.yahoo.com',465],'yahoo.com':['smtp.mail.yahoo.com',465],
+ 'icloud.com':['smtp.mail.me.com',587],'me.com':['smtp.mail.me.com',587]};
+function courReglage(){try{return R.courrielReglage?JSON.parse(R.courrielReglage()):null}catch(e){return null}}
+function courDomaine(a){return String(a||'').toLowerCase().split('@')[1]||''}
+function courServeur(){var a=document.getElementById('cr-ad'),z=document.getElementById('cr-svz');if(!a||!z)return;var d=courDomaine(a.value),k=CR_SRV[d],i=document.getElementById('cr-sv');
+ if(/^(outlook|hotmail|live|msn)\./.test(d)){z.innerHTML='<span style="color:#F7A3A1">Outlook et Hotmail n\'acceptent plus l\'envoi par une autre application : prenez une adresse Gmail.</span>';return}
+ if(!d||k){z.innerHTML=k?'Serveur : '+k[0]+' · port '+k[1]:'';return}
+ if(!i){z.innerHTML='Serveur d\'envoi de '+esc(d)+' : <input class="champ" style="height:46px;margin-top:6px" id="cr-sv" value="smtp.'+esc(d)+':465">'}}
+function carteCourriel(){var c=courReglage();if(!c)return '';var h='<div class="carte" style="display:flex;flex-direction:column;gap:12px" id="ccour"><div class="groupe">Factures par mail</div>';
+ if(c.ok&&!CR.edit)h+='<div style="font-size:19px;word-break:break-all">'+esc(c.adresse)+'</div><div class="aide">Les factures partent toutes seules depuis cette adresse, sans application de mail.</div><div class="err" id="e-cour"></div>'
+   +'<div style="display:flex;gap:10px"><button class="btn2" style="height:54px;flex:1" onclick="courEssai(false)">Envoyer un essai</button><button class="btn2" style="height:54px;flex:1" onclick="CR.edit=true;majCour()">Changer</button></div>';
+ else h+='<div class="aide">Pour que la tablette envoie elle-même les factures : une adresse d\'envoi (Gmail conseillé) et son mot de passe d\'application.</div>'
+   +'<label class="chp" style="font-size:15px">Adresse d\'envoi<input class="champ" style="height:54px" id="cr-ad" type="email" autocomplete="off" value="'+esc(c.adresse||'')+'" oninput="courServeur()"></label>'
+   +'<label class="chp" style="font-size:15px">Mot de passe d\'application<input class="champ" style="height:54px" id="cr-mp" type="password" autocomplete="off" placeholder="'+(c.ok?'inchangé si vide':'16 lettres')+'"></label>'
+   +'<div class="aide" id="cr-svz"></div><div class="aide">Gmail : activez la validation en 2 étapes, puis myaccount.google.com › Sécurité › Mots de passe des applications.</div>'
+   +'<div class="err" id="e-cour"></div><button class="btn" style="height:54px" onclick="courEssai(true)">Enregistrer et envoyer un essai</button>'
+   +(c.ok?'<div style="display:flex;gap:10px"><button class="btn2" style="height:54px;flex:1" onclick="CR.edit=false;majCour()">Annuler</button><button class="btn2" style="height:54px;flex:1;color:#F7A3A1;border-color:#5A2826" onclick="R.courrielRetirer();CR.edit=false;majCour()">Retirer</button></div>':'');
+ return h+'</div>'}
+function majCour(){var e=document.getElementById('ccour');if(e){e.outerHTML=carteCourriel();courServeur()}}
+function courMsg(t,ok){var e=document.getElementById('e-cour');if(e){e.style.color=ok?'#7DD3A8':ok===0?'#9AA0AA':'';e.textContent=t}}
+function courEssai(nouveau){var o={enregistrer:!!nouveau};
+ if(nouveau){var a=(document.getElementById('cr-ad').value||'').trim(),d=courDomaine(a),k=CR_SRV[d],sv=document.getElementById('cr-sv'),c=courReglage()||{};
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(a))return courMsg('Écrivez l\'adresse d\'envoi, par exemple factures.maison@gmail.com.');
+  if(/^(outlook|hotmail|live|msn)\./.test(d))return courMsg('Outlook et Hotmail ne permettent plus cet envoi : prenez une adresse Gmail.');
+  var mp=(document.getElementById('cr-mp').value||'').replace(/\s/g,'');if(!mp&&!(c.ok&&c.adresse===a))return courMsg('Écrivez le mot de passe d\'application.');
+  var srv=k?k:sv&&sv.value.trim()?[sv.value.trim().split(':')[0],+(sv.value.split(':')[1]||465)]:[c.serveur,c.port];if(!srv[0])return courMsg('Écrivez le serveur d\'envoi.');
+  o.adresse=a;o.mdp=mp;o.serveur=srv[0];o.port=srv[1]||465}
+ else{var r=courReglage()||{};o.adresse=r.adresse;o.serveur=r.serveur;o.port=r.port}
+ var res=R.courrielEssayer(JSON.stringify(o));if(res!=='envoi')return courMsg(res.replace(/^erreur:/,''));
+ courMsg('Envoi de l\'essai…',0);clearInterval(CR.t);var n=0;CR.t=setInterval(function(){var e=R.courrielEtat();if(e==='envoi'&&++n<120)return;clearInterval(CR.t);
+  if(e==='ok'){if(nouveau){CR.edit=false;majCour()}courMsg('Essai envoyé à '+o.adresse+' : regardez la boîte de réception.',true)}else courMsg(e==='envoi'?'Pas de réponse du serveur.':e.replace(/^erreur:/,''))},500)}
 // bouton « Factures » en haut de la page Courbe
 function blocFactures(){var s=etat();if(!(aboOn(s)||s.hp_me>0||s.hc_me>0))return '';var n=0;try{n=((courbesData||{}).factures||[]).length}catch(e){}
  var c=fvCalc(fvCourante(s));return '<button class="ofbtn" onclick="factListeOuvrir()"><span class="olog" style="width:44px;height:44px;background:#383015;color:#F5D76E">'+fvBtn('fact')+'</span><span class="otn"><b>Factures</b><small>'+fvTitre(c.x)+' en cours : '+fvE(c.total)+' € TTC'+(n?' · '+n+' enregistrée'+(n>1?'s':''):'')+'</small></span>'+fvBtn('ch')+'</button>'}
@@ -2256,7 +2294,7 @@ function pageCameras(){var e=document.getElementById('pg-ca');if(!e)return;var l
   if(!l.length){e.innerHTML='<div class="ostitre">Caméras</div><div class="ovide">Aucune caméra ajoutée (bouton engrenage).</div>';return}
   if(l.length>2&&R.montrerVideoN){pageCamerasGrille(l);return}
   camOng=l[0].id;var autre=l.length>1?l[1]:null,deux=!!(autre&&R.montrerVideo2);
-  var h='<div class="ostitre">Caméras</div><div class="ocaml">'+esc(l[0].nom)+'</div><div class="ocamv" id="ocamv"></div>'+(deux?'<div class="ocaml">'+esc(autre.nom)+'</div><div class="ocamv" id="ocamv2"></div>':'')
+  var h='<div class="ostitre">Caméras</div><div class="ocaml">'+esc(l[0].nom)+'<span class="ocerr" id="ocerr0"></span></div><div class="ocamv" id="ocamv"></div>'+(deux?'<div class="ocaml">'+esc(autre.nom)+'<span class="ocerr" id="ocerr1"></span></div><div class="ocamv" id="ocamv2"></div>':'')
     +'<div class="ovide">Les mouvements s\'affichent toujours sur la page Conso.</div>';e.innerHTML=h;
   // taille des vidéos en 16/9, les deux tiennent dans la page
   var p=document.getElementById('opan'),lw=(p?p.clientWidth-44:690),hd=(p?p.clientHeight:1000)-(deux?230:160),vh=Math.min(lw*9/16,deux?hd/2:hd),vw=vh*16/9;
@@ -2275,11 +2313,14 @@ function pageCamerasGrille(l){var e=document.getElementById('pg-ca');l=l.slice(0
   var n=ordre.length-(camGrand?1:0),rangs=Math.ceil(n/2),besoin=(camGrand?gh+lab+gap:0)+rangs*(th+lab)+Math.max(0,rangs-1)*gap,k=Math.min(1,dispo/besoin);
   var h='<div class="ostitre">Caméras</div><div class="ocamg">';
   ordre.forEach(function(c,j){var i=l.indexOf(c),g=camGrand&&j===0,w=(g?gw:tw)*k,hh=(g?gh:th)*k;
-    h+='<div class="ocamt" style="width:'+Math.floor(w)+'px" onclick="grandirCam(\''+esc(c.id)+'\')"><div class="ocaml">'+esc(c.nom)+'</div><div class="ocamv" id="ocv'+i+'" style="width:100%;height:'+Math.round(hh)+'px"></div></div>'});
+    h+='<div class="ocamt" style="width:'+Math.floor(w)+'px" onclick="grandirCam(\''+esc(c.id)+'\')"><div class="ocaml">'+esc(c.nom)+'<span class="ocerr" id="ocerr'+i+'"></span></div><div class="ocamv" id="ocv'+i+'" style="width:100%;height:'+Math.round(hh)+'px"></div></div>'});
   e.innerHTML=h+'</div><div class="ovide">Touchez une caméra pour l\'agrandir'+(camGrand?' ou la remettre en petit':'')+'.</div>';
   setTimeout(function(){if(demo||ongletActif!=='ca')return;var d=window.devicePixelRatio||1;
     l.forEach(function(c,i){var v=document.getElementById('ocv'+i);if(!v)return;var r=v.getBoundingClientRect();R.montrerVideoN(i,c.id,Math.round(r.left*d),Math.round(r.top*d),Math.round(r.width*d),Math.round(r.height*d),18*d*(r.width/v.offsetWidth||1))});
     if(R.libererVideos)R.libererVideos(l.length)},80)}
+// erreur du lecteur sous le nom de la camera (pour savoir pourquoi une camera ne s'affiche pas)
+setInterval(function(){if(!ongletsOn||ongletActif!=='ca'||!R.videoErreurs)return;var a;try{a=JSON.parse(R.videoErreurs())}catch(e){return}
+ a.forEach(function(t,i){var e=document.getElementById('ocerr'+i);if(e)e.textContent=t?'⚠ '+t:''})},2000);
 function grandirCam(id){camGrand=camGrand===id?null:id;toucheT=Date.now();pageCameras()}
 function toucherCam(n){if(!ongletsOn||ongletActif!=='ca')return;var l=camerasDispo();if(l[n])grandirCam(l[n].id)}
 // les flux restent en marche en arrière-plan : la page Caméras s'affiche sans temps de chargement

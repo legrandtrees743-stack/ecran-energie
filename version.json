@@ -1,7 +1,7 @@
 {
- "web": 89,
- "apk": 82,
- "nom": "2.82",
+ "web": 91,
+ "apk": 83,
+ "nom": "2.83",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -14,13 +14,14 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
-  "Téléphones jumelés : onglets Conso, Courbe et Météo, avec les factures",
-  "Factures : touchez « facture du mois » pour le détail HP / HC, batterie, production, en € HT et TTC",
-  "Bouton Factures en haut de la page Courbe : les factures sont enregistrées chaque mois",
-  "Envoi d'une facture par mail (PDF) ou par SMS"
+  "Factures envoyées par mail directement depuis la tablette (réglage « Factures par mail »)",
+  "Fenêtre d'envoi en haut de l'écran : le clavier ne cache plus l'adresse",
+  "Caméras : l'image se relance toute seule si elle ne s'affiche pas, et l'erreur s'affiche sous le nom",
+  "« Produit par les panneaux » de nouveau sur une ligne",
+  "Asus : retour sur Sablonnière après 5 min sans toucher l'écran"
  ],
  "hachages": {
-  "index.html": "e296d35832b30350cb847e2109276ff075a0494d4b1cb8b775287bf05a04a7c3",
+  "index.html": "1d307929f4341d12589009acb9a4d136e989b8ccc5bd734ba79b23b24a0ba5fd",
   "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
   "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
   "inter700.woff2": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
@@ -29,5 +30,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEQCIFNuuRv1+f9HLVRrDHvj/z+YBzrIsFBnXi3yvCpuWAxJAiBXEZW3LhzMwrlSkEvawiGWiMHE3Tme2RlFfVVJnyU6pA=="
+ "signature": "MEUCIC8RW40/noR4qfX4/VACj/F415l2XVI3PtS3k4cz6gVvAiEA9f4h1ZEx8ToLobGTYEi4um4PZjVGso/GgDVHrZvG13k="
 }
