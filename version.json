@@ -1,5 +1,5 @@
 {
- "web": 105,
+ "web": 106,
  "apk": 98,
  "nom": "2.98",
  "apkFichier": "ecran-energie.apk",
@@ -14,16 +14,16 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
+  "Graphique agrandi : la « Répartition » s'affiche dans le même sens que les autres graphiques",
   "Page Courbe : en bas, le consommé du mois en barres (EDF, batterie, production)",
   "Graphique agrandi : onglet « Répartition » pour revoir les mois précédents",
   "L'écran de chargement attend que les vidéos des caméras s'affichent",
   "Téléphone : l'écran de chargement reste jusqu'à ce que tout soit chargé (appareils, météo, images des caméras)",
   "Caméras : une image noire n'est plus envoyée, la vidéo est relancée",
-  "Caméras : décodeur de secours si celui de la tablette est occupé",
-  "Caméras : tous les réglages sont dans la page Caméras (« Options avancées »)"
+  "Caméras : décodeur de secours si celui de la tablette est occupé"
  ],
  "hachages": {
-  "index.html": "bc5472a0b11fe36c38a249066eb8c59e26042a7ef2ef2606d5250c3687bbbb35",
+  "index.html": "9e53dcd690a6d1d83491e3a78bf67a38c164cd42f209c8e3c6db9b128af52d18",
   "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
   "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
   "inter700.woff2": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
@@ -32,5 +32,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEUCIFFzTtQcFdqFPGE99EPq7Irky9FbtmsW0NJySsdICnG4AiEAsRwzUvR4dczSwwnx8r3HOO1bDPW7aiAhxZ4D8/jirKA="
+ "signature": "MEUCIDO5NutpOiatLGn67mxPyIY/mKnLj22Z68x51HPOX6PGAiEA5Hc9S3ITY5Wi3IvWGEpcBMBoNYiUC3CF0o+d46MZ80o="
 }

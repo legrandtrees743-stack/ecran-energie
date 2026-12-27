@@ -2186,7 +2186,7 @@ var d=document.createElement('div');d.id='loupe';d.innerHTML='<div id="lpb"><div
  +'<div id="lpi"></div><div id="lpg"></div><div id="lpz" aria-live="polite" style="display:flex;gap:18px;flex-wrap:wrap;background:#1C1F25;border-radius:14px;padding:10px 16px;font:500 17px Inter,sans-serif;min-height:26px"></div></div>';
 document.body.appendChild(d);
 var B=document.getElementById('lpb'),G=document.getElementById('lpg');
-function tourne(){var iw=innerWidth,ih=innerHeight,rot=ih>iw&&L.type!=='b';L.rot=rot;   // la repartition (barres horizontales) se lit sans tourner l'ecran
+function tourne(){var iw=innerWidth,ih=innerHeight,rot=ih>iw;L.rot=rot;
  if(rot){B.style.width=ih+'px';B.style.height=iw+'px';B.style.transform='translate('+iw+'px,0) rotate(90deg)'}else{B.style.width=iw+'px';B.style.height=ih+'px';B.style.transform=''}}
 function prix(){try{var s=etat();return {hp:s.prixHp||0,hc:s.prixHc||s.prixHp||0,hcz:s.hc||[]}}catch(e){return {hp:0,hc:0,hcz:[]}}}
 function estHC(t,z){var dt=new Date(t),m=dt.getHours()*60+dt.getMinutes();for(var i=0;i<z.length;i++){var a=z[i][0],b=z[i][1];if(a<=b?(m>=a&&m<b):(m>=a||m<b))return true}return false}
