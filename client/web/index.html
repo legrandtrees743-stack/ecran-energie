@@ -1477,7 +1477,7 @@ function construire(s){
   var c2=montrerD&&!rien?colonne('heures creuses','hc','hc'):'<div class="col"></div>';
   var boutons='<div style="position:absolute;top:22px;right:22px;display:flex;align-items:center;gap:14px;z-index:3">'
     +(aboOn(s)||s.hp_me>0||s.hc_me>0?'<div class="factm" onclick="factOuvrir(0)"><div class="fl">facture du mois</div><div class="fv" id="fe">-</div></div>':'')
-    +(camerasDispo().length?'<button class="bcoin" aria-label="Caméras" onclick="ouvrirCameras()">'+ICO_CAMERA+'</button>':'')
+    +(camerasDispo().length&&(etat().role==='s'||pagesPrivees())?'<button class="bcoin" aria-label="Caméras" onclick="ouvrirCameras()">'+ICO_CAMERA+'</button>':'')
     +'<button class="bcoin" aria-label="Aide" onclick="ouvrirAide()">'+ICO_AIDE+'</button>'+'<button class="bcoin" aria-label="Réglages" onclick="ouvrirReglages()">'+ICO_ENGRENAGE+'</button>'
     +(sec?'':'<button class="bcoin" aria-label="Afficher le code de jumelage" onclick="ouvrirJumelage()">'+SVG.qr+'</button>')+'</div>';
   var bat=s.batOn?'<div id="batz" style="position:absolute;top:26px;left:30px;display:flex;align-items:center;gap:14px;z-index:3"></div>':'';
@@ -1503,7 +1503,7 @@ function camAnimHtml(el,ouvre){if(!el)return;var t0=performance.now();(function 
   el.style.clipPath=q>=1?'':camForme(q);if(x<1)requestAnimationFrame(f)})(t0)}
 var camFermeture=false,camFinT=0,camMouvFin=0,camAvance=false;
 // un mouvement pendant que la video s'affiche ne relance pas le minuteur ; une fois fermee, 45 s avant de pouvoir se rouvrir
-function mouvPossible(){return !document.getElementById('menucam')&&!(ongletsOn&&ongletActif==='ca')&&!document.getElementById('camv')&&Date.now()-camMouvFin>45000}
+function mouvPossible(){return (etat().role==='s'||pagesPrivees())&&!document.getElementById('menucam')&&!(ongletsOn&&ongletActif==='ca')&&!document.getElementById('camv')&&Date.now()-camMouvFin>45000}
 function montrerCamera(id,duree){duree=duree||15000;camFermeture=false;clearTimeout(camFinT);var c=document.querySelector('#fond .centre');if(!c)return;
   var cam=camerasDispo().filter(function(x){return x.id===id})[0]||{nom:'Caméra'};
   var grand=affActuel().camGrand&&!vertical;document.getElementById('fond').classList.toggle('grandmenu',!!grand);
@@ -1528,7 +1528,7 @@ function iconeCam(nom){var n=(nom||'').toLowerCase(),d;
   else if(/terrasse|jardin|piscine|transat/.test(n))d='<path d="M5 20 12.5 6h2.5M8.2 14H18l2 6M16.5 14l-3 6M4 20h4"/>';
   else d='<rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5 21 7.5v9l-5-3"/>';
   return '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'}
-function ouvrirCameras(){var m=document.getElementById('menucam');if(m){fermerMenuCam();return}
+function ouvrirCameras(){if(etat().role!=='s'&&!pagesPrivees())return;var m=document.getElementById('menucam');if(m){fermerMenuCam();return}
   document.getElementById('fond').classList.toggle('grandmenu',!!(affActuel().camGrand&&!vertical));
   var l=camerasDispo(),bt=document.querySelector('[aria-label="Caméras"]');if(!l.length||!bt)return;
   var h='<div id="menucam" class="menucam">';
@@ -1544,7 +1544,7 @@ function aboOn(s){return (s.aboJour||0)+(s.aboStockJour||0)+(s.aboProdJour||0)>0
 // abonnement du mois de facturation compte en entier des le premier jour (prix d'un jour x nombre de jours du mois de facturation)
 function aboMoisEntier(s){var pj=(s.aboJour||0)+(s.aboStockJour||0)+(s.aboProdJour||0);if(!(pj>0))return 0;var jf=Math.min(28,Math.max(1,s.jourFact||1)),n=new Date(),d=new Date(n.getFullYear(),n.getMonth(),jf);
   if(n<d)d.setMonth(d.getMonth()-1);var f=new Date(d);f.setMonth(f.getMonth()+1);return pj*Math.round((f-d)/86400000)}
-function cleEcran(s){return [ongletsActifs(),aboOn(s)||s.hp_me>0||s.hc_me>0,!!s.capteurOn,s.prod>=0,s.role,!!s.batOn,plages(s).length>0,s.prod>=0,JSON.stringify(affActuel())].join('|')}
+function cleEcran(s){return [ongletsActifs(),s.role==='s'||pagesPrivees(),aboOn(s)||s.hp_me>0||s.hc_me>0,!!s.capteurOn,s.prod>=0,s.role,!!s.batOn,plages(s).length>0,s.prod>=0,JSON.stringify(affActuel())].join('|')}
 var tailleCadre='';
 function ajuster(){var iw=window.innerWidth||document.documentElement.clientWidth,ih=window.innerHeight||document.documentElement.clientHeight;
   if(!(iw>50&&ih>50)){tailleCadre='';return}            // la vue n'a pas encore sa taille : on reessaie a la prochaine seconde
@@ -1619,8 +1619,14 @@ document.addEventListener('mousedown',function(){toucheT=Date.now()},true);
 function avecOnglets(s){return s.role!=='s'}
 // onglets (Conso, Chauffage, Caméras, Courbe) retirés de la version client en attendant qu'ils soient validés
 function ongletsActifs(){return vertical&&!!lireLS('onglets',true)}
+// tablette posee sur le compte Smart Life de la famille (celle des grands-parents) : les appareils et cameras de Sablonnieres
+// y seraient visibles et commandables. Reperee une fois pour toutes par le compteur de Sablonnieres present sur le compte.
+function compteFamille(){if(lireLS('compteFamille',false))return true;
+  if(!modulesData&&R.modules){try{var t=R.modules(false);if(t)modulesData=JSON.parse(t)}catch(e){}}
+  if(mods().some(function(x){return /r[ée]injection solaire/i.test(x.nom||'')})){ecrireLS('compteFamille',true);return true}return false}
+function pagesPrivees(){return !demo&&!compteFamille()&&mods().length>0||demo}
 // telephone / tablette jumelee : les pages qui ont leurs donnees (conso, courbe et factures, meteo ; cameras si ce telephone en a)
-function ongListe(){var l=[['en','Conso'],['ch','Appareils'],['ca','Caméras'],['co','Courbe'],['me','Météo']];if(etat().role!=='s')return l;var cams=camerasDispo().length>0;
+function ongListe(){var l=[['en','Conso'],['ch','Appareils'],['ca','Caméras'],['co','Courbe'],['me','Météo']];if(etat().role!=='s')return pagesPrivees()?l:l.filter(function(o){return o[0]!=='ch'&&o[0]!=='ca'});var cams=camerasDispo().length>0;
  return l.filter(function(o){return o[0]==='en'||o[0]==='co'||o[0]==='me'||(o[0]==='ca'&&cams)})}
 function nomTab(){try{return R.nomTablette()}catch(e){return 'Tablette'}}
 function renommerTablette(){document.getElementById('nomIn').value=nomTab();document.getElementById('nomv').style.display='flex'}
@@ -1639,7 +1645,7 @@ function construireOnglets(s,centre,cols,c1,c2){
   var h='<div class="ohaut"><div class="oheure"><span class="ohr" id="hr">--:--</span><span class="th g" id="tt"></span><span class="th d" id="hh"></span><span class="ometeo" id="ometeo"></span><span class="opile" id="obat"></span></div>'
     +'<button class="bcoin" aria-label="Aide" onclick="ouvrirAide()">'+ICO_AIDE+'</button>'+'<button class="bcoin" aria-label="Réglages" onclick="ouvrirReglages()">'+ICO_ENGRENAGE+'</button><button class="bcoin" aria-label="Afficher le code de jumelage" onclick="ouvrirJumelage()">'+SVG.qr+'</button></div>';
   var barre=ongletsActifs(),cams=camerasDispo().length>0;
-  if(!barre&&cams)h=h.replace('<button class="bcoin" aria-label="Aide"','<button class="bcoin" aria-label="Caméras" onclick="ouvrirCameras()">'+ICO_CAMERA+'</button><button class="bcoin" aria-label="Aide"');
+  if(!barre&&cams&&pagesPrivees())h=h.replace('<button class="bcoin" aria-label="Aide"','<button class="bcoin" aria-label="Caméras" onclick="ouvrirCameras()">'+ICO_CAMERA+'</button><button class="bcoin" aria-label="Aide"');
   h+='<div class="opan" id="opan">';
   h+='<div class="opage" id="pg-en">';
   // capteur de temperature/humidite : carte entre batterie (reduite) et facture
@@ -1684,7 +1690,7 @@ function ongCouleurs(){ONGS.forEach(function(o){var b=document.getElementById('o
     b.querySelectorAll('svg path,svg circle,svg rect').forEach(function(e){var k='#5A606C';if(on)k=o==='co'?(e.classList.contains('lr')?'#F0524F':e.classList.contains('lv')?'#2FBF71':'#8A90A0'):c;e.style.stroke=k})});
   if(!ongAnim){ONGS.forEach(function(o){ongProf[o]=o===ongletActif?1:0});ongLigne()}}
 window.addEventListener('resize',function(){setTimeout(ongLigne,60)});
-function allerOnglet(o){if(o===ongletActif&&document.getElementById('pg-'+o).style.display!=='none'){majOnglets(etat(),true);return}
+function allerOnglet(o){if((o==='ch'||o==='ca')&&etat().role!=='s'&&!pagesPrivees())o='en';if(o===ongletActif&&document.getElementById('pg-'+o).style.display!=='none'){majOnglets(etat(),true);return}
   if(o!=='ch')apReset();
   if(ongletActif==='ca'&&o!=='ca')arreterCamOng();
   if(ongletActif==='en'&&o!=='en')finCamera();
