@@ -1,7 +1,7 @@
 {
  "web": 91,
- "apk": 97,
- "nom": "2.97",
+ "apk": 98,
+ "nom": "2.98",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -14,12 +14,11 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
+  "Mise à jour technique, rien ne change à l'écran",
   "Caméras : décodeur de secours si celui de la tablette est occupé",
   "Caméras : une image noire n'est plus envoyée, la vidéo est relancée",
   "Caméras : tous les réglages sont dans la page Caméras (« Options avancées »)",
-  "Page Caméras toujours prête : les vidéos tournent en arrière-plan et s'affichent tout de suite",
-  "Si une caméra ne donne pas d'image, la raison s'écrit dans son cadre",
-  "Mouvement : la barre ne se recharge plus pendant l'affichage, puis 45 s de pause"
+  "Page Caméras toujours prête : les vidéos tournent en arrière-plan et s'affichent tout de suite"
  ],
  "hachages": {
   "index.html": "13745f9a37c3e064f5f77bbb4461b0804c39a7447d9edd076e4175d70d1aa5cc",
@@ -31,5 +30,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEUCIA9FJtlSDGyI6FoaqskCSEoWneLqyUbYkn/0vndCF9taAiEAgJPWrHMCJn0T21d8LkCWB4BMI9vrmyWVkOnS/DL7xR4="
+ "signature": "MEQCIGLbTxAIY3UucOQJdd2WjmuOMAAOCUPfliOMVFUG+j3yAiB8Z3CCZaD+CrgIQFstyZtIHfZPZb7+ec66MimYr1J+Eg=="
 }
