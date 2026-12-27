@@ -992,7 +992,10 @@ function chargementMaison(){badgeMaison();var a=maisonAct(),o=document.getElemen
     // valeurs a jour pendant 2 s de suite avant d'enlever l'ecran de chargement (pour etre sur que tout s'affiche)
     if(!s.frais&&!demo&&(a||Date.now()-debutPage<45000)){mPretDepuis=0;return}
     // la meteo (celle de la maison affichee) fait partie de ce qui doit etre charge
-    var mt=null;try{mt=R.meteo?JSON.parse(R.meteo()):null}catch(x){}var meteoOk=!R.meteo||demo||apresPerte||(mt&&mt.d&&(!(a||s.role==='s')||mt.ailleurs))||Date.now()-mChargeT>15000;if(!meteoOk){mPretDepuis=0;return}
+    var mt=null;try{mt=R.meteo?JSON.parse(R.meteo()):null}catch(x){}var tel=!a&&typeof telAp==='function'&&telAp(),plafond=Date.now()-mChargeT>(tel?45000:15000);
+    var meteoOk=!R.meteo||demo||(apresPerte&&!tel)||(mt&&mt.d&&(!(a||s.role==='s')||mt.ailleurs))||plafond;if(!meteoOk){mPretDepuis=0;return}
+    // telephone : l'ecran de chargement reste jusqu'a ce que TOUT soit la (appareils, meteo, images des cameras), 45 s au plus
+    if(tel&&!plafond&&!telToutPret()){mPretDepuis=0;return}
     if(!mPretDepuis)mPretDepuis=Date.now();if(Date.now()-mPretDepuis<2000){setTimeout(chargementMaison,2050-(Date.now()-mPretDepuis));return}
     mPretDepuis=0;apresPerte=false;sortieChargement(o)}return}
   mPretDepuis=0;
@@ -1982,6 +1985,12 @@ function pageCameras(){var e=document.getElementById('pg-ca');if(!e)return;if(ty
 // telephone : les cameras de la tablette, une image par seconde (par le Wi-Fi de la maison ou le relais Internet)
 var camTelT=0,camTelImg={};
 function camerasTel(){try{return JSON.parse(R.camerasTablette()||'[]')}catch(e){return []}}
+function telToutPret(){var ok=true;
+  try{var md=JSON.parse(R.modules(true)||'{}');if(!(md.t>0))ok=false}catch(e){ok=false}   // liste des appareils recue de la tablette
+  var cams=camerasTel();
+  cams.slice(0,6).forEach(function(c){var o={};try{o=JSON.parse(R.camImage(c.id)||'{}')}catch(e){}   // une image (ou la raison) de chaque camera
+    if(o.img)camTelImg[c.id]='data:image/jpeg;base64,'+o.img;else if(!o.err)ok=false});
+  return ok}
 function pageCamerasTel(){var e=document.getElementById('pg-ca');if(!e)return;var l=camerasTel();
   if(!l.length){e.innerHTML='<div class="ostitre">Caméras</div><div class="ovide">'+(camTelT?'Aucune caméra sur la tablette.':'Lecture des caméras de la tablette…')+'</div>';camTelT=Date.now();
     clearTimeout(pageCamerasTel.t);pageCamerasTel.t=setTimeout(function(){if(ongletActif==='ca')pageCamerasTel()},2500);return}

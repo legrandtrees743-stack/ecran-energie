@@ -1,7 +1,7 @@
 {
- "web": 103,
- "apk": 96,
- "nom": "2.96",
+ "web": 104,
+ "apk": 97,
+ "nom": "2.97",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -14,14 +14,16 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
+  "Téléphone : l'écran de chargement reste jusqu'à ce que tout soit chargé (appareils, météo, images des caméras)",
+  "Caméras : une image noire n'est plus envoyée, la vidéo est relancée",
+  "Caméras : décodeur de secours si celui de la tablette est occupé",
   "Caméras : tous les réglages sont dans la page Caméras (« Options avancées »)",
   "Page Caméras toujours prête : les vidéos tournent en arrière-plan et s'affichent tout de suite",
   "Si une caméra ne donne pas d'image, la raison s'écrit dans son cadre",
-  "Mouvement : la barre ne se recharge plus pendant l'affichage, puis 45 s de pause",
-  "Température des appareils réglée au demi-degré"
+  "Mouvement : la barre ne se recharge plus pendant l'affichage, puis 45 s de pause"
  ],
  "hachages": {
-  "index.html": "53f03fbe221d8c5322e0db6d4924df482dbc55abcc53478777be9f12ed687f53",
+  "index.html": "0c1dd5d99b194cb43c301c9f34e8707bed32640a38b66cc71d6cfe53bd051432",
   "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
   "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
   "inter700.woff2": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
@@ -30,5 +32,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEUCIQCwIa2X+r7MVqvF7ntdHIJrIa4qa35RLPkH7rZN9QNFZwIgCo5LJGAlKMwCdyJ9qx5q1QTf3R2LF0qGLml+MPuRIGk="
+ "signature": "MEUCIAYPREe/WPDuNm79g8kI5zBX/kBBSAteFDO3g/XJdlbfAiEA2f23J9Ntal/ZwVQZ74vaXprk1sFcQcw/Saqo9tmJd38="
 }
