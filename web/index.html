@@ -905,6 +905,10 @@ function maisonsOk(){try{return !!(R.maisons&&R.choisirMaison)}catch(e){return f
 function maisonAct(){try{return maisonsOk()?R.maisonActive():''}catch(e){return ''}}
 function listeMaisons(){try{return maisonsOk()?JSON.parse(R.maisons()):[]}catch(e){return []}}
 function nomChezMoi(){return lireLS('nomMaison','Sablonnière')}
+// Widget de l'ecran d'accueil : toucher son cadre « Facture du mois » ouvre la facture du mois
+function widgetFacture(n){n=n||0;var re=function(){if(n<30)setTimeout(function(){widgetFacture(n+1)},700)};try{if(typeof maisonAct==='function'&&maisonAct()){choisirMaison('');return re()}var s=etat();if(!s||s.phase!=='ecran')return re();factOuvrir(0)}catch(e){re()}}
+setInterval(function(){try{if(R.widgetDemande&&R.widgetDemande()==='facture')widgetFacture(0)}catch(e){}},1000);
+function widgetNom(){try{if(R.nomWidget)R.nomWidget(nomChezMoi())}catch(e){}}setInterval(widgetNom,30000);setTimeout(widgetNom,3000);
 function btnMaisons(){if(!maisonsOk())return '';var a=maisonAct(),m=a?listeMaisons().filter(function(x){return x.id===a})[0]:null;
   return '<button class="bcoin'+(a?' mact':'')+'" aria-label="Choisir la maison affichée" onclick="ouvrirMaisons()">'+ICO_MAISON+'</button>'}
 var menuMaisons=false,ajoutMaison=false;
@@ -1477,7 +1481,10 @@ function factImage(c){var W=1240,cv=document.createElement('canvas');cv.width=W;
  function tx(s,X,Y,f,col,al){g.font=f;g.fillStyle=col||'#16181D';g.textAlign=al||'left';g.fillText(s,X,Y)}
  function trait(Y,col,w){g.fillStyle=col||'#E3E5EA';g.fillRect(M,Y,W-2*M,w||2)}
  function rond(X,Y,w,h,r){g.beginPath();g.moveTo(X+r,Y);g.lineTo(X+w-r,Y);g.quadraticCurveTo(X+w,Y,X+w,Y+r);g.lineTo(X+w,Y+h-r);g.quadraticCurveTo(X+w,Y+h,X+w-r,Y+h);g.lineTo(X+r,Y+h);g.quadraticCurveTo(X,Y+h,X,Y+h-r);g.lineTo(X,Y+r);g.quadraticCurveTo(X,Y,X+r,Y);g.closePath()}
- var nom=fvNom();y=150;tx('Facture d\'électricité',M,y,'700 58px '+F);tx((nom?nom+' · ':'')+'estimation Écran énergie',M,y+48,'400 26px '+F,'#6B7180');
+ function marque(X,Y,k){var q=[[12,3],[22,11.5],[19,11.5],[19,21],[5,21],[5,11.5],[2,11.5]];g.save();g.translate(X-2*k,Y-3*k);g.lineJoin='round';g.lineCap='round';   // logo 9A (version fond blanc)
+  function tr(){g.beginPath();q.forEach(function(c,i){i?g.lineTo(c[0]*k,c[1]*k):g.moveTo(c[0]*k,c[1]*k)});g.closePath()}
+  tr();g.strokeStyle='#E3E5EA';g.lineWidth=1.6*k;g.stroke();tr();if(g.setLineDash){g.setLineDash([59.24*k,6*k]);g.lineDashOffset=-35.62*k}g.strokeStyle='#1F9E5A';g.lineWidth=1.9*k;g.stroke();g.restore()}
+ var nom=fvNom();y=150;marque(M,92,3.5);tx('Facture d\'électricité',M+100,y,'700 54px '+F);tx((nom?nom+' · ':'')+'estimation Écran énergie',M+100,y+48,'400 26px '+F,'#6B7180');
  tx('Période',R3,y-40,'600 20px '+F,'#9AA0AA','right');tx(fvJ(c.debut,true)+' → '+fvJ(c.fin,true),R3,y,'700 32px '+N,'#16181D','right');
  tx(x.jours+' jours'+(x.enCours?' · en cours au '+fvJ(new Date(),true):''),R3,y+40,'400 22px '+F,'#6B7180','right');y+=100;trait(y,'#16181D',3);y+=12;
  function sect(t,kw,suf){y+=58;var T=t.toUpperCase();tx(T,M,y,'700 22px '+F,'#9AA0AA');if(suf){g.font='700 22px '+F;tx(suf,M+g.measureText(T).width,y,'700 22px '+F,'#9AA0AA')}

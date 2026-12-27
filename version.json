@@ -1,7 +1,7 @@
 {
- "web": 94,
- "apk": 87,
- "nom": "2.87",
+ "web": 96,
+ "apk": 89,
+ "nom": "2.89",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -14,12 +14,13 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
-  "Caméras : l'image ne reste plus noire une fois sur deux",
-  "Caméra qui refusait le lecteur (C310) : mot de passe vidéo calculé par l'appli, ou message clair si les identifiants sont faux",
-  "Mises à jour plus sûres juste après une publication"
+  "Nouveau logo : la maison verte de l'écran de chargement",
+  "Widget pour l'écran d'accueil du téléphone : conso, production, facture du mois avec HP et HC du jour, batterie",
+  "Le widget se met à jour à l'allumage de l'écran, puis toutes les 5 minutes ; bouton pour le mettre à jour à la main",
+  "Toucher la facture du widget ouvre la facture du mois"
  ],
  "hachages": {
-  "index.html": "229e3381bb96c2be1eaa28291f2c85080a3c7f8c3d03da7fc06112b4d73f2d2a",
+  "index.html": "bfdb18b6521af5085e219bdeaecd65e7be2234bab2041a7f4452d6a3cb6b77e9",
   "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
   "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
   "inter700.woff2": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
@@ -28,5 +29,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEQCIAfk3OlgqQ8ZChJOZiNVutVx+jkZEc3uRt3nNftB6eEKAiBUonp4V3RySk4kL32qoGuj7BSJNuh3R+k6hlhDFHbwVQ=="
+ "signature": "MEUCIQDWnE74LGcBHMPAmVDY0FGUcJVbOs8zd9G14qbBKAtjLAIgY2bazGgLrTzHZyQizJQa8sqm1qFCgEhrrrLSU440nkc="
 }
