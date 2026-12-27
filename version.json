@@ -1,7 +1,7 @@
 {
- "web": 107,
- "apk": 98,
- "nom": "2.98",
+ "web": 108,
+ "apk": 99,
+ "nom": "2.99",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -14,16 +14,16 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
+  "Réglages : puissance de l'abonnement (kVA), le haut du trait rouge",
+  "Trait rouge en VA, comme le Linky : il est en haut quand le Linky est à la limite",
   "Graphique agrandi : la « Répartition » tient dans l'écran, comme les autres bilans",
   "Page Courbe : en bas, le consommé du mois en barres (EDF, batterie, production)",
   "Graphique agrandi : onglet « Répartition » pour revoir les mois précédents",
   "L'écran de chargement attend que les vidéos des caméras s'affichent",
-  "Téléphone : l'écran de chargement reste jusqu'à ce que tout soit chargé (appareils, météo, images des caméras)",
-  "Caméras : une image noire n'est plus envoyée, la vidéo est relancée",
-  "Caméras : décodeur de secours si celui de la tablette est occupé"
+  "Téléphone : l'écran de chargement reste jusqu'à ce que tout soit chargé (appareils, météo, images des caméras)"
  ],
  "hachages": {
-  "index.html": "4355692628ba60ac5080ae7829deb5a00095cd014e79be814b68c0bd0e2c8b32",
+  "index.html": "58071aa363c96aa843b9035912a537ee50837df92fbb02f746b3e1b32320def0",
   "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
   "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
   "inter700.woff2": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
@@ -32,5 +32,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEQCICZFSRfPuhXqvjv7uggeERsPngXPTY8SdpfnrunM5d+OAiA9/Wd1HsfcTbWpfMiIwt7UhZ8VmLHqOSnvTYG0/z6gyw=="
+ "signature": "MEQCIH+jpmfL0h3WUlYCCv5IBMp7qMBHgO1M/PPAlRJoxFPZAiAK91BK8xCXVCOHpp8T4Hhroja2Z1EnmLD9c/VEohe+Rw=="
 }

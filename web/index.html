@@ -1044,6 +1044,8 @@ function pageReglages(s){var sec=s.role==='s';if(!sec)jumInternet();var h='<div 
      +(plages(s).length?'<label class="chp" style="font-size:15px;color:#7DD3A8">Heures creuses<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-hc" inputmode="decimal" value="'+decimal(s.prixHc)+'"><span class="aide" style="white-space:nowrap">€/kWh</span></span></label>':'')
      +'<label class="chp" style="font-size:15px">Taxes par kWh pris à EDF (accise)<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-tx" inputmode="decimal" value="'+decimal(s.taxeKwh!=null?s.taxeKwh:0.0367)+'"><span class="aide" style="white-space:nowrap">€/kWh</span></span></label>'
      +'<label class="chp" style="font-size:15px">TVA (pour le détail HT de la facture)<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-tva" inputmode="decimal" value="'+decimal(s.tva!=null?s.tva:20)+'"><span class="aide" style="white-space:nowrap">%</span></span></label>'
+     +'<label class="chp" style="font-size:15px">Puissance de l\'abonnement (haut du trait rouge)<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-kva" inputmode="decimal" value="'+decimal(s.kva>0?s.kva:9)+'"><span class="aide" style="white-space:nowrap">kVA</span></span></label>'
+     +'<div class="aide">Écrite sur la facture ou le contrat (3, 6, 9, 12 kVA…). Au-delà, le Linky coupe : il compte en VA, un peu plus que les watts affichés.</div>'
      +'<label class="chp" style="font-size:15px">Abonnement par jour<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-ab" inputmode="decimal" value="'+(s.aboJour>0?decimal(s.aboJour):'')+'"><span class="aide" style="white-space:nowrap">€/jour</span></span></label>'
      +(s.prod>=0||s.batOn||s.aboStockJour>0?'<label class="chp" style="font-size:15px">Abonnement stockage virtuel par jour<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-abs" inputmode="decimal" value="'+(s.aboStockJour>0?decimal(s.aboStockJour):'')+'"><span class="aide" style="white-space:nowrap">€/jour</span></span></label>':'')
      +'<div class="aide">Prix d\'un jour, TTC, comme sur la facture. Compté chaque jour dans la facture estimée.</div>'
@@ -1080,6 +1082,7 @@ function enregistrerPrix(){var a=document.getElementById('r-hp'),b=document.getE
   var tx=document.getElementById('r-tx'),tv=tx&&tx.value.trim()?nombre(tx.value):0;if(!(tv>=0&&tv<1)){e.textContent='Indiquez les taxes en euros par kWh, par exemple 0,0367.';return}
   var tvi=document.getElementById('r-tva'),tva=tvi&&tvi.value.trim()?nombre(tvi.value):20;if(!(tva>=0&&tva<=30)){e.textContent='Indiquez la TVA en %, par exemple 20.';return}
   var r={prixHp:p1,prixHc:p2,aboJour:fx,taxeKwh:tv,tva:tva};if(as)r.aboStockJour=fs;
+  var kv=document.getElementById('r-kva'),kvv=kv&&kv.value.trim()?nombre(kv.value):0;if(kvv>=1&&kvv<=36)r.kva=kvv;
   M().reglages(JSON.stringify(r));e.style.color='#7DD3A8';e.textContent='Prix enregistrés.'}
 
 // ======================= BATTERIE =======================
@@ -2268,7 +2271,7 @@ var st=document.createElement('style');st.textContent=
 +'.clair .jb{background:#4A4F5A}.jb i{position:absolute;left:0;right:0;bottom:0;height:100%;border-radius:13px;transform-origin:50% 100%;transform:scaleY(0);transition:transform 1.2s ease}'
 +'.jb.c i{background:#F0524F;box-shadow:0 0 12px rgba(240,82,79,.7)}.jb.p i{background:#2FBF71;box-shadow:0 0 12px rgba(47,191,113,.7)}';
 document.head.appendChild(st);
-var MAXW=9000,MAXP=4000;   // conso jusqu'a 9 kW (abonnement 9 kVA), production jusqu'a 4 kW
+var MAXP=4000;   // production jusqu'a 4 kW ; la conso monte jusqu'a l'abonnement (kVA des reglages, 9 par defaut)
 function maj(){var f=document.querySelector('.fond.ongl'),w=document.querySelector('.opan .chiffresw');if(!f||!w)return;
  var s;try{s=etat()}catch(e){return}var pan=s.prod>0?s.prod:0,net=s.reseau!=null?s.reseau:(s.conso!=null&&s.conso>=0?s.conso-pan:null);
  // halo seulement derriere les chiffres de l'onglet Conso : sur les autres onglets il remontait en haut de l'ecran
@@ -2277,7 +2280,9 @@ function maj(){var f=document.querySelector('.fond.ongl'),w=document.querySelect
  // si l'ecran a ete redessine, la barre recree repart de sa derniere valeur (sans animation), jamais de zero
  function barre(cl,first){var e=w.querySelector('.jb.'+cl);if(e)return e;e=document.createElement('div');e.className='jb '+cl;e.innerHTML='<i style="transition:none;transform:scaleY('+(dern[cl]||0)+')"></i>';
   if(first)w.insertBefore(e,w.firstChild);else w.appendChild(e);void e.offsetHeight;e.firstChild.style.transition='';return e}
- var fc=net!=null&&net>70?Math.min(1,net/MAXW):0,fp=pan>70?Math.min(1,pan/MAXP):0;
+ // trait rouge en VA (ce que le Linky compare a l'abonnement pour couper), en watts si le module ne donne pas l'intensite
+ var maxVa=(s.kva>0?s.kva:9)*1000,lk=s.va>0?s.va:net;
+ var fc=net!=null&&net>70?Math.min(1,lk/maxVa):0,fp=pan>70?Math.min(1,pan/MAXP):0;
  var bc=barre('c',true);if(dern.c!==fc){bc.firstChild.style.transform='scaleY('+fc.toFixed(3)+')';dern.c=fc}
  if(s.prod!=null&&s.prod>=0){var bp=barre('p',false);if(dern.p!==fp){bp.firstChild.style.transform='scaleY('+fp.toFixed(3)+')';dern.p=fp}}}
 // ecran a l'horizontale (Yoga) : les barres se collent aux bilans, et le chiffre ne les touche jamais
