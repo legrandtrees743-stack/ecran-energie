@@ -1061,7 +1061,11 @@ function pageReglages(s){var sec=s.role==='s';if(!sec)jumInternet();var h='<div 
        :'<div class="aide">Ajoutez un capteur Tuya pour afficher la température et l\'humidité à côté de l\'heure.</div><button class="btn2" style="height:54px" onclick="capCodes=false;aller(\'capteur\')">Ajouter un capteur T/H</button>')+'</div>';
   if(sec&&carteVerrou())h+='<div class="carte" style="display:flex;flex-direction:column;gap:12px"><div class="groupe">Options avancées</div>'+carteVerrou()+'</div>';
   if(!sec)h+='<div class="carte" style="display:flex;flex-direction:column;gap:12px"><div class="groupe">Options avancées</div>'+carteVerrou()
-     +'<button class="appareil" onclick="basculerOnglets()">Onglets en haut de l\'écran<small>'+(ongletsActifs()?'Activés':'Désactivés')+' · Conso, Chauffage, Caméras, Courbe et Météo (écran à la verticale)</small></button></div>';
+     +'<button class="appareil" onclick="basculerOnglets()">Onglets en haut de l\'écran<small>'+(ongletsActifs()?'Activés':'Désactivés')+' · Conso, Chauffage, Caméras, Courbe et Météo (écran à la verticale)</small></button>'
+     +'<button class="appareil" onclick="voirDonnees=!voirDonnees;redessiner()">Données reçues du module<small>'+(voirDonnees?'touchez pour masquer':'pour le diagnostic (puissance, intensité, VA)')+'</small></button>'
+     +(voirDonnees?'<div style="font:500 13px/1.45 monospace;color:#C9CDD4;white-space:pre-wrap;word-break:break-all;background:#000000;border-radius:12px;padding:12px 14px">'
+       +esc('W '+Math.round(s.reseau!=null?s.reseau:-1)+' · VA '+Math.round(s.va!=null?s.va:-1)+' · V '+(s.tension||'')+'\n'+(s.lecture||'')+'\n'+(s.brut||'rien reçu pour l\'instant'))
+       +'</div><button class="btn2" style="height:48px" onclick="redessiner()">Actualiser</button>':'')+'</div>';
   h+=carteCourriel();
   h+='<div style="display:flex;flex-direction:column;gap:16px"><div class="carte" style="display:flex;flex-direction:column;gap:12px"><div class="groupe">Écran</div>'
    +'<button class="appareil" onclick="reglagesPage(\'affichage\')">Données affichées<small>tension, bilans, kWh ou €, sens</small></button>'
@@ -1125,9 +1129,10 @@ function hm(m){return Math.floor(m/60)+'h'+('0'+(m%60)).slice(-2)}
 var f2=new Intl.NumberFormat('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});
 var f1=new Intl.NumberFormat('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1});
 var f0=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0});
-// VA du module : toujours un peu au-dessus des watts (entre 1 et 3,3 fois). Une intensite lue avec la mauvaise echelle
+var voirDonnees=false;
+// VA du module : toujours un peu au-dessus des watts (entre 1 et 1,6 fois pour une maison). Une intensite lue avec la mauvaise echelle
 // (x10, x100, x1000...) donnait une jauge pleine : on remet la valeur a la bonne echelle, sinon on garde les watts.
-function vaJuste(va,net){if(!(va>0)||!(net>70))return net;for(var k=0;k<9;k++){var e=[0,1,2,3,4,-1,-2,-3,-4][k],x=va/Math.pow(10,e);if(x>=net*0.98&&x<=net*3.3)return Math.max(net,x)}return net}
+function vaJuste(va,net){if(!(va>0)||!(net>70))return net;for(var k=0;k<9;k++){var e=[0,1,2,3,4,-1,-2,-3,-4][k],x=va/Math.pow(10,e);if(x>=net*0.98&&x<=net*1.6)return Math.max(net,x)}return net}
 function fmt0(x){return f0.format(x)}
 function fan(x){return x<100?f1:f0}
 function kwh(x,f,eur){var u=affActuel().unite;
