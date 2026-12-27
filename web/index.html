@@ -1191,13 +1191,14 @@ function aboOn(s){return (s.aboJour||0)+(s.aboStockJour||0)>0}
 function aboMoisEntier(s){var pj=(s.aboJour||0)+(s.aboStockJour||0);if(!(pj>0))return 0;var jf=Math.min(28,Math.max(1,s.jourFact||1)),n=new Date(),d=new Date(n.getFullYear(),n.getMonth(),jf);
   if(n<d)d.setMonth(d.getMonth()-1);var f=new Date(d);f.setMonth(f.getMonth()+1);return pj*Math.round((f-d)/86400000)}
 function cleEcran(s){return [s.maisonId||'',ongletsActifs(),aboOn(s)||s.hp_me>0||s.hc_me>0,!!s.capteurOn,s.prod>=0,s.role,!!s.batOn,plages(s).length>0,s.prod>=0,JSON.stringify(affActuel())].join('|')}
-var tailleCadre='';
+var tailleCadre='',cadreH=1280;   // cadreH : hauteur de la page (plus de 1280 sur un telephone allonge)
 function ajuster(){var iw=window.innerWidth||document.documentElement.clientWidth,ih=window.innerHeight||document.documentElement.clientHeight;
   if(!(iw>50&&ih>50)){tailleCadre='';return}            // la vue n'a pas encore sa taille : on reessaie a la prochaine seconde
   tailleCadre=iw+'x'+ih;var W=vertical?800:1280,H=vertical?1280:800;
-  if(ongletsOn&&vertical)W=Math.max(720,Math.min(1100,Math.round(H*iw/ih)));   // onglets : la page prend toute la largeur de la tablette
-  var k=Math.min(iw/W,ih/H);
-  var c=document.getElementById('cadre');c.style.width=ongletsOn&&vertical?W+'px':'';c.style.left=(iw/2)+'px';c.style.top=(ih/2)+'px';c.style.transform='translate(-50%,-50%) scale('+k+')';caser();if(ongletsOn)courbesT=0}
+  if(ongletsOn&&vertical){W=Math.min(1100,Math.round(H*iw/ih));   // onglets : la page prend toute la largeur de la tablette
+    if(W<720){W=720;H=Math.min(1800,Math.round(W*ih/iw))}}         // telephone (ecran plus allonge) : elle prend aussi toute la hauteur
+  cadreH=H;var k=Math.min(iw/W,ih/H);
+  var c=document.getElementById('cadre');c.style.width=ongletsOn&&vertical?W+'px':'';c.style.height=ongletsOn&&vertical&&H!==1280?H+'px':'';c.style.left=(iw/2)+'px';c.style.top=(ih/2)+'px';c.style.transform='translate(-50%,-50%) scale('+k+')';caser();if(ongletsOn)courbesT=0}
 /** Verifie chaque seconde que tout l'ecran est visible (taille de la tablette, rotation, chargement lent) et recadre sinon. */
 function verifierCadre(s){var iw=window.innerWidth||document.documentElement.clientWidth,ih=window.innerHeight||document.documentElement.clientHeight;
   if(!(iw>50&&ih>50))return;
@@ -1347,7 +1348,7 @@ function majOnglets(s,force){setTimeout(prechargerCams,4000);if(!ongletsOn)retur
   if(ongletActif!=='en'&&!enReglages&&!document.getElementById('menucam')&&Date.now()-toucheT>60000)allerOnglet('en');
   var now=Date.now();
   if((ongletActif==='en'||ongletActif==='co')&&(force||now-courbesT>30000)&&R.courbes){courbesT=now;try{courbesData=JSON.parse(R.courbes())}catch(e){}
-    if(courbesData){var gj=document.getElementById('gj');if(gj&&courbesData.jour)gj.innerHTML=svgCourbe(courbesData.jour,vertical?160:150,lblJour(),false,gj.clientWidth>200?gj.clientWidth:0);if(ongletActif==='co')pageCourbe()}}
+    if(courbesData){var gj=document.getElementById('gj');if(gj&&courbesData.jour)gj.innerHTML=svgCourbe(courbesData.jour,vertical?160+Math.round(Math.max(0,cadreH-1280)*0.55):150,lblJour(),false,gj.clientWidth>200?gj.clientWidth:0);if(ongletActif==='co')pageCourbe()}}
   if(R.modules){var vis=ongletActif==='ch'||ongletActif==='co';try{var t=R.modules(vis);var md=JSON.parse(t);if(!modulesData||md.t!==modulesData.t||force){modulesData=md;if(ongletActif==='ch')pageChauffage();if(ongletActif==='co')pageCourbe();majMeteo()}}catch(e){}}
   if(force){if(ongletActif==='ch')pageChauffage();if(ongletActif==='co')pageCourbe();if(ongletActif==='ca')pageCameras()}}
 // --- courbes ---
