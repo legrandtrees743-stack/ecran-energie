@@ -1105,6 +1105,53 @@ function alerteBat(seuil,n){cacherAlerteBat();var d=document.createElement('div'
   document.body.appendChild(d);setTimeout(function(){d.classList.add('vu')},30);if(seuil===15)setTimeout(cacherAlerteBat,20000)}
 function cacherAlerteBat(){var d=document.getElementById('batal');if(!d)return;d.classList.remove('vu');setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},500)}
 setInterval(majBatterie,20000);setTimeout(majBatterie,1500);
+// ---- mises en garde : abonnement presque atteint (orange 85 %, rouge 95 %) et coupure de courant
+// DESACTIVEES tant que Yael ne demande pas de les reactiver (jauge VA pas encore reglee)
+var MISES_EN_GARDE=false;
+var ICO_ATT='<svg class="ali" viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#EF9F27" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18v.5"/></svg>';
+var ICO_ECLAIR='<svg class="ali" viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="#F09595" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>';
+var ICO_PRISE='<svg viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="#B3B3B3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:10px"><path d="M7 7h10v4a5 5 0 0 1-10 0V7zM9 3v4M15 3v4M12 16v5"/><path d="M3 3l18 18"/></svg>';
+var alAbo={n:0,h85:0,h95:0,b90:0,b80:0};
+function alerteAbo(s){var el=document.getElementById('alerteAbo');if(!el)return;var A=alAbo,av=A.n,now=Date.now();
+ var net=s.reseau!=null?s.reseau:-1,kv=s.kva>=1?s.kva:9,max=kv*1000,ok=net>70&&s.frais!==false&&!(maisonAct&&maisonAct());
+ var vj=ok?vaJuste(s.va,net):0,r=vj/max;
+ if(r>=.85){A.h85=A.h85||now}else A.h85=0;if(r>=.95){A.h95=A.h95||now}else A.h95=0;
+ if(r<.90){A.b90=A.b90||now}else A.b90=0;if(r<.80){A.b80=A.b80||now}else A.b80=0;
+ if(!ok)A.n=0;
+ else if(A.h95&&now-A.h95>=3000)A.n=2;
+ else if(A.n===2&&A.b80&&now-A.b80>=10000)A.n=0;
+ else if(A.n===2&&A.b90&&now-A.b90>=10000)A.n=1;
+ if(ok&&A.n===0&&A.h85&&now-A.h85>=10000)A.n=1;
+ if(A.n>=1&&A.b80&&now-A.b80>=30000)A.n=0;
+ if(A.n>av)try{R.sonnette()}catch(e){}
+ if(!A.n){if(el.style.display!=='none')el.style.display='none';return}
+ var enVa=s.va>0&&Math.abs(vj-net)>0.5,val=f0.format(Math.round(vj));
+ var txt=enVa?val+' VA sur '+f0.format(max):val+' W pour un abonnement de '+(kv%1?f1:f0).format(kv)+' kVA';
+ var h=A.n===2?ICO_ECLAIR+'<div><div class="alt">Le Linky risque de couper</div><div class="als">'+txt+'. Éteignez un appareil maintenant : four, plaques, chauffe-eau, radiateur…</div></div>'
+  :ICO_ATT+'<div><div class="alt">Bientôt la limite de l\'abonnement</div><div class="als">'+txt+'. Évitez d\'allumer un autre gros appareil.</div></div>';
+ if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h}el.className='alab n'+A.n;el.style.display='flex'}
+function coupureMaj(s){var el=document.getElementById('coupv');if(!el)return;var c=s.coupure;
+ if(!c||!(c.fin>0)||Date.now()-c.fin>86400000||String(lireLS('coupureVue',''))===String(c.debut)||(maisonAct&&maisonAct())){if(el.style.display!=='none')el.style.display='none';return}
+ if(el.style.display==='flex')return;
+ var d=new Date(c.debut),f=new Date(c.fin),hm=function(x){return x.getHours()+' h '+('0'+x.getMinutes()).slice(-2)},jr=function(x){return x.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})};
+ var auj=new Date().toDateString(),titre=d.toDateString()===f.toDateString()?'Courant coupé '+(f.toDateString()===auj?'':jr(d)+' ')+'à '+hm(d)+', revenu à '+hm(f):'Courant coupé '+jr(d)+' à '+hm(d)+', revenu '+jr(f)+' à '+hm(f);
+ var kv=s.kva>=1?s.kva:9,w=c.w>0?c.w:0,v=w>70?vaJuste(c.va,w):w,enVa=c.va>0&&Math.abs(v-w)>0.5,sous='';
+ if(v>0)sous='Juste avant : '+f0.format(Math.round(v))+(enVa?' VA':' W')+'. '+(v>=kv*1000*0.9?'Dépassement de l\'abonnement probable.':'La consommation était normale : sans doute une coupure du réseau.');
+ el.innerHTML='<div class="coupc">'+ICO_PRISE+'<div class="ct">'+titre+'</div>'+(sous?'<div class="cs">'+sous+'</div>':'')+'<div class="cf">Touchez pour fermer</div></div>';
+ el.style.display='flex';try{R.sonnette()}catch(e){}}
+function coupureVue(){try{var s=etat();if(s.coupure)ecrireLS('coupureVue',String(s.coupure.debut))}catch(e){}document.getElementById('coupv').style.display='none'}
+(function(){var st=document.createElement('style');st.textContent='.alab,.coupc{font-family:Inter,sans-serif}.alab{position:fixed;left:16px;right:16px;top:12px;z-index:9998;border-radius:20px;padding:14px 20px;display:flex;gap:14px;align-items:flex-start;background:rgba(11,11,11,.95);pointer-events:none}'
+ +'.alab.n1{border:2px solid #EF9F27}.alab.n2{border:3px solid #E24B4A;background:rgba(30,8,8,.96)}.alab .ali{flex:none;margin-top:2px}'
+ +'.alab .alt{font-weight:700;font-size:23px;line-height:1.2}.alab.n1 .alt{color:#FAC775}.alab.n2 .alt{color:#F7C1C1}.alab .als{color:#D1D1D1;font-size:17px;line-height:1.4;margin-top:4px}'
+ +'@media (max-width:520px){.alab{left:10px;right:10px;top:8px;padding:10px 14px;gap:10px;border-radius:16px}.alab .alt{font-size:17px}.alab .als{font-size:14px}.alab .ali{width:26px;height:26px}.coupc{padding:22px 20px}.coupc .ct{font-size:20px}.coupc .cs{font-size:16px}}'
+ +'.coupv{position:fixed;left:0;top:0;right:0;bottom:0;z-index:9999;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:24px}'
+ +'.coupc{background:#16181C;border:1.5px solid #5E5E5E;border-radius:26px;padding:30px 32px;max-width:640px;width:100%;text-align:center}'
+ +'.coupc .ct{color:#EFEFEF;font-weight:700;font-size:26px;line-height:1.3}.coupc .cs{color:#B3B3B3;font-size:19px;margin-top:12px;line-height:1.45}.coupc .cf{color:#878787;font-size:15px;margin-top:20px}';
+ document.head.appendChild(st);
+ var a=document.createElement('div');a.id='alerteAbo';a.className='alab';a.style.display='none';document.body.appendChild(a);
+ var c=document.createElement('div');c.id='coupv';c.className='coupv';c.style.display='none';c.onclick=coupureVue;document.body.appendChild(c);
+ setInterval(function(){try{if(!MISES_EN_GARDE)return;var s=etat();if(s.phase!=='ecran')return;alerteAbo(s);coupureMaj(s)}catch(e){}},1000)})();
+
 
 // ======================= MISE A JOUR =======================
 function proposerMaj(s,force){if(!s.maj||(majVue&&!force))return;majVue=true;var m=s.maj,l='';
