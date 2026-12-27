@@ -263,7 +263,7 @@ body.endemo .page{padding-bottom:60px}
 .mtvs{font-size:16px;opacity:.82;margin-top:auto}
 .mtpied{font-size:15px;opacity:.7;margin-top:12px;text-align:center}
 .mtpied span{text-decoration:underline;cursor:pointer}
-.mtattente{height:100%;display:flex;align-items:center;justify-content:center;font-size:26px}
+.mtattente{height:100%;display:flex;flex-direction:column;gap:22px;align-items:center;justify-content:center;font-size:26px;text-align:center}.mtlv{font-size:20px;text-decoration:underline;color:rgba(255,255,255,.85);padding:10px 18px}
 .mtville{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px;box-sizing:border-box;text-align:center}
 .mtvs2{font-size:22px;opacity:.85;margin:14px 0}
 .mtcherche{display:flex;width:100%;max-width:560px;margin-top:10px}
@@ -395,6 +395,8 @@ body.endemo .page{padding-bottom:60px}
 .ofbtn{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:16px;background:#000000;border:1px solid #2A2D35;color:#F2F3F5;text-align:left;font-family:inherit}.ofbtn>svg{color:#6B7180;flex:none}
 .ofact,.factm{cursor:pointer}
 @media (max-width:560px){.fvn{width:54px;font-size:18px}.fvttc{width:62px}.fvr{gap:6px}.fvrl{font-size:16px}.fvrl small{font-size:12px}.fvpt{margin-right:5px}.fvh{padding:14px 14px 10px;gap:10px}.fvc{padding:14px 12px 30px}.fvs{padding:12px 12px 6px}.fvenv span{display:none}.fvenv{padding:0 14px}.fvl{padding:14px;gap:10px}.fvlm b{font-size:21px}.fvlm small{font-size:13px}.fvlv{font-size:23px}.fvlv small{font-size:12px}.fvttl b{font-size:32px}.fvt b{font-size:24px}}
+.ocamtel{display:flex;flex-direction:column;gap:16px;overflow-y:auto;flex:1;min-height:0}.ocamtel .ocamt{width:100%}.octel{position:relative;width:100%;height:0;padding-top:56.25%;background:#0D0E11;border-radius:18px;overflow:hidden}
+.octel img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}.ocatt{position:absolute;top:50%;left:0;right:0;text-align:center;transform:translateY(-50%);color:#6E747D;font:500 17px Inter,sans-serif}
 .ocerr{display:block;font:500 13px Inter,sans-serif;color:#F5A142;text-transform:none;letter-spacing:0;margin-top:2px;white-space:normal;word-break:break-word}
 .fvauto{display:flex;align-items:center;gap:14px;font-size:18px;color:#F2F3F5;padding:2px 2px}.fvauto input{width:28px;height:28px;flex:none;accent-color:#F5D76E;margin:0}.fvauto small{display:block;font-size:13px;color:#9AA0AA;margin-top:2px}
 </style></head><body><div id="mchg" data-boot="1" style="position:fixed;top:0;right:0;bottom:0;left:0;z-index:70;background:#000000;display:flex;flex-direction:column;align-items:center;justify-content:center"><svg viewBox="-2 -2 28 28" style="width:150px;height:150px;overflow:visible" aria-hidden="true"><path d="M12 3 L22 11.5 L19 11.5 L19 21 L5 21 L5 11.5 L2 11.5 Z" fill="none" stroke="#23262D" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
@@ -592,6 +594,25 @@ var SVG={
 };
 function barre(n,total){total=total||6;var h='<div class="barre"><div class="n">Étape '+n+' sur '+total+'</div><div class="segs" style="grid-template-columns:repeat('+total+',minmax(0,1fr))">';
   for(var i=0;i<total;i++)h+='<i'+(i<n?' class="ok"':'')+'></i>';return h+'</div></div>'}
+// ======================= INSTALLATION : VILLE DE LA TABLETTE (meteo) =======================
+var VI={res:[],choisie:'',timer:0};
+function villeActuelle(){var m=null;try{m=R.meteo?JSON.parse(R.meteo()):null}catch(e){}return VI.choisie||(m&&m.ville&&m.ville!=='Ma position'?m.ville:'')}
+function pageVille(){var d=villeActuelle();
+  return titre('Ville de la tablette','Pour la météo : tapez le nom de la ville où sera installée la tablette, puis choisissez-la dans la liste.')
+   +'<div class="carte" style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;gap:12px;align-items:center"><input class="champ" id="vin" placeholder="Ex. : Provins" onkeydown="if(event.keyCode===13)villeChercher()" style="flex:1">'
+   +'<button class="btn2" style="flex:none;height:64px;padding:0 24px;font-size:19px" onclick="villeChercher()">Rechercher</button></div>'
+   +'<div id="vres" style="display:flex;flex-direction:column;gap:10px">'+(d?'<div class="sous" style="margin:0;color:#7DD3A8">✓ Météo de '+esc(d)+'</div>':'')+'</div></div>'
+   +bas('aller(\'trouve\',etat())','villeSuite()',d?'Continuer':'Passer')}
+function villeChercher(){var v=((document.getElementById('vin')||{}).value||'').trim(),r=document.getElementById('vres');if(!r||v.length<2)return;
+  if(demo||!R.meteoChercher){r.innerHTML='<div class="sous" style="margin:0">Recherche indisponible pour le moment.</div>';return}
+  r.innerHTML='<div class="sous" style="margin:0">Recherche…</div>';R.meteoChercher(v);clearInterval(VI.timer);var n=0;
+  VI.timer=setInterval(function(){var t=R.meteoVilles();n++;if(!t&&n<30)return;clearInterval(VI.timer);var o={};try{o=JSON.parse(t)}catch(e){}VI.res=o.results||[];
+    r.innerHTML=o.erreur?'<div class="sous" style="margin:0">'+esc(o.erreur)+'</div>':!VI.res.length?'<div class="sous" style="margin:0">Aucune ville trouvée.</div>'
+     :VI.res.map(function(x,i){return '<button class="btn2" style="height:auto;min-height:64px;padding:12px 20px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:2px" onclick="villePrendre('+i+')"><span style="font-size:21px">'+esc(x.name)+'</span><small style="font-size:15px;color:#9AA0AA">'+esc([x.postcodes&&x.postcodes[0],x.admin2||x.admin1,x.country].filter(Boolean).join(' · '))+'</small></button>'}).join('')},400)}
+function villePrendre(i){var x=VI.res[i];if(!x)return;try{R.meteoVille(x.name,x.latitude,x.longitude)}catch(e){}VI.choisie=x.name;aller('ville')}
+function villeSuite(){aller('affichage')}
+// tablette jumelee : la meteo est celle de la principale, pas de question
+function villeOuSuite(){if(saisies.role==='s'||etat().role==='s'||!R.meteoVille)villeSuite();else aller('ville')}
 function titre(t,s){return '<div><h1>'+t+'</h1>'+(s?'<div class="sous">'+s+'</div>':'')+'</div>'}
 function bas(retour,suite,libelle){return '<div class="bas'+(retour?'':' droite')+'">'+(retour?'<button class="btn2" onclick="'+retour+'">Retour</button>':'')
   +'<button class="btn" onclick="'+suite+'">'+(libelle||'Continuer')+'</button></div>'}
@@ -679,7 +700,8 @@ var P={
  trouve:function(s){return '<div class="centrep"><div class="grosrond" style="background:#13301F">'+SVG.ok('#2FBF71',60)+'</div><h1 style="font-size:clamp(34px,4vw,48px)">Module trouvé</h1>'
    +'<div class="carte infos"><div><small>NOM</small>'+esc(s.nom)+'</div>'
    +(s.conso>=0?'<div><small>MESURE</small><span style="font:700 26px Rajdhani,sans-serif;color:#F0524F">'+fmt0(s.conso)+' W</span></div>':'')+'</div>'
-   +'<div class="sous" style="margin:0">Dernière étape : choisir ce qui s\'affiche à l\'écran.</div><button class="btn" onclick="aller(\'affichage\')">Continuer</button></div>'},
+   +'<div class="sous" style="margin:0">Encore deux étapes : la ville de la tablette (pour la météo), puis ce qui s\'affiche à l\'écran.</div><button class="btn" onclick="villeOuSuite()">Continuer</button></div>'},
+ ville:function(){return pageVille()},
  erreur:function(s){if(s.erreurPage==='code')return '<div class="centrep"><div class="grosrond" style="background:#3A1716">'+SVG.alerte+'</div><h1>Tablette principale introuvable</h1><div class="sous" style="margin:0;max-width:760px">'+esc(s.erreur)+'</div><div class="bas" style="margin:0;justify-content:center"><button class="btn" onclick="aller(\'secondaire\')">Corriger le code</button></div></div>';
    var cles=s.erreurPage!=='recherche',lst=cles?['Copiez les deux codes en entier, sans espace.','Vérifiez que le compte Smart Life est bien lié au projet Tuya.','Vérifiez que l\'essai du service IoT Core du projet n\'a pas expiré.']
      :['Vérifiez que le module est allumé.','Vérifiez que la tablette et le module sont sur le même Wi-Fi.','Rapprochez la tablette de la box si le signal est faible.'];
@@ -904,7 +926,7 @@ var ICO_MAISON='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stro
 function maisonsOk(){try{return !!(R.maisons&&R.choisirMaison)}catch(e){return false}}
 function maisonAct(){try{return maisonsOk()?R.maisonActive():''}catch(e){return ''}}
 function listeMaisons(){try{return maisonsOk()?JSON.parse(R.maisons()):[]}catch(e){return []}}
-function nomChezMoi(){return lireLS('nomMaison','Sablonnière')}
+function nomChezMoi(){var n=lireLS('nomMaison','Sablonnières');return n==='Sablonnière'?'Sablonnières':n}
 // Widget de l'ecran d'accueil : toucher son cadre « Facture du mois » ouvre la facture du mois
 function widgetFacture(n){n=n||0;var re=function(){if(n<30)setTimeout(function(){widgetFacture(n+1)},700)};try{if(typeof maisonAct==='function'&&maisonAct()){choisirMaison('');return re()}var s=etat();if(!s||s.phase!=='ecran')return re();factOuvrir(0)}catch(e){re()}}
 setInterval(function(){try{if(R.widgetDemande&&R.widgetDemande()==='facture')widgetFacture(0)}catch(e){}},1000);
@@ -932,7 +954,7 @@ function dessinerMaisons(){var p=document.getElementById('mpan');if(!menuMaisons
   p.innerHTML=h+'</div>'}
 function etatLocal(){try{if(maisonAct())return null;return etat()}catch(e){return null}}
 function choisirMaison(id){try{R.choisirMaison(id)}catch(e){}fermerMaisons();chargementMaison();try{majEcran(etat())}catch(e){}}
-// la Asus affiche la maison d'un autre : apres 5 min sans toucher l'ecran, elle revient sur Sablonniere
+// la Asus affiche la maison d'un autre : apres 5 min sans toucher l'ecran, elle revient sur Sablonnieres
 setInterval(function(){try{if(maisonsOk()&&maisonAct()&&!enReglages&&Date.now()-toucheT>300000){toucheT=Date.now();if(typeof factFermer==='function')factFermer();choisirMaison('')}}catch(e){}},15000);
 function optionsMaison(id){var m=listeMaisons().filter(function(x){return x.id===id})[0];if(!m)return;
   var b=document.querySelector('#mpan .mboite');if(!b)return;
@@ -1256,16 +1278,17 @@ function majEcran(s){
 }
 function set(id,h){var e=document.getElementById(id);if(e)e.innerHTML=h}
 
-// ======================= ONGLETS (tablette principale à la verticale : Asus de Sablonnière) =======================
+// ======================= ONGLETS (tablette principale à la verticale : Asus de Sablonnières) =======================
 // La secondaire (Yoga) et l'écran à l'horizontale gardent l'affichage d'origine.
 var ongletsOn=false,ongletActif='en',toucheT=Date.now(),courbesT=0,courbesData=null,modulesData=null,camOng=null;
 document.addEventListener('touchstart',function(){toucheT=Date.now()},true);
 document.addEventListener('mousedown',function(){toucheT=Date.now()},true);
 function avecOnglets(s){return true}
 function ongletsActifs(){return vertical&&!!lireLS('onglets',true)}
-// telephone / tablette jumelee : les pages qui ont leurs donnees (conso, courbe et factures, meteo ; cameras si ce telephone en a)
-function ongListe(){var l=[['en','Conso'],['ch','Appareils'],['ca','Caméras'],['co','Courbe'],['me','Météo']];if(etat().role!=='s')return l;var cams=camerasDispo().length>0;
+// telephone / tablette jumelee : toutes les pages ; appareils et cameras sont ceux de la tablette principale (par le Wi-Fi ou le relais)
+function ongListe(){var l=[['en','Conso'],['ch','Appareils'],['ca','Caméras'],['co','Courbe'],['me','Météo']];if(etat().role!=='s'||R.camerasTablette)return l;var cams=camerasDispo().length>0;
  return l.filter(function(o){return o[0]==='en'||o[0]==='co'||o[0]==='me'||(o[0]==='ca'&&cams)})}
+function telAp(){return !!R.camerasTablette&&etat().role==='s'}
 function basculerOnglets(){ecrireLS('onglets',!lireLS('onglets',true));redessiner()}
 var OIC={en:'M13 2 4 14h7l-1 8 9-12h-7z',ch:'M14 14.8V4a2 2 0 0 0-4 0v10.8a4 4 0 1 0 4 0z',ca:'M3 7h12v10H3zM15 10l6-3v10l-6-3',co:'M3 3v18h18M7 15l4-4 3 3 6-7',
   ac:'M3 5h18v8H3zM7 17l-1 3M12 17v3M17 17l1 3',ba:'M8 3h8v18H8zM8 8h8M12 12v4',pg:'M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4',tv:'M3 5h18v12H3zM8 21h8',
@@ -1581,7 +1604,7 @@ function tuileModule(m){var st=m.st||{},k='pg',val='',sous=m.en?'en ligne':'hors
   else if(m.cat==='wsdcg'){k='ba';var t2=temp(stv(st,['va_temperature','temp_current']),100),hu=stv(st,['va_humidity','humidity_value']);if(t2!=null)val=f0.format(t2)+'°';if(m.en&&hu!=null)sous='humidité '+f0.format(hu)+' %'}
   else{var sw=stv(st,['switch_1','switch']),pw=stv(st,['cur_power']);if(sw!=null)val=sw?'ON':'OFF';if(m.en&&sw)sous=pw!=null&&pw>0?f1.format(pw/10000)+' kW':'allumé';else if(m.en&&sw===false)sous='coupé'}
   return '<div class="otuile'+(m.en?'':' off')+'">'+ologo(k,40,22)+'<span class="otn"><b>'+esc(m.nom)+'</b><small'+(m.en?'':' class="ko"')+'>'+sous+'</small></span><span class="otv">'+(m.en?val:'—')+'</span></div>'}
-// ======================= PAGE APPAREILS (Sablonniere) : appareils, ajout, programmes =======================
+// ======================= PAGE APPAREILS (Sablonnieres) : appareils, ajout, programmes =======================
 var AP={vue:'liste',filtre:'',vus:{},fiche:null,prog:null,cond:null,ci:-1,poll:0,msg:''};
 function apJ(n,d){try{return JSON.parse(R[n]()||d)}catch(e){return JSON.parse(d)}}
 function apAutres(){return R.apAutres?apJ('apAutres','[]'):[]}
@@ -1616,7 +1639,9 @@ var APT={radiateur:['radiateur','ch','M5 4v16M9.5 4v16M14 4v16M18.5 4v16M3 8h18M
  ventil:['ventilateur','pr','M12 12m-1.5 0a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0M12 10.5C12 6 14 4 16 4s2 3-4 6.5M13.5 12c4.5 0 6.5 2 6.5 4s-3 2-6.5-4M10.5 13C8 17 5 18 4 16.5s1-3.5 6.5-3.5'],ecran:['écran, télé','au','M3 5h18v11H3zM8 20h8M12 16v4'],autre:['autre','au','M6 12h.01M12 12h.01M18 12h.01']};
 var APSEC=[['ch','Chauffage et clim','#3A2614','#F0A35E'],['eau','Eau chaude','#3A2614','#F0A35E'],['pr','Prises et lumières','#13301F','#7DD3A8'],['en','Énergie','#383015','#F5D76E'],['au','Autres appareils','#232733','#C9CDD4']];
 function apSvg(t,n){return '<svg width="'+(n||24)+'" height="'+(n||24)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(APT[t]||APT.autre)[2]+'"/></svg>'}
-function apPerso(){return lireLS('apPerso',{})}
+function apPerso(){var p=lireLS('apPerso',{});if(!telAp())return p;var t={};try{t=JSON.parse(R.apPersoTablette()||'{}')}catch(e){}for(var k in p)t[k]=p[k];return t}
+// tablette : ses noms et logos d'appareils partent aussi sur les telephones jumeles
+function apPersoEnvoyer(){try{if(R.apPersoPartager&&etat().role!=='s')R.apPersoPartager(JSON.stringify(lireLS('apPerso',{})))}catch(e){}}setTimeout(apPersoEnvoyer,4000);
 function apTypeAuto(m){var st=m.st||{},c=m.cat,n=m.nom||'';if(c==='kt')return 'clim';if(estRad(m))return /sonde/i.test(n)?'sonde':'radiateur';if(/clim|air ?cond/i.test(n))return 'clim';if(/pompe|pac\b|chaleur/i.test(n))return 'pac';
  if(c==='wsdcg')return /ballon|tampon|ecs|eau/i.test(n)?'ballon':'sonde';if(estEau(m))return /ballon|tampon/i.test(n)?'ballon':'prise';if(c==='dj'||c==='dd'||c==='fwd')return 'lampe';if(c==='kg'||c==='tdq')return 'inter';
  if(c==='cl'||c==='clkg')return 'volet';if(c==='fs')return 'ventil';if(c==='sp')return 'camera';if(c==='zndb'||c==='dlq'||/compteur|meter|conso|r[ée]injection/i.test(n))return 'compteur';if(c==='cz'||c==='pc')return 'prise';return 'autre'}
@@ -1648,7 +1673,7 @@ function apPaveOnOff(){var p=AP.pave;if(Date.now()<apCmdBloque)return;p.on=!p.on
 var apTT=0;function apPaveT(d){var p=AP.pave;p.cons=Math.max(p.type==='radiateur'?5:16,Math.min(30,Math.round(p.cons)+d));apPaveCmd();clearTimeout(apTT);apTT=setTimeout(function(){if(R.apConsigne){R.apConsigne(p.id,p.cons);apSuivreCmd(p.id)}},700)}
 function apPaveTouches(){document.getElementById('appvk').innerHTML=Object.keys(APT).map(function(k){return '<button class="appvt'+(k===AP.pave.type?' on':'')+'" onclick="AP.pave.type=\''+k+'\';apPaveTouches()">'+apSvg(k,34)+'<span>'+APT[k][0]+'</span></button>'}).join('')}
 function apPaveFermer(){var d=document.getElementById('appave');if(d)d.remove();AP.pave=null;AP.cmdTxt='';clearInterval(apCmdT)}
-function apPaveOk(){var p=apPerso(),id=AP.pave.id,n=document.getElementById('appvn').value.trim();p[id]={type:AP.pave.type,nom:n&&n!==AP.pave.orig?n:''};ecrireLS('apPerso',p);apPaveFermer();pageChauffage()}
+function apPaveOk(){var p=apPerso(),id=AP.pave.id,n=document.getElementById('appvn').value.trim();p[id]={type:AP.pave.type,nom:n&&n!==AP.pave.orig?n:''};ecrireLS('apPerso',p);apPersoEnvoyer();apPaveFermer();pageChauffage()}
 // --- cloud Tuya : action demandee au client quand il en faut (cle d'un appareil reappaire, nouvel appareil, essai expire)
 function apCloud(){try{return JSON.parse(R.tuyaCloud?R.tuyaCloud():'{}')}catch(e){return {}}}
 function apBanniereCloud(){var c=apCloud();if(!c.panne||!((c.besoin||[]).length||AP.cloudDemande))return '';
@@ -1665,10 +1690,10 @@ function apBasculer(id,on){R.progActiver(id,on);setTimeout(pageChauffage,300)}
 function tuileAutre(a){var on=a.on,k=a.type==='lampe'?'lampe':'prise',sous=a.en===false?'hors ligne':on==null?'lecture…':on?(a.w>0?f0.format(a.w)+' W':'allumé'):'éteint';
  return '<div class="otuile'+(a.en===false?' off':'')+'"><span class="olog apic" style="width:40px;height:40px">'+ic(k,22)+'</span><span class="otn"><b>'+esc(a.nom)+'</b><small>'+sous+'</small></span><span class="otv">'+(a.en===false?'—':on==null?'':on?'ON':'OFF')+'</span></div>'}
 function pageChauffage(){var e=document.getElementById('pg-ch');if(!e)return;if(AP.vue!=='liste'){if(!e.querySelector('.apvue'))apDessiner();return}
- var l=mods(),h='<div class="ostitre aptitre"><span>Appareils</span>'+(R.apAutres?'<button class="applus" aria-label="Ajouter" onclick="apMenu(this)">'+ic('plus',26)+'</button>':'')+'</div>';
+ var l=mods(),h='<div class="ostitre aptitre"><span>Appareils</span>'+(R.apAutres&&!telAp()?'<button class="applus" aria-label="Ajouter" onclick="apMenu(this)">'+ic('plus',26)+'</button>':'')+'</div>';
  h+=apBanniereCloud();
  var pr=apProgs();if(pr.length)h+='<div class="osous"><span>Programmes</span><small>'+pr.length+'</small></div><div class="aplst">'+pr.map(tuileProg).join('')+'</div>';
- if(R.modules&&!l.length)h+='<div class="ovide">Lecture des appareils Tuya…</div>';
+ if(R.modules&&!l.length)h+='<div class="ovide">'+(telAp()?'Lecture des appareils de la tablette…':'Lecture des appareils Tuya…')+'</div>';
  var tous=apTous();APSEC.forEach(function(sc){var g=tous.filter(function(a){return APT[a.type][1]===sc[0]});if(!g.length)return;var hors=g.filter(function(a){return !a.en}).length;
   h+='<div class="osous"><span>'+sc[1]+'</span><small>'+(hors?hors+' hors ligne':'')+'</small></div><div class="ogrille">'+g.map(apTuile).join('')+'</div>'});
  var mt=modulesData&&modulesData.t?new Date(modulesData.t):null;if(mt)h+='<div class="ovide">Relevé à '+('0'+mt.getHours()).slice(-2)+':'+('0'+mt.getMinutes()).slice(-2)+'</div>';
@@ -1681,7 +1706,7 @@ function apMenu(b){toucheT=Date.now();var r=b.getBoundingClientRect(),m=document
  +'<div class="mligne" onclick="apMenuChoix(\'ajout\')"><span class="apic ap2">'+ic('plus',22)+'</span><span class="mn">Ajouter un appareil<small>prise, lampe, caméra…</small></span></div>'
  +'<div class="mligne" onclick="apMenuChoix(\'prog\')"><span class="apic ap2">'+ic('horloge',22)+'</span><span class="mn">Ajouter un programme<small>horaires, surplus solaire, heures creuses…</small></span></div></div>';document.body.appendChild(m)}
 function apMenuChoix(v){var m=document.getElementById('apmenu');if(m)m.remove();if(v==='prog'){AP.prog={appareils:[],conds:[],mode:'et',action:'allumer',consigne:19};AP.ci=-1}apAller(v)}
-function apEditer(id){var p=apProgs().filter(function(x){return x.id===id})[0];if(!p)return;AP.prog=JSON.parse(JSON.stringify(p));AP.prog.conds=AP.prog.conds||[];AP.prog.appareils=AP.prog.appareils||[];apAller('prog')}
+function apEditer(id){if(telAp())return;var p=apProgs().filter(function(x){return x.id===id})[0];if(!p)return;AP.prog=JSON.parse(JSON.stringify(p));AP.prog.conds=AP.prog.conds||[];AP.prog.appareils=AP.prog.appareils||[];apAller('prog')}
 // --- vues
 function apRetour(v,t){return '<button class="apret" onclick="apAller(\''+v+'\')">'+ic('fl',22)+'<span>'+esc(t)+'</span></button>'}
 var AP_MARQUES=[['tuya','Tuya · Smart Life','réseau local, compte déjà relié',''],['shelly','Shelly','réseau local, sans compte',''],['hue','Philips Hue','pont Hue sur le réseau local','Appuyer sur le bouton du pont'],['camera','Caméras Tapo','caméra sur le réseau local','Entrer le code de la caméra']];
@@ -1835,9 +1860,9 @@ function tuiles(d){var c=d.current,j=d.daily,k=cat(c.weather_code),l=[];
  return l}
 var JOURS=['Dim.','Lun.','Mar.','Mer.','Jeu.','Ven.','Sam.'];
 function contenu(o){var paysage=W>H*1.15,h='';
- if(o&&!o.ville&&o.recherche)return '<div class="mtattente">Localisation de la tablette…</div>';
+ if(o&&!o.ville&&o.recherche)return '<div class="mtattente">Localisation de la tablette…'+lienVille()+'</div>';
  if(!o||!o.ville)return choixVille();
- var d=o.d;if(!d||!d.current)return '<div class="mtattente">Récupération de la météo de '+esc(o.ville)+'…</div>';
+ var d=o.d;if(!d||!d.current)return '<div class="mtattente">Récupération de la météo de '+esc(o.ville)+'…'+lienVille()+'</div>';
  var c=d.current,j=d.daily;
  var tete='<div class="mtlieu">'+esc(o.ville)+'</div><div class="mtt">'+r0(c.temperature_2m)+'°</div><div class="mtc">'+(TXT[c.weather_code]||'')+'</div><div class="mthl">Max. '+r0(j.temperature_2m_max[0])+'°&nbsp;&nbsp; Min. '+r0(j.temperature_2m_min[0])+'°</div>';
  var heures='<div class="mtv mth"><div class="mtvt">'+esc(phrase(d))+'</div><div class="mtlh" id="mtlh"></div></div>';
@@ -1853,6 +1878,8 @@ function remplirListes(d){var lh=document.getElementById('mtlh');if(lh&&d&&d.hou
   for(i=0;i<j.time.length;i++){var r=document.createElement('div');r.className='mtrj';r.innerHTML='<span class="mtjj">'+(i?JOURS[new Date(j.time[i]+'T12:00').getDay()]:'Auj.')+'</span>';r.appendChild(mk(ico(j.weather_code[i],1),28));
    r.insertAdjacentHTML('beforeend','<span class="mtmi">'+r0(j.temperature_2m_min[i])+'°</span><span class="mtba"><i style="left:'+((j.temperature_2m_min[i]-lo)/sp*100)+'%;right:'+(100-(j.temperature_2m_max[i]-lo)/sp*100)+'%"></i></span><span class="mtma">'+r0(j.temperature_2m_max[i])+'°</span>');lj.appendChild(r)}}}
 /* choix de la ville */
+// pendant l'attente : on peut toujours indiquer la ville a la main (tablette sans position, meteo qui ne vient pas)
+function lienVille(){return R.meteoVille?'<span class="mtlv" onclick="MT.changerVille()">Choisir la ville</span>':''}
 var vRes=null,vTimer=0;
 function choixVille(){return '<div class="mtville"><div class="mtlieu">Météo</div><div class="mtvs2">La position de la tablette n\'a pas pu être trouvée. Indiquez la ville où elle se trouve.</div>'
  +'<div class="mtcherche"><input id="mtin" placeholder="Ex. : Provins" onkeydown="if(event.keyCode===13)MT.chercher()"><button onclick="MT.chercher()">Rechercher</button></div><div id="mtres"></div>'
@@ -1927,7 +1954,7 @@ return {rafraichir:redessinerPage,ouvrir:ouvrir,fermer:fermer,chercher:chercher,
 })();
 
 // --- caméras ---
-function pageCameras(){var e=document.getElementById('pg-ca');if(!e)return;var l=camerasDispo();
+function pageCameras(){var e=document.getElementById('pg-ca');if(!e)return;if(telAp()){pageCamerasTel();return}var l=camerasDispo();
   if(!l.length){e.innerHTML='<div class="ostitre">Caméras</div><div class="ovide">Aucune caméra ajoutée (bouton engrenage).</div>';return}
   if(l.length>2&&R.montrerVideoN){pageCamerasGrille(l);return}
   camOng=l[0].id;var autre=l.length>1?l[1]:null,deux=!!(autre&&R.montrerVideo2);
@@ -1941,6 +1968,24 @@ function pageCameras(){var e=document.getElementById('pg-ca');if(!e)return;var l
     var a=rect('ocamv');if(a&&R.montrerVideo)R.montrerVideo(camOng,a[0],a[1],a[2],a[3],a[4]);
     var b=deux?rect('ocamv2'):null;if(b)R.montrerVideo2(autre.id,b[0],b[1],b[2],b[3],b[4]);
     if(R.libererVideos)R.libererVideos(deux?2:1)},80)}
+// telephone : les cameras de la tablette, une image par seconde (par le Wi-Fi de la maison ou le relais Internet)
+var camTelT=0,camTelImg={};
+function camerasTel(){try{return JSON.parse(R.camerasTablette()||'[]')}catch(e){return []}}
+function pageCamerasTel(){var e=document.getElementById('pg-ca');if(!e)return;var l=camerasTel();
+  if(!l.length){e.innerHTML='<div class="ostitre">Caméras</div><div class="ovide">'+(camTelT?'Aucune caméra sur la tablette.':'Lecture des caméras de la tablette…')+'</div>';camTelT=Date.now();
+    clearTimeout(pageCamerasTel.t);pageCamerasTel.t=setTimeout(function(){if(ongletActif==='ca')pageCamerasTel()},2500);return}
+  camTelT=Date.now();if(camGrand&&!l.some(function(c){return c.id===camGrand}))camGrand=null;
+  var ordre=camGrand?l.filter(function(c){return c.id===camGrand}):l;
+  var h='<div class="ostitre">Caméras</div><div class="ocamtel">';
+  ordre.forEach(function(c){var im=camTelImg[c.id];
+    h+='<div class="ocamt" onclick="grandirCam(\''+esc(c.id)+'\')"><div class="ocaml">'+esc(c.nom)+'<span class="ocerr" id="cte-'+esc(c.id)+'"></span></div><div class="ocamv octel"><img id="cti-'+esc(c.id)+'" alt=""'+(im?' src="'+im+'"':'')+'><span class="ocatt" id="cta-'+esc(c.id)+'"'+(im?' style="display:none"':'')+'>connexion à la caméra…</span></div></div>'});
+  e.innerHTML=h+'</div><div class="ovide">'+(l.length>1?(camGrand?'Touchez la caméra pour revoir toutes les caméras.':'Touchez une caméra pour l\'agrandir.'):'Image envoyée par la tablette.')+'</div>';camTelMaj()}
+function camTelMaj(){if(!ongletsOn||ongletActif!=='ca'||!telAp())return;var l=camerasTel(),now=Date.now();
+  l.forEach(function(c){if(camGrand&&c.id!==camGrand)return;var o={};try{o=JSON.parse(R.camImage(c.id)||'{}')}catch(x){}
+    var i=document.getElementById('cti-'+c.id),a=document.getElementById('cta-'+c.id),er=document.getElementById('cte-'+c.id);if(!i)return;
+    if(o.img){var src='data:image/jpeg;base64,'+o.img;if(camTelImg[c.id]!==src){camTelImg[c.id]=src;i.src=src}if(a)a.style.display='none'}
+    if(er)er.textContent=o.err?'⚠ '+o.err:''})}
+setInterval(camTelMaj,1000);
 // plus de 2 cameras : 2 par ligne sur la largeur, la derniere seule centree ; toucher une video l'agrandit sur toute la largeur
 var camGrand=null;
 function pageCamerasGrille(l){var e=document.getElementById('pg-ca');l=l.slice(0,6);camOng=l[0].id;
@@ -2138,7 +2183,7 @@ setInterval(function(){if(d.classList.contains('ouv'))toucheT=Date.now()},20000)
 })();
 
 
-// --- halo lumineux + barres conso (gauche) / production (droite) (Sablonniere, ecran a onglets) ---
+// --- halo lumineux + barres conso (gauche) / production (droite) (Sablonnieres, ecran a onglets) ---
 (function(){
 var st=document.createElement('style');st.textContent=
  '.fond.ongl{transition:background 1.5s}.fond.ongl.halo-r{background:radial-gradient(ellipse 90% 40% at 50% var(--hy,60%),rgba(240,82,79,.22),transparent 70%),#000}'

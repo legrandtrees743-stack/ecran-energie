@@ -308,7 +308,7 @@ body.endemo .page{padding-bottom:60px}
 .mtvs{font-size:16px;opacity:.82;margin-top:auto}
 .mtpied{font-size:15px;opacity:.7;margin-top:12px;text-align:center}
 .mtpied span{text-decoration:underline;cursor:pointer}
-.mtattente{height:100%;display:flex;align-items:center;justify-content:center;font-size:26px}
+.mtattente{height:100%;display:flex;flex-direction:column;gap:22px;align-items:center;justify-content:center;font-size:26px;text-align:center}.mtlv{font-size:20px;text-decoration:underline;color:rgba(255,255,255,.85);padding:10px 18px}
 .mtville{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px;box-sizing:border-box;text-align:center}
 .mtvs2{font-size:22px;opacity:.85;margin:14px 0}
 .mtcherche{display:flex;width:100%;max-width:560px;margin-top:10px}
@@ -748,6 +748,25 @@ var SVG={
 };
 function barre(n,total){total=total||6;var h='<div class="barre"><div class="n">Étape '+n+' sur '+total+'</div><div class="segs" style="grid-template-columns:repeat('+total+',minmax(0,1fr))">';
   for(var i=0;i<total;i++)h+='<i'+(i<n?' class="ok"':'')+'></i>';return h+'</div></div>'}
+// ======================= INSTALLATION : VILLE DE LA TABLETTE (meteo) =======================
+var VI={res:[],choisie:'',timer:0};
+function villeActuelle(){var m=null;try{m=R.meteo?JSON.parse(R.meteo()):null}catch(e){}return VI.choisie||(m&&m.ville&&m.ville!=='Ma position'?m.ville:'')}
+function pageVille(){var d=villeActuelle();
+  return titre('Ville de la tablette','Pour la météo : tapez le nom de la ville où sera installée la tablette, puis choisissez-la dans la liste.')
+   +'<div class="carte" style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;gap:12px;align-items:center"><input class="champ" id="vin" placeholder="Ex. : Provins" onkeydown="if(event.keyCode===13)villeChercher()" style="flex:1">'
+   +'<button class="btn2" style="flex:none;height:64px;padding:0 24px;font-size:19px" onclick="villeChercher()">Rechercher</button></div>'
+   +'<div id="vres" style="display:flex;flex-direction:column;gap:10px">'+(d?'<div class="sous" style="margin:0;color:#7DD3A8">✓ Météo de '+esc(d)+'</div>':'')+'</div></div>'
+   +bas('aller(\'trouve\',etat())','villeSuite()',d?'Continuer':'Passer')}
+function villeChercher(){var v=((document.getElementById('vin')||{}).value||'').trim(),r=document.getElementById('vres');if(!r||v.length<2)return;
+  if(demo||!R.meteoChercher){r.innerHTML='<div class="sous" style="margin:0">Recherche indisponible pour le moment.</div>';return}
+  r.innerHTML='<div class="sous" style="margin:0">Recherche…</div>';R.meteoChercher(v);clearInterval(VI.timer);var n=0;
+  VI.timer=setInterval(function(){var t=R.meteoVilles();n++;if(!t&&n<30)return;clearInterval(VI.timer);var o={};try{o=JSON.parse(t)}catch(e){}VI.res=o.results||[];
+    r.innerHTML=o.erreur?'<div class="sous" style="margin:0">'+esc(o.erreur)+'</div>':!VI.res.length?'<div class="sous" style="margin:0">Aucune ville trouvée.</div>'
+     :VI.res.map(function(x,i){return '<button class="btn2" style="height:auto;min-height:64px;padding:12px 20px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:2px" onclick="villePrendre('+i+')"><span style="font-size:21px">'+esc(x.name)+'</span><small style="font-size:15px;color:#9AA0AA">'+esc([x.postcodes&&x.postcodes[0],x.admin2||x.admin1,x.country].filter(Boolean).join(' · '))+'</small></button>'}).join('')},400)}
+function villePrendre(i){var x=VI.res[i];if(!x)return;try{R.meteoVille(x.name,x.latitude,x.longitude)}catch(e){}VI.choisie=x.name;aller('ville')}
+function villeSuite(){aller('branchement')}
+// tablette jumelee : la meteo est celle de la principale, pas de question
+function villeOuSuite(){if(saisies.role==='s'||etat().role==='s'||!R.meteoVille)villeSuite();else aller('ville')}
 function titre(t,s){return '<div><h1>'+t+'</h1>'+(s?'<div class="sous">'+s+'</div>':'')+'</div>'}
 function bas(retour,suite,libelle){return '<div class="bas'+(retour?'':' droite')+'">'+(retour?'<button class="btn2" onclick="'+retour+'">Retour</button>':'')
   +'<button class="btn" onclick="'+suite+'">'+(libelle||'Continuer')+'</button></div>'}
@@ -868,7 +887,8 @@ var P={
  trouve:function(s){return '<div class="centrep"><div class="grosrond" style="background:#13301F">'+SVG.ok('#2FBF71',60)+'</div><h1 style="font-size:clamp(34px,4vw,48px)">Module trouvé</h1>'
    +'<div class="carte infos"><div><small>NOM</small>'+esc(s.nom)+'</div>'
    +(s.conso>=0?'<div><small>MESURE</small><span style="font:700 26px Rajdhani,sans-serif;color:#F0524F">'+fmt0(s.conso)+' W</span></div>':'')+'</div>'
-   +'<div class="sous" style="margin:0">Vérifions maintenant le branchement des pinces.</div><button class="btn" onclick="aller(\'branchement\')">Continuer</button></div>'},
+   +'<div class="sous" style="margin:0">Indiquez maintenant la ville de la tablette (pour la météo), puis vérifions le branchement des pinces.</div><button class="btn" onclick="villeOuSuite()">Continuer</button></div>'},
+ ville:function(){return pageVille()},
  branchement:function(s){var mc=saisies.mesConso!==false,mp=!!saisies.mesProd;return titre('Branchement du compteur','Vérifiez que tout est branché comme ci-dessous.')
    +'<div class="carte" style="padding:16px 18px;max-width:760px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:12px">'+schemaBornier(mc,mp)
    +'<div class="aide" style="font-size:17px;margin:0;line-height:1.5">'+(mc?'• La pince sur <b style="color:#F7A3A1">A</b> (S1 et S2, à droite) se met sur l’arrivée EDF : c’est la consommation.<br>':'')+(mp?'• La pince sur <b style="color:#7DD3A8">B</b> (S1 et S2, au milieu) se met sur le câble de votre production : c’est la production.<br>':'')+'• Sur chaque pince, le fil <b style="color:#F0524F">rouge</b> va sur <b>S1</b> et le fil <b>noir</b> sur <b>S2</b>.<br>• Le module s’alimente en 220-240 V par <b>L</b> et <b>N</b>, de préférence dans le tableau électrique.</div></div>'
@@ -1132,7 +1152,7 @@ var _aller=aller;aller=function(n,s){
   _aller(n,s);sensConfig();noterReprise(n)};
 // configuration en cours gardee en memoire : si l'appli redemarre, on reprend a la meme page
 var PAGES_CONFIG=['cablage','wifi','explic','role','codes','hc','prix'];
-var PAGES_SUITE=['trouve','branchement','affichage','instmarques'];
+var PAGES_SUITE=['trouve','ville','branchement','affichage','instmarques'];
 function noterReprise(n){if(demo||enReglages||modeReglage)return;
   if(PAGES_CONFIG.indexOf(n)>=0)ecrireLS('reprise',{page:n,saisies:saisies,t:Date.now()});
   else if(PAGES_SUITE.indexOf(n)>=0){var r=lireLS('reprise',null);if(r){r.suite=n;r.t=Date.now();ecrireLS('reprise',r)}}
@@ -1593,7 +1613,7 @@ function majEcran(s){
 }
 function set(id,h){var e=document.getElementById(id);if(e)e.innerHTML=h}
 
-// ======================= ONGLETS (tablette principale à la verticale : Asus de Sablonnière) =======================
+// ======================= ONGLETS (tablette principale à la verticale : Asus de Sablonnières) =======================
 // La secondaire (Yoga) et l'écran à l'horizontale gardent l'affichage d'origine.
 var ongletsOn=false,ongletActif='en',toucheT=Date.now(),courbesT=0,courbesData=null,modulesData=null,camOng=null;
 document.addEventListener('touchstart',function(){toucheT=Date.now()},true);
@@ -1972,7 +1992,7 @@ function tuileModule(m){var st=m.st||{},k='pg',val='',sous=m.en?'en ligne':'hors
   else if(m.cat==='wsdcg'){k='ba';var t2=temp(stv(st,['va_temperature','temp_current']),100),hu=stv(st,['va_humidity','humidity_value']);if(t2!=null)val=f0.format(t2)+'°';if(m.en&&hu!=null)sous='humidité '+f0.format(hu)+' %'}
   else{var sw=stv(st,['switch_1','switch']),pw=stv(st,['cur_power']);if(sw!=null)val=sw?'ON':'OFF';if(m.en&&sw)sous=pw!=null&&pw>0?f1.format(pw/10000)+' kW':'allumé';else if(m.en&&sw===false)sous='coupé'}
   return '<div class="otuile'+(m.en?'':' off')+'">'+ologo(k,40,22)+'<span class="otn"><b>'+esc(m.nom)+'</b><small'+(m.en?'':' class="ko"')+'>'+sous+'</small></span><span class="otv">'+(m.en?val:'—')+'</span></div>'}
-// ======================= PAGE APPAREILS (Sablonniere) : appareils, ajout, programmes =======================
+// ======================= PAGE APPAREILS (Sablonnieres) : appareils, ajout, programmes =======================
 var AP={vue:'liste',filtre:'',vus:{},fiche:null,prog:null,cond:null,ci:-1,poll:0,msg:''};
 function apJ(n,d){try{return JSON.parse(R[n]()||d)}catch(e){return JSON.parse(d)}}
 function apAutres(){return R.apAutres?apJ('apAutres','[]'):[]}
@@ -2226,9 +2246,9 @@ function tuiles(d){var c=d.current,j=d.daily,k=cat(c.weather_code),l=[];
  return l}
 var JOURS=['Dim.','Lun.','Mar.','Mer.','Jeu.','Ven.','Sam.'];
 function contenu(o){var paysage=W>H*1.15,h='';
- if(o&&!o.ville&&o.recherche)return '<div class="mtattente">Localisation de la tablette…</div>';
+ if(o&&!o.ville&&o.recherche)return '<div class="mtattente">Localisation de la tablette…'+lienVille()+'</div>';
  if(!o||!o.ville)return choixVille();
- var d=o.d;if(!d||!d.current)return '<div class="mtattente">Récupération de la météo de '+esc(o.ville)+'…</div>';
+ var d=o.d;if(!d||!d.current)return '<div class="mtattente">Récupération de la météo de '+esc(o.ville)+'…'+lienVille()+'</div>';
  var c=d.current,j=d.daily;
  var tete='<div class="mtlieu">'+esc(o.ville)+'</div><div class="mtt">'+r0(c.temperature_2m)+'°</div><div class="mtc">'+(TXT[c.weather_code]||'')+'</div><div class="mthl">Max. '+r0(j.temperature_2m_max[0])+'°&nbsp;&nbsp; Min. '+r0(j.temperature_2m_min[0])+'°</div>';
  var heures='<div class="mtv mth"><div class="mtvt">'+esc(phrase(d))+'</div><div class="mtlh" id="mtlh"></div></div>';
@@ -2244,6 +2264,8 @@ function remplirListes(d){var lh=document.getElementById('mtlh');if(lh&&d&&d.hou
   for(i=0;i<j.time.length;i++){var r=document.createElement('div');r.className='mtrj';r.innerHTML='<span class="mtjj">'+(i?JOURS[new Date(j.time[i]+'T12:00').getDay()]:'Auj.')+'</span>';r.appendChild(mk(ico(j.weather_code[i],1),28));
    r.insertAdjacentHTML('beforeend','<span class="mtmi">'+r0(j.temperature_2m_min[i])+'°</span><span class="mtba"><i style="left:'+((j.temperature_2m_min[i]-lo)/sp*100)+'%;right:'+(100-(j.temperature_2m_max[i]-lo)/sp*100)+'%"></i></span><span class="mtma">'+r0(j.temperature_2m_max[i])+'°</span>');lj.appendChild(r)}}}
 /* choix de la ville */
+// pendant l'attente : on peut toujours indiquer la ville a la main (tablette sans position, meteo qui ne vient pas)
+function lienVille(){return R.meteoVille?'<span class="mtlv" onclick="MT.changerVille()">Choisir la ville</span>':''}
 var vRes=null,vTimer=0;
 function choixVille(){return '<div class="mtville"><div class="mtlieu">Météo</div><div class="mtvs2">La position de la tablette n\'a pas pu être trouvée. Indiquez la ville où elle se trouve.</div>'
  +'<div class="mtcherche"><input id="mtin" placeholder="Ex. : Provins" onkeydown="if(event.keyCode===13)MT.chercher()"><button onclick="MT.chercher()">Rechercher</button></div><div id="mtres"></div>'

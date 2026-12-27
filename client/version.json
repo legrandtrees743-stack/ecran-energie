@@ -1,7 +1,7 @@
 {
- "web": 86,
- "apk": 90,
- "nom": "2.90",
+ "web": 87,
+ "apk": 92,
+ "nom": "2.92",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -14,12 +14,13 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
-  "Icône de l'appli corrigée : la maison verte s'affiche à la place du robot Android",
-  "Widget pour l'écran d'accueil du téléphone : conso, production, facture du mois avec HP et HC du jour, batterie",
-  "Le widget se met à jour à l'allumage de l'écran, puis toutes les 5 minutes ; bouton pour le mettre à jour à la main"
+  "Installation : nouvelle étape « Ville de la tablette » pour la météo",
+  "Météo : on peut choisir la ville à la main pendant qu'elle charge",
+  "Widget pour l'écran d'accueil du téléphone",
+  "Icône de l'appli : la maison verte"
  ],
  "hachages": {
-  "index.html": "6cb85d4b05d87067900117132fae88e0b2ea60db45e5b334a991716001857f67",
+  "index.html": "0d8a04d5c87ea5625b40fd9a9a8f833db652c025f0b4d8638161c93d48afcec6",
   "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
   "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
   "inter700.woff2": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
@@ -28,5 +29,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEUCIFGUpLd0dQVgR2RdMLQhTsaGkcqMHNXUk0KITSpZmetpAiEA0djBGZvosV/8quFbFoh8CCh1kcaWD4SNHWcqPs/+9vQ="
+ "signature": "MEUCID4mv++NUlkUd0C2loirI9+Dq6CHOIgVQK9RHPEbumMWAiEA2HK0GL92hrZ0iLRXNVLIsmqqUUUjVrbFAw9ixoY9Qf8="
 }
