@@ -1,7 +1,7 @@
 {
- "web": 100,
- "apk": 93,
- "nom": "2.93",
+ "web": 103,
+ "apk": 96,
+ "nom": "2.96",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -14,14 +14,14 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
-  "Appareils : toucher un appareil montre son nom, l'interrupteur et la température ; le logo se change dans « Modifier l'appareil »",
-  "Sur le téléphone : les caméras viennent de la vidéo de la tablette",
-  "Écran de chargement quand le téléphone perd la tablette",
-  "Température impossible (ex. « Prévisions météo ») masquée",
-  "Installation : étape « Ville de la tablette » pour la météo"
+  "Caméras : tous les réglages sont dans la page Caméras (« Options avancées »)",
+  "Page Caméras toujours prête : les vidéos tournent en arrière-plan et s'affichent tout de suite",
+  "Si une caméra ne donne pas d'image, la raison s'écrit dans son cadre",
+  "Mouvement : la barre ne se recharge plus pendant l'affichage, puis 45 s de pause",
+  "Température des appareils réglée au demi-degré"
  ],
  "hachages": {
-  "index.html": "1d57b83252b1b7591eb4290e54ab452790b60f2031d811632126606f157e7b08",
+  "index.html": "53f03fbe221d8c5322e0db6d4924df482dbc55abcc53478777be9f12ed687f53",
   "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
   "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
   "inter700.woff2": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
@@ -30,5 +30,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEQCIH0ggrutTcl7cWeG71bTxH8ydYqQTU6dy5YPW01mkdeUAiAVENDLWjuT4NarqS/pNTtu98B/SvhPad1H/8F3yiu2/g=="
+ "signature": "MEUCIQCwIa2X+r7MVqvF7ntdHIJrIa4qa35RLPkH7rZN9QNFZwIgCo5LJGAlKMwCdyJ9qx5q1QTf3R2LF0qGLml+MPuRIGk="
 }
