@@ -1125,6 +1125,9 @@ function hm(m){return Math.floor(m/60)+'h'+('0'+(m%60)).slice(-2)}
 var f2=new Intl.NumberFormat('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});
 var f1=new Intl.NumberFormat('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1});
 var f0=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0});
+// VA du module : toujours un peu au-dessus des watts (entre 1 et 3,3 fois). Une intensite lue avec la mauvaise echelle
+// (x10, x100, x1000...) donnait une jauge pleine : on remet la valeur a la bonne echelle, sinon on garde les watts.
+function vaJuste(va,net){if(!(va>0)||!(net>70))return net;for(var k=0;k<9;k++){var e=[0,1,2,3,4,-1,-2,-3,-4][k],x=va/Math.pow(10,e);if(x>=net*0.98&&x<=net*3.3)return Math.max(net,x)}return net}
 function fmt0(x){return f0.format(x)}
 function fan(x){return x<100?f1:f0}
 function kwh(x,f,eur){var u=affActuel().unite;
@@ -1153,7 +1156,7 @@ function construire(s){
   var haut='<div class="ligheure"><div class="th g" id="tt"></div>'+(a.heure?'<div class="heure" id="hr">--:--</div>':'<div style="height:40px" id="hr"></div>')+'<div class="th d" id="hh"></div></div>'
     +'<div class="ligtarif" id="lt"'+(avecHc&&a.badge?'':' style="visibility:hidden"')+'><div class="tarif" id="tf"></div><div class="infohc" id="ih"></div></div>';
   var centre='<div class="centre mesure"><div class="etiq" id="lib">consommation</div><div class="chiffresw"><div class="chiffres"><span class="gros" id="cs">-</span><span class="pprod" id="pp"></span></div></div>'
-    +(a.tension?'<div class="tension" id="tn">- V</div>':'')+(a.prod&&a.prodbilan&&s.prod>=0?'<div class="prodbilan"><div class="pt">produit par les panneaux</div><div class="pv" id="pb"></div></div>':'')+'</div>';
+    +(a.tension?'<div class="tension" id="tn">- V</div><div class="tension" id="tva" style="font-size:.62em;color:#9AA0AA;margin-top:2px"></div>':'')+(a.prod&&a.prodbilan&&s.prod>=0?'<div class="prodbilan"><div class="pt">produit par les panneaux</div><div class="pv" id="pb"></div></div>':'')+'</div>';
   var montrerG=avecHc?a.hp:(a.hp||a.hc), montrerD=avecHc&&a.hc, rien=!(a.jour||a.mois||a.annee);
   var c1=montrerG&&!rien?colonne(avecHc?'heures pleines':'bilans',avecHc?'hp':'g','hp'):'<div class="col"></div>';
   var c2=montrerD&&!rien?colonne('heures creuses','hc','hc'):'<div class="col"></div>';
@@ -1271,6 +1274,9 @@ function majEcran(s){
   if(demo&&af.camMouv&&(af.cams||[]).length&&Date.now()-mouvDemo>40000){mouvDemo=Date.now();if(mouvPossible()){retourConso();montrerCamera(af.cams[0],15000)}}
   if(!demo&&af.camMouv&&R.mouvement){try{var mv=JSON.parse(R.mouvement());if(mv.t>mouvVu){mouvVu=mv.t;if((af.cams||[]).indexOf(mv.id)>=0&&mouvPossible()){retourConso();montrerCamera(mv.id,15000)}}}catch(e){}}
   var tn=document.getElementById('tn');if(tn){if(s.tension>0)tw(tn,s.tension,function(x){return 'tension '+f1.format(x)},' V');else{tn.textContent='- V';tn.dataset.tv=''}}
+  // ce que voit le Linky (VA) face a l'abonnement : pour comparer avec l'affichage du Linky (verification du trait rouge)
+  var tva=document.getElementById('tva');if(tva){var rs=s.reseau!=null?s.reseau:-1,vj=rs>70?vaJuste(s.va,rs):0,kv=s.kva>=1?s.kva:9;
+   tva.textContent=rs>70?'Linky ≈ '+f0.format(Math.round(vj))+' VA · abonnement '+(kv%1?f1:f0).format(kv)+' kVA'+(s.va>0&&Math.abs(s.va-vj)>1?' · lu '+f0.format(Math.round(s.va)):(s.va>0?'':' · sans intensité')):''}
   var otc=document.getElementById('otc'),ohc=document.getElementById('ohc');
   if(otc){otc.innerHTML=s.temp!=null?f1.format(s.temp)+'<small>°C</small>':'-';ohc.innerHTML=s.hum!=null?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5C9 7 5.5 10.5 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10.5 15 7 12 2.5z" fill="#5AB4FF"/></svg>'+f0.format(s.hum)+'<small>%</small>':''}
   var tt=document.getElementById('tt'),hh=document.getElementById('hh'),thOn=(affActuel().th!==false||ongletsOn)&&s.capteurOn&&!otc;
@@ -2271,9 +2277,6 @@ var st=document.createElement('style');st.textContent=
 +'.clair .jb{background:#4A4F5A}.jb i{position:absolute;left:0;right:0;bottom:0;height:100%;border-radius:13px;transform-origin:50% 100%;transform:scaleY(0);transition:transform 1.2s ease}'
 +'.jb.c i{background:#F0524F;box-shadow:0 0 12px rgba(240,82,79,.7)}.jb.p i{background:#2FBF71;box-shadow:0 0 12px rgba(47,191,113,.7)}';
 document.head.appendChild(st);
-// VA du module : toujours un peu au-dessus des watts (entre 1 et 3,3 fois). Une intensite lue avec la mauvaise echelle
-// (x10, x100, x1000...) donnait une jauge pleine : on remet la valeur a la bonne echelle, sinon on garde les watts.
-function vaJuste(va,net){if(!(va>0)||!(net>70))return net;for(var k=0;k<9;k++){var e=[0,1,2,3,4,-1,-2,-3,-4][k],x=va/Math.pow(10,e);if(x>=net*0.98&&x<=net*3.3)return Math.max(net,x)}return net}
 var MAXP=4000;   // production jusqu'a 4 kW ; la conso monte jusqu'a l'abonnement (kVA des reglages, 9 par defaut)
 function maj(){var f=document.querySelector('.fond.ongl'),w=document.querySelector('.opan .chiffresw');if(!f||!w)return;
  var s;try{s=etat()}catch(e){return}var pan=s.prod>0?s.prod:0,net=s.reseau!=null?s.reseau:(s.conso!=null&&s.conso>=0?s.conso-pan:null);
