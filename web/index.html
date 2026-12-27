@@ -205,7 +205,7 @@ body.endemo .page{padding-bottom:60px}
 .obloc{display:flex;flex-direction:column;gap:4px}.rbar{display:flex;flex-direction:column;gap:10px;padding:6px 0 2px}.rbl{display:flex;align-items:center;gap:14px}
 .rbn{width:118px;flex:none;font:600 19px Inter,sans-serif;color:#C9CDD4}.rbb{flex:1;height:22px;border-radius:11px;background:#1E2128;overflow:hidden}.rbb i{display:block;height:100%;border-radius:11px}
 .rbv{width:190px;flex:none;text-align:right;font:700 24px Rajdhani,Inter,sans-serif;white-space:nowrap}.rbv small{font:500 14px Inter,sans-serif;color:#9AA0AA}
-.rgrand{gap:26px;padding:20px 10px}.rgrand .rbn{width:170px;font-size:24px}.rgrand .rbb{height:38px;border-radius:19px}.rgrand .rbb i{border-radius:19px}.rgrand .rbv{width:260px;font-size:34px}.rgrand .rbv small{font-size:17px}.ogt{display:flex;justify-content:space-between;font-size:17px;font-weight:600;color:#9AA0AA;text-transform:uppercase;letter-spacing:1px}.ogt b{font-weight:600;text-transform:none;letter-spacing:0;margin-left:12px}
+.rgrand{height:100%;box-sizing:border-box;gap:0;padding:0 10px;justify-content:space-evenly;overflow:hidden}.rgrand .rbl{gap:calc(var(--f) * .7)}.rgrand .rbn{width:calc(var(--f) * 6.2);font-size:var(--f)}.rgrand .rbb{height:var(--e);border-radius:calc(var(--e) / 2)}.rgrand .rbb i{border-radius:calc(var(--e) / 2)}.rgrand .rbv{width:calc(var(--v) * 2.9 + var(--s) * 5.8);font-size:var(--v)}.rgrand .rbv small{font-size:var(--s)}.ogt{display:flex;justify-content:space-between;font-size:17px;font-weight:600;color:#9AA0AA;text-transform:uppercase;letter-spacing:1px}.ogt b{font-weight:600;text-transform:none;letter-spacing:0;margin-left:12px}
 .og{min-height:160px}.ovide{font-size:17px;color:#6E747D;text-align:center;padding:12px 0}
 .opan .centre{margin-top:auto;text-align:center}.opan .etiq{font-size:24px}.opan .gros{font-size:150px}.opan .pprod{font-size:58px}.opan .tension{font-size:28px}
 .opan .prodbilan{margin-top:10px}.opan .prodbilan .pt{font-size:18px}.opan .prodbilan .pv{font-size:24px}
@@ -2217,9 +2217,14 @@ function dessinerRep(){var l=moisRep(),i=-L.dec,x=l[i];L.o=null;
  document.getElementById('lps').style.visibility=L.dec<0?'visible':'hidden';document.getElementById('lpp').style.visibility=i<l.length-1?'visible':'hidden';
  document.getElementById('lpt').textContent=x?nomMoisFact(x)+(i===0?' (en cours)':''):'—';
  if(!x){G.innerHTML='<div style="padding:40px;text-align:center;color:#9AA0AA;font-size:18px">Pas de mois enregistré avant celui-ci.</div>';document.getElementById('lpi').innerHTML='';document.getElementById('lpz').innerHTML='';return}
- var r=repMois(x),t=r.edf+(r.bat||0)+(r.prod||0);G.innerHTML='<div style="height:100%;display:flex;flex-direction:column;justify-content:center">'+repBarres(r,true)+'</div>';
- document.getElementById('lpi').innerHTML='<span class="lq">Consommé en tout</span><b>'+f1(t)+'</b> kWh';
- document.getElementById('lpz').innerHTML='<span class="lq">Ce qu\'on a consommé dans le mois : depuis EDF, depuis la batterie et directement sur la production. Flèches : mois précédents.</span>'}
+ var r=repMois(x),t=r.edf+(r.bat||0)+(r.prod||0);
+ document.getElementById('lpi').innerHTML='<span class="lq">Total</span><span>consommé <b>'+f1(t)+'</b> kWh</span>';
+ document.getElementById('lpz').innerHTML='<span class="lq">Consommé depuis EDF, la batterie et la production</span>';
+ G.innerHTML='';var h=G.clientHeight||300,w=G.clientWidth||600,n=1+(r.bat!=null?1:0)+(r.prod!=null?1:0),rh=h/n;   // les barres prennent la place du graphique, sans deborder
+ function lim(v,a,b){return Math.max(a,Math.min(b,v))}
+ var f=lim(rh*.3,13,24),v=lim(rh*.42,16,34),sm=lim(rh*.22,11,17),e=lim(rh*.34,10,38),k=(f*6.2+v*2.9+sm*5.8+f*1.4)/(w*.62);
+ if(k>1){f/=k;v/=k;sm/=k}
+ G.innerHTML=repBarres(r,true).replace('class="rbar rgrand"','class="rbar rgrand" style="--f:'+f.toFixed(1)+'px;--v:'+v.toFixed(1)+'px;--s:'+sm.toFixed(1)+'px;--e:'+e.toFixed(1)+'px"')}
 function dessiner(){tourne();document.getElementById('lpp').style.visibility='visible';if(L.type==='b'){dessinerRep();return}var o=L.o=donnees();
  Array.prototype.forEach.call(B.querySelectorAll('[data-t]'),function(b){b.className=b.getAttribute('data-t')===L.type?'on':''});
  document.getElementById('lpt').textContent=nomPer(o);document.getElementById('lps').style.visibility=L.dec<0?'visible':'hidden';
