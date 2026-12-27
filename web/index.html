@@ -2271,6 +2271,9 @@ var st=document.createElement('style');st.textContent=
 +'.clair .jb{background:#4A4F5A}.jb i{position:absolute;left:0;right:0;bottom:0;height:100%;border-radius:13px;transform-origin:50% 100%;transform:scaleY(0);transition:transform 1.2s ease}'
 +'.jb.c i{background:#F0524F;box-shadow:0 0 12px rgba(240,82,79,.7)}.jb.p i{background:#2FBF71;box-shadow:0 0 12px rgba(47,191,113,.7)}';
 document.head.appendChild(st);
+// VA du module : toujours un peu au-dessus des watts (entre 1 et 3,3 fois). Une intensite lue avec la mauvaise echelle
+// (x10, x100, x1000...) donnait une jauge pleine : on remet la valeur a la bonne echelle, sinon on garde les watts.
+function vaJuste(va,net){if(!(va>0)||!(net>70))return net;for(var k=0;k<9;k++){var e=[0,1,2,3,4,-1,-2,-3,-4][k],x=va/Math.pow(10,e);if(x>=net*0.98&&x<=net*3.3)return Math.max(net,x)}return net}
 var MAXP=4000;   // production jusqu'a 4 kW ; la conso monte jusqu'a l'abonnement (kVA des reglages, 9 par defaut)
 function maj(){var f=document.querySelector('.fond.ongl'),w=document.querySelector('.opan .chiffresw');if(!f||!w)return;
  var s;try{s=etat()}catch(e){return}var pan=s.prod>0?s.prod:0,net=s.reseau!=null?s.reseau:(s.conso!=null&&s.conso>=0?s.conso-pan:null);
@@ -2281,7 +2284,7 @@ function maj(){var f=document.querySelector('.fond.ongl'),w=document.querySelect
  function barre(cl,first){var e=w.querySelector('.jb.'+cl);if(e)return e;e=document.createElement('div');e.className='jb '+cl;e.innerHTML='<i style="transition:none;transform:scaleY('+(dern[cl]||0)+')"></i>';
   if(first)w.insertBefore(e,w.firstChild);else w.appendChild(e);void e.offsetHeight;e.firstChild.style.transition='';return e}
  // trait rouge en VA (ce que le Linky compare a l'abonnement pour couper), en watts si le module ne donne pas l'intensite
- var maxVa=(s.kva>0?s.kva:9)*1000,lk=s.va>0?s.va:net;
+ var maxVa=(s.kva>=1?s.kva:9)*1000,lk=vaJuste(s.va,net);
  var fc=net!=null&&net>70?Math.min(1,lk/maxVa):0,fp=pan>70?Math.min(1,pan/MAXP):0;
  var bc=barre('c',true);if(dern.c!==fc){bc.firstChild.style.transform='scaleY('+fc.toFixed(3)+')';dern.c=fc}
  if(s.prod!=null&&s.prod>=0){var bp=barre('p',false);if(dern.p!==fp){bp.firstChild.style.transform='scaleY('+fp.toFixed(3)+')';dern.p=fp}}}
