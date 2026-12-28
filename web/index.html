@@ -2240,9 +2240,10 @@ var st=document.createElement('style');st.textContent=
 +'#lpb .lh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#lpb button{font:600 16px Inter,sans-serif;color:#F2F3F5;background:#16181D;border:1px solid #3A3E48;border-radius:999px;padding:8px 16px;cursor:pointer}'
 +'#lpb button.on{background:#F2F3F5;color:#000000;border-color:#F2F3F5}#lpb .lnav{display:flex;align-items:center;gap:8px;margin-left:auto}#lpb .lper{font:600 18px Inter,sans-serif;min-width:170px;text-align:center}'
 +'#lpb .lx{width:44px;height:44px;padding:0;font-size:22px}#lpg{flex:1;min-height:0;touch-action:none;cursor:crosshair}#lpg svg{display:block}'
++'#lpb .lbt{font:700 18px Inter,sans-serif;color:#6FB7F0;margin-right:4px}'
 +'#lpi{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap;background:#1C1F25;border-radius:14px;padding:10px 16px;font:500 17px Inter,sans-serif;min-height:26px}#lpi .lq{color:#9AA0AA;font-size:15px}#lpi b{font:700 22px Rajdhani,sans-serif}';
 document.head.appendChild(st);
-var d=document.createElement('div');d.id='loupe';d.innerHTML='<div id="lpb"><div class="lh"><button data-t="j">Jour</button><button data-t="m">Mois</button><button data-t="a">Année</button><button data-t="b">Répartition</button>'
+var d=document.createElement('div');d.id='loupe';d.innerHTML='<div id="lpb"><div class="lh"><span class="lbt">Batterie virtuelle</span><button data-t="j">Jour</button><button data-t="m">Mois</button><button data-t="a">Année</button><button data-t="b">Répartition</button><button data-t="vj">Jour</button><button data-t="vm">Mois</button><button data-t="va">Année</button>'
  +'<div class="lnav"><button id="lpp" aria-label="Période précédente">‹</button><span class="lper" id="lpt"></span><button id="lps" aria-label="Période suivante">›</button><button class="lx" id="lpf" aria-label="Fermer">✕</button></div></div>'
  +'<div id="lpi"></div><div id="lpg"></div><div id="lpz" aria-live="polite" style="display:flex;gap:18px;flex-wrap:wrap;background:#1C1F25;border-radius:14px;padding:10px 16px;font:500 17px Inter,sans-serif;min-height:26px"></div></div>';
 document.body.appendChild(d);
@@ -2286,7 +2287,72 @@ function dessinerRep(){var l=moisRep(),i=-L.dec,x=l[i];L.o=null;
  var f=lim(rh*.3,13,24),v=lim(rh*.42,16,34),sm=lim(rh*.22,11,17),e=lim(rh*.34,10,38),k=(f*6.2+v*2.9+sm*5.8+f*1.4)/(w*.62);
  if(k>1){f/=k;v/=k;sm/=k}
  G.innerHTML=repBarres(r,true).replace('class="rbar rgrand"','class="rbar rgrand" style="--f:'+f.toFixed(1)+'px;--v:'+v.toFixed(1)+'px;--s:'+sm.toFixed(1)+'px;--e:'+e.toFixed(1)+'px"')}
-function dessiner(){tourne();document.getElementById('lpp').style.visibility='visible';if(L.type==='b'){dessinerRep();return}var o=L.o=donnees();
+// ---- remplissage de la batterie virtuelle : releves (jour : toutes les 5 min, annee : chaque jour) + niveaux estimes
+// d'apres les factures (debut de chaque mois de facturation, en remontant depuis le niveau actuel)
+function niveauxMois(){var s=etat(),l=[];try{l.push(fvCourante(s))}catch(e){}l=l.concat(fvArchives());var fin=Math.max(0,+s.bat||0),r=[];
+ for(var i=0;i<l.length;i++){var x=l[i];if(i>0&&!x.batOn)break;var pris=(+x.bhp_m||0)+(+x.bhc_m||0),inj=+x.inj_m||0,deb=Math.max(0,fin-inj+pris),d=fvDate(x.debut);
+  if(d){d.setHours(0,0,0,0);r.push([d.getTime(),deb])}fin=deb}
+ r.push([Date.now(),Math.max(0,+s.bat||0)]);return r.sort(function(a,b){return a[0]-b[0]})}
+function serieBat(t,dec){var c=courbesData||{},o=null;L.attente=false;
+ if(dec===0)o=t==='j'?c.jour:c.an;
+ else if(R.bilan){var b=new Date(t==='j'?(c.jour&&c.jour.debut||Date.now()):(c.an&&c.an.debut||Date.now()));if(t==='j')b.setDate(b.getDate()+dec);else b.setFullYear(b.getFullYear()+dec);
+  var k=t+b.getFullYear()+('0'+(b.getMonth()+1)).slice(-2)+('0'+b.getDate()).slice(-2),r=R.bilan(k);
+  if(r==='attente'){L.attente=true;clearTimeout(attenteT);attenteT=setTimeout(function(){if(d.classList.contains('ouv'))dessiner()},700)}else{try{o=JSON.parse(r)}catch(e){o=null}}}
+ return o&&o.debut?o:null}
+function pasAxe(m){var l=[1,2,5,10,20,25,50,100,200,250,500,1000];for(var i=0;i<l.length;i++)if(m/l[i]<=5)return l[i];return 2000}
+function dessinerBat(){var t=L.type.charAt(1),now=Date.now(),t0,t1,rec=[],est=[],lb,nom,o;L.o=null;
+ if(t==='j'){o=serieBat('j',L.dec);var j0=new Date(now);j0.setHours(0,0,0,0);j0.setDate(j0.getDate()+L.dec);t0=o?o.debut:j0.getTime();t1=t0+86400000;
+  if(o&&o.b)o.b.forEach(function(v,i){if(v!=null)rec.push([t0+(i+1)*300000,v/10])});lb=lblJour();
+  nom=L.dec===0?'Aujourd\'hui':L.dec===-1?'Hier':new Date(t0).getDate()+' '+MO[new Date(t0).getMonth()]+' '+new Date(t0).getFullYear()}
+ else if(t==='m'){var x=fvCourante(etat()),m0=fvDate(x.debut);m0.setHours(0,0,0,0);m0.setMonth(m0.getMonth()+L.dec);var m1=new Date(m0);m1.setMonth(m1.getMonth()+1);t0=m0.getTime();t1=m1.getTime();
+  var c=courbesData||{},an=c.an;o=an&&an.debut&&t0>=an.debut?an:serieBat('a',-1);
+  if(o&&o.b)o.b.forEach(function(v,i){var tt=o.debut+(i+1)*86400000;if(v!=null&&tt>t0&&tt<=t1+3600000)rec.push([Math.min(tt,t1),v/10])});
+  var jr=Math.round((t1-t0)/86400000);lb=lblPeriode({debut:t0},jr,5,function(q){return q.getDate()+' '+MOISC[q.getMonth()]});
+  nom=MOISL[m0.getMonth()]+' '+m0.getFullYear()+(L.dec===0?' (en cours)':'')}
+ else{o=serieBat('a',L.dec);var a0;if(o)a0=new Date(o.debut);else{var c2=courbesData||{};a0=new Date(c2.an&&c2.an.debut||now);a0.setFullYear(a0.getFullYear()+L.dec)}
+  var a1=new Date(a0);a1.setFullYear(a1.getFullYear()+1);t0=a0.getTime();t1=a1.getTime();
+  if(o&&o.b)o.b.forEach(function(v,i){if(v!=null)rec.push([o.debut+(i+1)*86400000,v/10])});
+  lb=lblPeriode({debut:t0},Math.round((t1-t0)/86400000),61,function(q){return MOISC[q.getMonth()]});
+  nom='Année '+a0.getFullYear()+(a0.getMonth()?'-'+(a1.getFullYear()):'')}
+ // estimations (factures) : seulement avant le premier releve de la periode
+ var premier=rec.length?rec[0][0]:Infinity;
+ niveauxMois().forEach(function(p){if(p[0]>=t0&&p[0]<=t1&&p[0]<premier)est.push([p[0],p[1],1])});
+ if(rec.length&&est.length)est.push(rec[0]);
+ if(!rec.length&&t==='j'&&L.dec===0&&etat().batOn)rec.push([now,Math.max(0,+etat().bat||0)]);
+ document.getElementById('lpt').textContent=nom;document.getElementById('lps').style.visibility=L.dec<0?'visible':'hidden';
+ var all=est.concat(rec).sort(function(a,b){return a[0]-b[0]});L.bp={t0:t0,t1:t1,pts:all};
+ var lpi=document.getElementById('lpi'),z=document.getElementById('lpz');
+ if(all.length){
+ var der=all[all.length-1],cm=+etat().consoMois||250;
+ lpi.innerHTML='<span class="lq">'+(L.dec===0?'Maintenant':'Fin de période')+'</span><span style="color:#6FB7F0">niveau <b>'+f1(der[1])+'</b> kWh</span><span>≈ <b>'+f2(der[1]/cm)+'</b> mois de conso</span>';
+ var qd=function(tt){var q=new Date(tt);return t==='j'?('0'+q.getHours()).slice(-2)+'h'+('0'+q.getMinutes()).slice(-2):q.getDate()+' '+MOISC[q.getMonth()]};
+ z.innerHTML=L.bsel?'<span>'+qd(L.bsel[0])+'</span><span style="color:#6FB7F0">niveau <b>'+f1(L.bsel[1])+'</b> kWh</span>'+(L.bsel[2]?'<span class="lq">estimé d\'après les factures</span>':'')
+  :'<span class="lq">'+(est.length?'Pointillés : estimé d\'après les factures · trait plein : relevé · ':'')+'touchez la courbe</span>'
+ }
+ var W=G.clientWidth,H=G.clientHeight;
+ if(!all.length){G.innerHTML='<div style="padding:40px;text-align:center;color:#9AA0AA;font-size:18px">'+(L.attente?'Chargement…':'Pas de niveau enregistré pour cette période.<br><small>Le niveau de la batterie est relevé depuis le 28 décembre 2026.</small>')+'</div>';lpi.innerHTML='';z.innerHTML='';return}
+ var x0=50,y0=22,h=H-46,w=W-x0-12,mx=0,mn=Infinity;all.forEach(function(p){if(p[1]>mx)mx=p[1];if(p[1]<mn)mn=p[1]});if(mx<=0)mx=1;var lo=0,st;
+ if(t==='a'){st=pasAxe(mx*1.1);mx=Math.ceil(mx*1.1/st)*st}else{var ec=Math.max(2,mx-mn),m2=mx+ec*.25,m1=Math.max(0,mn-ec*.25);st=pasAxe(m2-m1);lo=Math.floor(m1/st)*st;mx=Math.ceil(m2/st)*st;if(mx<=lo)mx=lo+st}
+ var X=function(tt){return x0+Math.max(0,Math.min(1,(tt-t0)/(t1-t0)))*w},Y=function(v){return y0+h-(v-lo)/(mx-lo)*h};
+ var sv='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'">';
+ for(var g=lo;g<=mx+1e-9;g+=st){var yy=Y(g).toFixed(1);sv+='<line x1="'+x0+'" x2="'+(x0+w)+'" y1="'+yy+'" y2="'+yy+'" stroke="#2A2E36"/><text x="'+(x0-8)+'" y="'+(+yy+5)+'" fill="#9AA0AA" font-size="14" text-anchor="end">'+g+'</text>'}
+ sv+='<text x="'+(x0-8)+'" y="13" fill="#9AA0AA" font-size="13" text-anchor="end">kWh</text>';
+ lb.forEach(function(l){sv+='<text x="'+(x0+l[0]*w).toFixed(1)+'" y="'+(H-6)+'" fill="#9AA0AA" font-size="14" text-anchor="middle">'+l[1]+'</text>'});
+ var P=function(p){return X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)};
+ if(est.length>1)sv+='<polyline fill="none" stroke="#6FB7F0" stroke-width="2.5" stroke-dasharray="8 7" stroke-opacity=".8" points="'+est.map(P).join(' ')+'"/>';
+ est.forEach(function(p){sv+='<circle cx="'+X(p[0]).toFixed(1)+'" cy="'+Y(p[1]).toFixed(1)+'" r="4.5" fill="#6FB7F0"/>'});
+ if(rec.length>1)sv+='<path d="M'+X(rec[0][0]).toFixed(1)+','+Y(lo).toFixed(1)+' L'+rec.map(P).join(' L')+' L'+X(rec[rec.length-1][0]).toFixed(1)+','+Y(lo).toFixed(1)+'Z" fill="#6FB7F0" fill-opacity=".18"/>'
+  +'<polyline fill="none" stroke="#6FB7F0" stroke-width="3" stroke-linejoin="round" points="'+rec.map(P).join(' ')+'"/>';
+ else if(rec.length)sv+='<circle cx="'+X(rec[0][0]).toFixed(1)+'" cy="'+Y(rec[0][1]).toFixed(1)+'" r="6" fill="#6FB7F0"/>';
+ if(L.bsel)sv+='<line x1="'+X(L.bsel[0]).toFixed(1)+'" x2="'+X(L.bsel[0]).toFixed(1)+'" y1="'+y0+'" y2="'+(y0+h)+'" stroke="#F2F3F5" stroke-opacity=".5"/><circle cx="'+X(L.bsel[0]).toFixed(1)+'" cy="'+Y(L.bsel[1]).toFixed(1)+'" r="7" fill="#F2F3F5"/>';
+ G.innerHTML=sv+'</svg>'}
+function selBat(e){var b=L.bp;if(!b||!b.pts.length)return;var r=G.getBoundingClientRect(),f=L.rot?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width,W=G.clientWidth,x0=50,w=W-x0-12;
+ f=Math.max(0,Math.min(1,(f*W-x0)/w));var tt=b.t0+f*(b.t1-b.t0),best=null;b.pts.forEach(function(p){if(!best||Math.abs(p[0]-tt)<Math.abs(best[0]-tt))best=p});
+ if(best){L.bsel=[best[0],best[1],best[2]||0];dessiner()}}
+function modeBat(){return L.type.charAt(0)==='v'}
+function boutons(){var bat=modeBat();Array.prototype.forEach.call(B.querySelectorAll('[data-t]'),function(b){var t=b.getAttribute('data-t');b.style.display=(t.charAt(0)==='v')===bat?'':'none';b.className=t===L.type?'on':''});
+ B.querySelector('.lbt').style.display=bat?'':'none'}
+function dessiner(){tourne();boutons();document.getElementById('lpp').style.visibility='visible';if(modeBat()){dessinerBat();return}if(L.type==='b'){dessinerRep();return}var o=L.o=donnees();
  Array.prototype.forEach.call(B.querySelectorAll('[data-t]'),function(b){b.className=b.getAttribute('data-t')===L.type?'on':''});
  document.getElementById('lpt').textContent=nomPer(o);document.getElementById('lps').style.visibility=L.dec<0?'visible':'hidden';
  var W=G.clientWidth,H=G.clientHeight;
@@ -2303,16 +2369,17 @@ function dessiner(){tourne();document.getElementById('lpp').style.visibility='vi
   else{var r=bilan(a2,b2);z.innerHTML='<span>'+quand(a2)+' → '+quand(b2+1)+'</span><span style="color:#F0524F">conso <b>'+f1(r.c)+'</b> kWh</span>'+(r.p>0?'<span style="color:#2FBF71">prod <b>'+f1(r.p)+'</b> kWh</span>':'')+'<span>≈ <b>'+f2(r.e)+'</b> €</span>'}}}
 function idx(e){var r=G.getBoundingClientRect(),f=L.rot?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width,W=G.clientWidth,x0=40,w=W-x0-8;
  f=(f*W-x0)/w;var n=Math.max(1,L.o.cases||L.o.c.length);return Math.max(0,Math.min(L.o.c.length-1,Math.round(f*(n-1))))}
-G.addEventListener('pointerdown',function(e){if(!L.o||L.type==='b')return;G.setPointerCapture(e.pointerId);L.a0=idx(e);L.sel=[L.a0,L.a0];dessiner()});
-G.addEventListener('pointermove',function(e){if(L.a0==null||!L.o)return;L.sel=[L.a0,idx(e)];dessiner()});
-G.addEventListener('pointerup',function(){L.a0=null});
-Array.prototype.forEach.call(B.querySelectorAll('[data-t]'),function(b){b.onclick=function(){L.type=b.getAttribute('data-t');L.dec=0;L.sel=null;dessiner()}});
-document.getElementById('lpp').onclick=function(){L.dec--;L.sel=null;dessiner()};
-document.getElementById('lps').onclick=function(){if(L.dec<0)L.dec++;L.sel=null;dessiner()};
+G.addEventListener('pointerdown',function(e){if(modeBat()){G.setPointerCapture(e.pointerId);L.bdrag=true;selBat(e);return}if(!L.o||L.type==='b')return;G.setPointerCapture(e.pointerId);L.a0=idx(e);L.sel=[L.a0,L.a0];dessiner()});
+G.addEventListener('pointermove',function(e){if(modeBat()){if(L.bdrag)selBat(e);return}if(L.a0==null||!L.o)return;L.sel=[L.a0,idx(e)];dessiner()});
+G.addEventListener('pointerup',function(){L.a0=null;L.bdrag=false});
+Array.prototype.forEach.call(B.querySelectorAll('[data-t]'),function(b){b.onclick=function(){L.type=b.getAttribute('data-t');L.dec=0;L.sel=null;L.bsel=null;dessiner()}});
+document.getElementById('lpp').onclick=function(){L.dec--;L.sel=null;L.bsel=null;dessiner()};
+document.getElementById('lps').onclick=function(){if(L.dec<0)L.dec++;L.sel=null;L.bsel=null;dessiner()};
 document.getElementById('lpf').onclick=function(){d.classList.remove('ouv');toucheT=Date.now()};
-window.ouvrirLoupe=function(t){L.type=t||'j';L.dec=0;L.sel=null;d.classList.add('ouv');toucheT=Date.now();setTimeout(dessiner,30)};
+window.ouvrirLoupe=function(t){L.type=t||'j';L.dec=0;L.sel=null;L.bsel=null;d.classList.add('ouv');toucheT=Date.now();setTimeout(dessiner,30)};
 addEventListener('resize',function(){if(d.classList.contains('ouv'))dessiner()});
-document.addEventListener('click',function(e){var g=e.target.closest&&e.target.closest('#gj,#pg-co .obloc');if(!g||d.classList.contains('ouv'))return;
+document.addEventListener('click',function(e){var bz=e.target.closest&&e.target.closest('#batz,.obatc');if(bz&&!d.classList.contains('ouv')){ouvrirLoupe('va');return}
+ var g=e.target.closest&&e.target.closest('#gj,#pg-co .obloc');if(!g||d.classList.contains('ouv'))return;
  var t='j';if(g.closest('#pg-co')){var bl=Array.prototype.indexOf.call(document.querySelectorAll('#pg-co .obloc'),g);t=g.classList.contains('obil')?'b':['j','m','a'][bl]||'j'}ouvrirLoupe(t)},true);
 setInterval(function(){if(d.classList.contains('ouv'))toucheT=Date.now()},20000);
 })();

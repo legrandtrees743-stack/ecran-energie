@@ -1,7 +1,7 @@
 {
- "web": 112,
- "apk": 100,
- "nom": "3.00",
+ "web": 113,
+ "apk": 101,
+ "nom": "3.01",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -14,16 +14,16 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
+  "Touchez la batterie : graphique de son remplissage (jour, mois, année)",
   "Préparation des mises en garde (abonnement, coupure de courant), pas encore activées",
   "Réglages : données reçues du module (diagnostic)",
   "Réglages : puissance de l'abonnement (kVA), le haut du trait rouge",
   "Trait rouge en VA, comme le Linky : il est en haut quand le Linky est à la limite",
   "Graphique agrandi : la « Répartition » tient dans l'écran, comme les autres bilans",
-  "Page Courbe : en bas, le consommé du mois en barres (EDF, batterie, production)",
-  "Graphique agrandi : onglet « Répartition » pour revoir les mois précédents"
+  "Page Courbe : en bas, le consommé du mois en barres (EDF, batterie, production)"
  ],
  "hachages": {
-  "index.html": "ba2d55289c9e13d9e28531d0dfd8886774dcbd1fac51f892ebb8eb6df2719cba",
+  "index.html": "18d528230a2ded8e7cfd92d9507927c4d30dd7fb8f329ec276f589f9eed46caf",
   "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
   "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
   "inter700.woff2": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
@@ -32,5 +32,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEUCIQDAwitZ0EyFp10iBYfKExW2KkZU1IGA8R5DTbT8fyAY/wIgaSOKGlp4rHQywGuNcju0f8lv3hJstuN59x+e1XCQA6w="
+ "signature": "MEUCIAbeU0JkGS97Eqi9ut+djcbS+8rNSCdIJ7cTi1c2HQ3cAiEApGmAtXN3gRVwHub2iPTXfRnTs+WOw82CLKW5TkM/1Ao="
 }
