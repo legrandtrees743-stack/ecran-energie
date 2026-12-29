@@ -1,7 +1,7 @@
 {
- "web": 120,
- "apk": 103,
- "nom": "3.03",
+ "web": 121,
+ "apk": 104,
+ "nom": "3.04",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -14,15 +14,15 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
+  "Jumelage par Internet sécurisé : la tablette principale vérifie elle-même le code, ses clés ne sont plus en ligne",
+  "5 codes faux en moins d'une heure : jumelage par Internet bloqué 1 heure (le Wi-Fi de la maison marche toujours)",
   "Téléphone : ajoutez un capteur de température depuis le téléphone (la tablette principale cherche dans son compte, vous choisissez)",
   "Fenêtre « Jumeler » sur un téléphone ou une tablette secondaire : schéma principale ↔ secondaire et code de la principale",
   "Téléphone : réglez la tablette principale à distance (prix, abonnement, batterie, heures creuses, capteur, mise à jour)",
-  "Touchez la batterie : activité par mois (remplie / reprise) sous le graphique de remplissage",
-  "Alertes de l'abonnement activées : VA estimés = watts × écart Linky (1,02 par défaut)",
-  "Réglages : production maximale des panneaux (haut de la jauge verte)"
+  "Touchez la batterie : activité par mois (remplie / reprise) sous le graphique de remplissage"
  ],
  "hachages": {
-  "index.html": "c3ab91e7b86236a2cd2bc13d20fdfbcc94535fcec93457c2dce65d8cb1d06f05",
+  "index.html": "8725a6d594f8481cc36915c2c7a85ef913cb250744a3d8530c7be8372485baeb",
   "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
   "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
   "inter700.woff2": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
@@ -31,5 +31,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEUCIQCPSFvjDI0aBRT4enY/K9yUT2HDGtnVXt3R4qni0oHq6gIgOW7DjWouTgzCxVgWy5iskRJnFx9hjyIFW27d5xLYMYk="
+ "signature": "MEUCIEeV42flEs+DGOcbF2AjH5hRyZd9qCYtvPpuQG1OfI1iAiEAxlbc1FF7PlP9aUCIV1OQuo0caXNprn1Gvo8hPMtz9sY="
 }

@@ -2229,7 +2229,7 @@ function ouvrirJumelage(){if(ongletsOn&&ongletActif==='ca')arreterCamOng();var s
   g('code6').style.display=sec?'none':'';g('code6').textContent=c.slice(0,3)+' '+c.slice(3);
   var cp=s.codeJumelage||'';g('jumCodeP').style.display=sec?'block':'none';
   g('jumCodeP').innerHTML=cp?'Code de jumelage<b style="display:block;white-space:nowrap;font:700 34px Rajdhani,sans-serif;letter-spacing:5px;color:#F2F3F5;margin-top:2px">'+esc(cp.slice(0,3)+' '+cp.slice(3))+'</b>':'Code de jumelage : visible sur la tablette principale';
-  g('jumSous').textContent=sec?(cp?'Pour relier un autre téléphone ou une autre tablette, tapez ce code dessus.':'Mettez à jour la tablette principale pour afficher son code ici.'):'Tapez ce code sur la tablette secondaire.';
+  g('jumSous').textContent=sec?(cp?'Pour relier un autre téléphone ou une autre tablette, tapez ce code dessus.':'Mettez à jour la tablette principale pour afficher son code ici.'):(s.jumBloque>Date.now()?'Trop de codes faux : jumelage par Internet bloqué jusqu\'à '+new Date(s.jumBloque).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+'. Par le Wi-Fi de la maison, ça marche toujours.':'Tapez ce code sur la tablette secondaire.');
   g('jum').style.display='flex'}
 var appuiT=0,kcode='',kTimer=0;
 function kEtat(){try{return JSON.parse(R.kioskEtat())}catch(e){return {}}}
