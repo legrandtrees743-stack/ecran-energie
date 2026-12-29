@@ -1,7 +1,7 @@
 {
- "web": 119,
- "apk": 102,
- "nom": "3.02",
+ "web": 120,
+ "apk": 103,
+ "nom": "3.03",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -14,15 +14,15 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
+  "Téléphone : ajoutez un capteur de température depuis le téléphone (la tablette principale cherche dans son compte, vous choisissez)",
+  "Fenêtre « Jumeler » sur un téléphone ou une tablette secondaire : schéma principale ↔ secondaire et code de la principale",
   "Téléphone : réglez la tablette principale à distance (prix, abonnement, batterie, heures creuses, capteur, mise à jour)",
   "Touchez la batterie : activité par mois (remplie / reprise) sous le graphique de remplissage",
   "Alertes de l'abonnement activées : VA estimés = watts × écart Linky (1,02 par défaut)",
-  "Réglages : production maximale des panneaux (haut de la jauge verte)",
-  "Réglages : page Batterie virtuelle (le bouton menait aux valeurs à afficher)",
-  "Consommé du mois au dixième de pourcent, même une petite part reste visible"
+  "Réglages : production maximale des panneaux (haut de la jauge verte)"
  ],
  "hachages": {
-  "index.html": "18c1ef57a67614fb39c3d31d97e5195e1a4130cdeab0089354b7c8b6fc70c91e",
+  "index.html": "c3ab91e7b86236a2cd2bc13d20fdfbcc94535fcec93457c2dce65d8cb1d06f05",
   "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
   "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
   "inter700.woff2": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
@@ -31,5 +31,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEUCIQDbU6btHNQNHPfveQOm9xZyiqSAUURV99iC80sYxZhKjgIgTXQaGd53Mr0bcnEj7EV7csSwMSlnnHBBi5Tub0R/EoU="
+ "signature": "MEUCIQCPSFvjDI0aBRT4enY/K9yUT2HDGtnVXt3R4qni0oHq6gIgOW7DjWouTgzCxVgWy5iskRJnFx9hjyIFW27d5xLYMYk="
 }

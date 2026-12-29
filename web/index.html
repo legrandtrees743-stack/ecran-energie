@@ -469,10 +469,12 @@ body.endemo .page{padding-bottom:60px}
 </div></div>
 
 <div class="voile" id="jum" onclick="fermer('jum')"><div class="boite" onclick="event.stopPropagation()">
-  <div class="aide" style="letter-spacing:2px;text-transform:uppercase;font-weight:600">Tablette principale</div>
-  <h2>Code de jumelage</h2>
+  <div class="aide" id="jumHaut" style="letter-spacing:2px;text-transform:uppercase;font-weight:600">Tablette principale</div>
+  <h2 id="jumTitre">Code de jumelage</h2>
+  <div id="jumSchema" style="display:none"></div>
   <div class="code6" id="code6">------</div>
-  <div class="sous" style="margin:0;max-width:420px">Tapez ce code sur la tablette secondaire.</div>
+  <div id="jumCodeP" style="display:none;font:600 18px Inter,sans-serif;color:#C9CDD4"></div>
+  <div class="sous" id="jumSous" style="margin:0;max-width:420px">Tapez ce code sur la tablette secondaire.</div>
   <button class="btn" onclick="fermer('jum')">Fermer</button>
 </div></div>
 
@@ -760,15 +762,21 @@ var P={
  reglages:function(s){return pageReglages(s)},
  capteur:function(s){var h='<div style="display:flex;align-items:center;gap:18px"><button class="rond" style="margin:0" aria-label="Retour aux réglages" onclick="ouvrirReglages()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button><h1>Capteur température / humidité</h1></div>'
    +'<div class="sous" style="margin:0">L\'appli cherche les capteurs de votre compte Tuya. Choisissez ensuite le vôtre.</div><div class="cote"><div class="carte" style="display:flex;flex-direction:column;gap:18px">';
-   if(s.clesEnregistrees&&!capCodes)h+='<div style="font-size:19px">Vos codes Tuya sont déjà enregistrés.</div><button class="btn" onclick="M().chercherCapteur(\'\',\'\');majCapteur()">Rechercher mes capteurs</button><button class="btn2" onclick="capCodes=true;redessiner()">Utiliser d\'autres codes</button>';
+   if(s.role==='s')h+=s.clesEnregistrees?'<div style="font-size:19px">La tablette principale cherche dans son compte Tuya.</div><button class="btn" onclick="chercherCapteurMaison()">Rechercher les capteurs</button>'
+     :'<div class="aide" style="font-size:17px">Les codes Tuya ne sont pas enregistrés sur la tablette principale : ajoutez le capteur depuis la principale.</div>';
+   else if(s.clesEnregistrees&&!capCodes)h+='<div style="font-size:19px">Vos codes Tuya sont déjà enregistrés.</div><button class="btn" onclick="M().chercherCapteur(\'\',\'\');majCapteur()">Rechercher mes capteurs</button><button class="btn2" onclick="capCodes=true;redessiner()">Utiliser d\'autres codes</button>';
    else h+='<label class="chp">Access ID<input class="champ" id="c-id" autocomplete="off" autocapitalize="off" spellcheck="false"></label><label class="chp">Access Secret<input class="champ" id="c-secret" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button class="btn" onclick="chercherCapteur()">Rechercher les capteurs</button>';
    return h+'</div><div class="carte" id="capst" style="display:flex;flex-direction:column;gap:12px"></div></div>'}
 };
 var affTemp=null, capCodes=false;
 function chercherCapteur(){var a=document.getElementById('c-id').value.trim(),b=document.getElementById('c-secret').value.trim();if(a.length<10||b.length<10){document.getElementById('capst').innerHTML='<div class="err">Les deux codes semblent trop courts.</div>';return}M().chercherCapteur(a,b);majCapteur()}
+var capDemande=0;
+function chercherCapteurMaison(){capDemande=Date.now();reglerMaison('','capteurChercher');majCapteur()}
+function choisirCapteurMaison(id){if(etat().role==='s'){reglerMaison(id,'capteurChoisir');bulleMaison('Capteur envoyé à la tablette principale.','#7DD3A8')}else M().choisirCapteur(id);ouvrirReglages()}
 function majCapteur(){var s=etat(),el=document.getElementById('capst');if(!el)return;var st=s.capteurStatut||'',h='<div class="groupe">Résultat</div>';
-  if(st==='recherche')h+='<div class="et cours"><div class="m"><div class="spin"></div></div>'+esc(maj(s.capteurMessage||'recherche…'))+'</div>';
-  else if(st==='choix'){h+='<div class="aide">Touchez votre capteur :</div>';(s.capteurChoix||[]).forEach(function(c){h+='<button class="appareil" onclick="M().choisirCapteur(\''+esc(c.id)+'\');ouvrirReglages()">'+esc(c.nom)+'<small>'+(c.temp!=null&&!isNaN(c.temp)?f1.format(c.temp)+' °C':'')+(c.hum!=null&&!isNaN(c.hum)?' · '+f0.format(c.hum)+' %':'')+'</small></button>'})}
+  if(s.role==='s'&&capDemande&&Date.now()-capDemande<20000&&st!=='recherche'&&st!=='choix'&&st!=='erreur')h+='<div class="et cours"><div class="m"><div class="spin"></div></div>demande envoyée à la tablette principale…</div>';
+  else if(st==='recherche')h+='<div class="et cours"><div class="m"><div class="spin"></div></div>'+esc(maj(s.capteurMessage||'recherche…'))+'</div>';
+  else if(st==='choix'){h+='<div class="aide">Touchez votre capteur :</div>';(s.capteurChoix||[]).forEach(function(c){h+='<button class="appareil" onclick="choisirCapteurMaison(\''+esc(c.id)+'\')">'+esc(c.nom)+'<small>'+(c.temp!=null&&!isNaN(c.temp)?f1.format(c.temp)+' °C':'')+(c.hum!=null&&!isNaN(c.hum)?' · '+f0.format(c.hum)+' %':'')+'</small></button>'})}
   else if(st==='erreur')h+='<div class="err">'+esc(s.capteurMessage)+'</div>';
   else h+='<div class="aide">Lancez la recherche.</div>';
   if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h}}
@@ -1112,7 +1120,7 @@ function pageReglages(s){var sec=s.role==='s';if(!sec)jumInternet();var h='<div 
   }
   h+='<div class="carte" style="display:flex;flex-direction:column;gap:14px"><div class="groupe">Température / humidité</div>'
      +(s.capteurOn?'<div style="font-size:19px">'+esc(s.capteurNom||'Capteur')+'</div><div class="aide">'+(s.temp!=null?f1.format(s.temp)+' °C':'— °C')+' · '+(s.hum!=null?f0.format(s.hum)+' %':'— %')+'</div><button class="btn2" style="height:54px" onclick="retirerCapteurMaison()">Retirer le capteur</button>'
-       :(sec?'<div class="aide">Aucun capteur. L\'ajout se fait sur la tablette principale : elle cherche le capteur sur le Wi-Fi de la maison.</div>':'<div class="aide">Ajoutez un capteur Tuya pour afficher la température et l\'humidité à côté de l\'heure.</div><button class="btn2" style="height:54px" onclick="capCodes=false;aller(\'capteur\')">Ajouter un capteur T/H</button>'))+'</div>';
+       :'<div class="aide">Ajoutez un capteur Tuya pour afficher la température et l\'humidité à côté de l\'heure.</div><button class="btn2" style="height:54px" onclick="capCodes=false;aller(\'capteur\')">Ajouter un capteur T/H</button>')+'</div>';
   if(sec)h+='<div class="carte" style="display:flex;flex-direction:column;gap:12px"><div class="groupe">Options avancées</div>'+carteVerrou()
      +'<button class="appareil" onclick="voirDonnees=!voirDonnees;redessiner()">Données reçues du module<small>'+(voirDonnees?'touchez pour masquer':'module de la tablette principale (puissance, intensité, VA)')+'</small></button>'
      +(voirDonnees?'<div style="font:500 13px/1.45 monospace;color:#C9CDD4;white-space:pre-wrap;word-break:break-all;background:#000000;border-radius:12px;padding:12px 14px">'
@@ -2202,8 +2210,27 @@ function prechargerCams(){if(!camsPrech&&!demo&&ongletsOn&&R.prechargerVideo){va
 
 // ======================= JUMELAGE / REINITIALISATION =======================
 function codeJumelage(){var s=etat();return demo?'482715':(s.code||'------')}
-function ouvrirJumelage(){if(ongletsOn&&ongletActif==='ca')arreterCamOng();var c=codeJumelage();jumInternet();document.getElementById('code6').textContent=c.slice(0,3)+' '+c.slice(3);
-  document.getElementById('jum').style.display='flex'}
+/* schema « principale — secondaire » : deux tablettes dans des ronds, reliees par un trait, logo de liaison au-dessus */
+function schemaJumelage(){var tab=function(x,c){return '<rect x="'+(x-17)+'" y="44" width="34" height="46" rx="6" fill="none" stroke="'+c+'" stroke-width="3"/><rect x="'+(x-11)+'" y="51" width="22" height="28" rx="2" fill="'+c+'" opacity=".25"/><circle cx="'+x+'" cy="84" r="2.2" fill="'+c+'"/>'};
+  return '<svg width="320" height="150" viewBox="0 0 320 150" aria-hidden="true" style="max-width:100%">'
+   +'<defs><linearGradient id="jg" gradientUnits="userSpaceOnUse" x1="110" y1="0" x2="210" y2="0"><stop offset="0" stop-color="#2FBF71"/><stop offset="1" stop-color="#6FB7F0"/></linearGradient></defs>'
+   +'<line x1="110" y1="67" x2="210" y2="67" stroke="url(#jg)" stroke-width="4" stroke-linecap="round"/>'
+   +'<circle cx="160" cy="38" r="20" fill="#16181D" stroke="#3A3F4A" stroke-width="2"/>'
+   +'<path d="M149 35a16 16 0 0 1 22 0M152.5 39a10.5 10.5 0 0 1 15 0M156 43a5 5 0 0 1 8 0" fill="none" stroke="#F2F3F5" stroke-width="2.4" stroke-linecap="round"/><circle cx="160" cy="47" r="1.8" fill="#F2F3F5"/>'
+   +'<circle cx="60" cy="67" r="50" fill="#10261A" stroke="#2FBF71" stroke-width="3"/>'+tab(60,'#2FBF71')
+   +'<circle cx="260" cy="67" r="50" fill="#0E2233" stroke="#6FB7F0" stroke-width="3"/>'+tab(260,'#6FB7F0')
+   +'<text x="60" y="140" text-anchor="middle" fill="#9AA0AA" font-family="Inter,sans-serif" font-size="14" font-weight="600">Principale</text>'
+   +'<text x="260" y="140" text-anchor="middle" fill="#9AA0AA" font-family="Inter,sans-serif" font-size="14" font-weight="600">Secondaire</text></svg>'}
+function ouvrirJumelage(){if(ongletsOn&&ongletActif==='ca')arreterCamOng();var s=etat(),sec=s.role==='s'&&!demo,c=codeJumelage();jumInternet();
+  var g=function(i){return document.getElementById(i)};
+  g('jumHaut').textContent=sec?'Tablette secondaire':'Tablette principale';
+  g('jumTitre').textContent=sec?'Reliée à la tablette principale':'Code de jumelage';
+  g('jumSchema').style.display=sec?'block':'none';if(sec&&!g('jumSchema').innerHTML)g('jumSchema').innerHTML=schemaJumelage();
+  g('code6').style.display=sec?'none':'';g('code6').textContent=c.slice(0,3)+' '+c.slice(3);
+  var cp=s.codeJumelage||'';g('jumCodeP').style.display=sec?'block':'none';
+  g('jumCodeP').innerHTML=cp?'Code de jumelage<b style="display:block;white-space:nowrap;font:700 34px Rajdhani,sans-serif;letter-spacing:5px;color:#F2F3F5;margin-top:2px">'+esc(cp.slice(0,3)+' '+cp.slice(3))+'</b>':'Code de jumelage : visible sur la tablette principale';
+  g('jumSous').textContent=sec?(cp?'Pour relier un autre téléphone ou une autre tablette, tapez ce code dessus.':'Mettez à jour la tablette principale pour afficher son code ici.'):'Tapez ce code sur la tablette secondaire.';
+  g('jum').style.display='flex'}
 var appuiT=0,kcode='',kTimer=0;
 function kEtat(){try{return JSON.parse(R.kioskEtat())}catch(e){return {}}}
 document.addEventListener('touchstart',function(ev){var t=ev.target;if(t&&t.id==='hr'){clearTimeout(appuiT);appuiT=setTimeout(ouvrirCode,3000)}},{passive:true});
