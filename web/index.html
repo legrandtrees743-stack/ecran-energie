@@ -1009,7 +1009,7 @@ function dessinerMaisons(){var p=document.getElementById('mpan');if(!menuMaisons
     +'<div class="merr" id="merr"></div><div style="display:flex;gap:10px"><button class="btn2" onclick="ajoutMaison=false;dessinerMaisons()">Annuler</button><button class="btn" id="mok" onclick="validerMaison()">Ajouter</button></div></div>';
   p.innerHTML=h+'</div>'}
 function etatLocal(){try{if(maisonAct())return null;return etat()}catch(e){return null}}
-function choisirMaison(id){try{R.choisirMaison(id)}catch(e){}fermerMaisons();chargementMaison();try{majEcran(etat())}catch(e){}}
+function choisirMaison(id){try{R.choisirMaison(id)}catch(e){}if(id&&(ongletActif==='ch'||ongletActif==='ca')){try{allerOnglet('en')}catch(e){}}fermerMaisons();chargementMaison();try{majEcran(etat())}catch(e){}}
 // la Asus affiche la maison d'un autre : apres 5 min sans toucher l'ecran, elle revient sur Sablonnieres
 setInterval(function(){try{if(maisonsOk()&&maisonAct()&&!enReglages&&Date.now()-toucheT>300000){toucheT=Date.now();if(typeof factFermer==='function')factFermer();choisirMaison('')}}catch(e){}},15000);
 function optionsMaison(id){var m=listeMaisons().filter(function(x){return x.id===id})[0];if(!m)return;
@@ -1022,10 +1022,8 @@ function validerMaison(){var c=(document.getElementById('mcode').value||'').repl
   var k=0,t=setInterval(function(){var r='';try{r=R.maisonResultat()}catch(x){}if(r===''&&++k<60)return;clearInterval(t);
     if(r==='ok'){ajoutMaison=false;dessinerMaisons()}else{e.textContent=r||'Pas de réponse, réessayez.';b.disabled=false;b.textContent='Ajouter'}},500)}
 // chargement d'une maison qui n'est pas gardee en arriere-plan : les deux jauges montent et descendent
-function badgeMaison(){var a=maisonAct(),g=document.getElementById('mbadge'),m=a?listeMaisons().filter(function(x){return x.id===a})[0]:null;
-  if(!m){if(g)g.remove();return}
-  if(!g){g=document.createElement('div');g.id='mbadge';g.onclick=ouvrirMaisons;document.body.appendChild(g)}
-  var t=ICO_MAISON.replace('width="28" height="28"','width="20" height="20"')+esc(m.nom)+(m.frais?'':' · connexion…');if(g.dataset.t!==t){g.innerHTML=t;g.dataset.t=t}}
+// plus de badge en bas de l'ecran quand on regarde une autre maison (demande du 29/12/2026)
+function badgeMaison(){var g=document.getElementById('mbadge');if(g)g.remove()}
 // chargement : une maison qui se trace, le trait s'allonge et se raccourcit sans jamais se refermer
 var mTraceT0=0,mTraceAnim=0,mSortie=false;
 // fin du chargement (A) : le trait boucle la maison, elle s'illumine puis s'efface, et les tuiles montent une a une
@@ -1284,7 +1282,7 @@ function construire(s){
   var haut='<div class="ligheure"><div class="th g" id="tt"></div>'+(a.heure?'<div class="heure" id="hr">--:--</div>':'<div style="height:40px" id="hr"></div>')+'<div class="th d" id="hh"></div></div>'
     +'<div class="ligtarif" id="lt"'+(avecHc&&a.badge?'':' style="visibility:hidden"')+'><div class="tarif" id="tf"></div><div class="infohc" id="ih"></div></div>';
   var centre='<div class="centre mesure"><div class="etiq" id="lib">consommation</div><div class="chiffresw"><div class="chiffres"><span class="gros" id="cs">-</span><span class="pprod" id="pp"></span></div></div>'
-    +(a.tension?'<div class="tension" id="tn">- V</div><div class="tension" id="tva" style="font-size:.62em;color:#9AA0AA;margin-top:2px"></div>':'')+(a.prod&&a.prodbilan&&s.prod>=0?'<div class="prodbilan"><div class="pt">produit par les panneaux</div><div class="pv" id="pb"></div></div>':'')+'</div>';
+    +(a.tension?'<div class="tension" id="tn">- V</div>':'')+(a.prod&&a.prodbilan&&s.prod>=0?'<div class="prodbilan"><div class="pt">produit par les panneaux</div><div class="pv" id="pb"></div></div>':'')+'</div>';
   var montrerG=avecHc?a.hp:(a.hp||a.hc), montrerD=avecHc&&a.hc, rien=!(a.jour||a.mois||a.annee);
   var c1=montrerG&&!rien?colonne(avecHc?'heures pleines':'bilans',avecHc?'hp':'g','hp'):'<div class="col"></div>';
   var c2=montrerD&&!rien?colonne('heures creuses','hc','hc'):'<div class="col"></div>';
@@ -1402,9 +1400,6 @@ function majEcran(s){
   if(demo&&af.camMouv&&(af.cams||[]).length&&Date.now()-mouvDemo>40000){mouvDemo=Date.now();if(mouvPossible()){retourConso();montrerCamera(af.cams[0],15000)}}
   if(!demo&&af.camMouv&&R.mouvement){try{var mv=JSON.parse(R.mouvement());if(mv.t>mouvVu){mouvVu=mv.t;if((af.cams||[]).indexOf(mv.id)>=0&&mouvPossible()){retourConso();montrerCamera(mv.id,15000)}}}catch(e){}}
   var tn=document.getElementById('tn');if(tn){if(s.tension>0)tw(tn,s.tension,function(x){return 'tension '+f1.format(x)},' V');else{tn.textContent='- V';tn.dataset.tv=''}}
-  // ce que voit le Linky (VA) face a l'abonnement : pour comparer avec l'affichage du Linky (verification du trait rouge)
-  var tva=document.getElementById('tva');if(tva){var rs=s.reseau!=null?s.reseau:-1,vj=rs>70?vaJuste(s.va,rs):0,kv=s.kva>=1?s.kva:9;
-   tva.textContent=rs>70?'Linky ≈ '+f0.format(Math.round(vj))+' VA (W × '+decimal(coefVa())+') · abonnement '+(kv%1?f1:f0).format(kv)+' kVA':''}
   var otc=document.getElementById('otc'),ohc=document.getElementById('ohc');
   if(otc){otc.innerHTML=s.temp!=null?f1.format(s.temp)+'<small>°C</small>':'-';ohc.innerHTML=s.hum!=null?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5C9 7 5.5 10.5 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10.5 15 7 12 2.5z" fill="#5AB4FF"/></svg>'+f0.format(s.hum)+'<small>%</small>':''}
   var tt=document.getElementById('tt'),hh=document.getElementById('hh'),thOn=(affActuel().th!==false||ongletsOn)&&s.capteurOn&&!otc;
@@ -1434,7 +1429,9 @@ document.addEventListener('mousedown',function(){toucheT=Date.now()},true);
 function avecOnglets(s){return true}
 function ongletsActifs(){return vertical&&!!lireLS('onglets',true)}
 // telephone / tablette jumelee : toutes les pages ; appareils et cameras sont ceux de la tablette principale (par le Wi-Fi ou le relais)
-function ongListe(){var l=[['en','Conso'],['ch','Appareils'],['ca','Caméras'],['co','Courbe'],['me','Météo']];if(etat().role!=='s'||R.camerasTablette)return l;var cams=camerasDispo().length>0;
+function ongListe(){var l=[['en','Conso'],['ch','Appareils'],['ca','Caméras'],['co','Courbe'],['me','Météo']];
+ if(maisonAct())return l.filter(function(o){return o[0]!=='ch'&&o[0]!=='ca'});   // maison d'un autre : ses appareils et cameras ne sont pas les notres
+ if(etat().role!=='s'||R.camerasTablette)return l;var cams=camerasDispo().length>0;
  return l.filter(function(o){return o[0]==='en'||o[0]==='co'||o[0]==='me'||(o[0]==='ca'&&cams)})}
 function telAp(){return !!R.camerasTablette&&etat().role==='s'}
 function basculerOnglets(){ecrireLS('onglets',!lireLS('onglets',true));redessiner()}
@@ -1449,7 +1446,7 @@ function construireOnglets(s,centre,cols,c1,c2){
   var h='<div class="ohaut"><div class="oheure"><span class="ohr" id="hr">--:--</span><span class="th g" id="tt"></span><span class="th d" id="hh"></span><span class="ometeo" id="ometeo"></span><span class="opile" id="obat"></span><span class="opile oram" id="oram"></span></div>'
     +btnMaisons()+btnParc()+'<button class="bcoin" aria-label="Réglages" onclick="ouvrirReglages()">'+ICO_ENGRENAGE+'</button><button class="bcoin" aria-label="Afficher le code de jumelage" onclick="ouvrirJumelage()">'+SVG.qr+'</button></div>';
   var barre=ongletsActifs(),cams=camerasDispo().length>0;
-  if(!barre&&cams)h=h.replace('<button class="bcoin" aria-label="Réglages"','<button class="bcoin" aria-label="Caméras" onclick="ouvrirCameras()">'+ICO_CAMERA+'</button><button class="bcoin" aria-label="Réglages"');
+  if(!barre&&cams&&!maisonAct())h=h.replace('<button class="bcoin" aria-label="Réglages"','<button class="bcoin" aria-label="Caméras" onclick="ouvrirCameras()">'+ICO_CAMERA+'</button><button class="bcoin" aria-label="Réglages"');
   h+='<div class="opan" id="opan">';
   h+='<div class="opage" id="pg-en">';
   // capteur de temperature/humidite : carte entre batterie (reduite) et facture
@@ -1494,7 +1491,7 @@ function ongCouleurs(){ONGS.forEach(function(o){var b=document.getElementById('o
     b.querySelectorAll('svg path,svg circle,svg rect').forEach(function(e){var k='#5A606C';if(on)k=o==='co'?(e.classList.contains('lr')?'#F0524F':e.classList.contains('lv')?'#2FBF71':'#8A90A0'):c;e.style.stroke=k})});
   if(!ongAnim){ONGS.forEach(function(o){ongProf[o]=o===ongletActif?1:0});ongLigne()}}
 window.addEventListener('resize',function(){setTimeout(ongLigne,60)});
-function allerOnglet(o){if(o===ongletActif&&document.getElementById('pg-'+o).style.display!=='none'){majOnglets(etat(),true);return}
+function allerOnglet(o){if((o==='ch'||o==='ca')&&maisonAct())o='en';if(o===ongletActif&&document.getElementById('pg-'+o).style.display!=='none'){majOnglets(etat(),true);return}
   if(o!=='ch')apReset();
   if(ongletActif==='ca'&&o!=='ca')arreterCamOng();
   if(ongletActif==='en'&&o!=='en')finCamera();
@@ -1806,11 +1803,14 @@ function apTypeAuto(m){var st=m.st||{},c=m.cat,n=m.nom||'';if(c==='kt')return 'c
  if(c==='cl'||c==='clkg')return 'volet';if(c==='fs')return 'ventil';if(c==='sp')return 'camera';if(c==='zndb'||c==='dlq'||/compteur|meter|conso|r[ée]injection/i.test(n))return 'compteur';if(c==='cz'||c==='pc')return 'prise';return 'autre'}
 function apTypeDe(id,auto){var p=apPerso()[id];return p&&p.type&&APT[p.type]?p.type:auto}
 function apNomDe(id,nom){var p=apPerso()[id];return p&&p.nom?p.nom:nom}
-function apInfo(m,ty){var st=m.st||{},val='',sous=m.en?'en ligne':'hors ligne',chauf=ty==='radiateur'||ty==='clim'||ty==='pac',mesT=chauf||ty==='sonde'||ty==='ballon',t=mesT?apTempTuya(m):null,sw=stv(st,['switch','switch_1','switch_led']),c=temp(stv(st,['temp_set','temp_set_f']),50),pw=stv(st,['cur_power']),hu=stv(st,['va_humidity','humidity_value']);
+function apMeteo(){try{return MT.pastille()}catch(e){return null}}
+function apInfo(m,ty){if(estMeteo(m)){var pm=apMeteo();if(pm&&pm.t!=null)return [pm.t+'°',pm.txt||'prévisions'];   // la meme temperature que la pastille du haut
+  var v=stv(m.st||{},['temp_current','temp','temperature']),tv=v==null?null:temp(v,100);return [tv!=null&&tv>-50&&tv<60?f1.format(tv)+'°':'—','prévisions']}
+ var st=m.st||{},val='',sous=m.en?'en ligne':'hors ligne',chauf=ty==='radiateur'||ty==='clim'||ty==='pac',mesT=chauf||ty==='sonde'||ty==='ballon',t=mesT?apTempTuya(m):null,sw=stv(st,['switch','switch_1','switch_led']),c=temp(stv(st,['temp_set','temp_set_f']),50),pw=stv(st,['cur_power']),hu=stv(st,['va_humidity','humidity_value']);
  if(t!=null)val=f1.format(t)+'°';else if(sw!=null)val=sw?'ON':'OFF';
  if(m.en){if(sw===false)sous='éteint';else if(chauf&&c!=null)sous='consigne '+fD(c)+'°';else if(hu!=null)sous='humidité '+f0.format(hu)+' %';else if(sw&&pw!=null&&pw>0)sous=f1.format(pw/10000)+' kW';else if(sw)sous='allumé'}
  return [m.en?val:'—',sous]}
-function apTous(){var r=[];mods().forEach(function(m){var id='tuya:'+m.id,ty=apTypeDe(id,apTypeAuto(m)),i=apInfo(m,ty);r.push({id:id,nom:apNomDe(id,m.nom),orig:m.nom,type:ty,en:m.en,val:i[0],sous:i[1],cons:temp(stv(m.st||{},['temp_set','temp_set_f']),50),demi:+stv(m.st||{},['temp_set','temp_set_f'])>=50,on:stv(m.st||{},['switch','switch_1','switch_led']),tuya:1})});
+function apTous(){var r=[];mods().forEach(function(m){var id='tuya:'+m.id,ty=apTypeDe(id,apTypeAuto(m)),i=apInfo(m,ty);r.push({id:id,nom:apNomDe(id,m.nom),orig:m.nom,type:ty,en:m.en||(estMeteo(m)&&!!apMeteo()),val:i[0],sous:i[1],cons:temp(stv(m.st||{},['temp_set','temp_set_f']),50),demi:+stv(m.st||{},['temp_set','temp_set_f'])>=50,on:stv(m.st||{},['switch','switch_1','switch_led']),tuya:1})});
  apAutres().forEach(function(a){var on=a.on;r.push({id:a.id,nom:apNomDe(a.id,a.nom),orig:a.nom,on:a.on,type:apTypeDe(a.id,a.type==='lampe'?'lampe':'prise'),en:a.en!==false,val:a.en===false?'—':a.t!=null?f1.format(a.t)+'°':on==null?'':on?'ON':'OFF',sous:a.en===false?'hors ligne':on==null?'lecture…':on?(a.w>0?f0.format(a.w)+' W':'allumé'):'éteint'})});return r}
 function apTuile(a){var s=APSEC.filter(function(x){return x[0]===APT[a.type][1]})[0];
  return '<div class="otuile'+(a.en?'':' off')+'" onclick="apPave(\''+a.id+'\')"><span class="olog" style="width:40px;height:40px;background:'+s[2]+';color:'+s[3]+'">'+apSvg(a.type,22)+'</span><span class="otn"><b>'+esc(a.nom)+'</b><small'+(a.en?'':' class="ko"')+'>'+esc(a.sous)+'</small></span><span class="otv">'+a.val+'</span></div>'}
@@ -2115,7 +2115,7 @@ function frame(){if(!Z)return;var now=Date.now(),t=(now-t0)/1000;cx.clearRect(0,
  raf=requestAnimationFrame(frame)}
 
 /* ---------- pastille du haut ---------- */
-function pastille(){var o=lire();if(!o||!o.d||!o.d.current)return null;var c=o.d.current;return {t:Math.round(c.temperature_2m),ico:ico(c.weather_code,c.is_day)}}
+function pastille(){var o=lire();if(!o||!o.d||!o.d.current)return null;var c=o.d.current;return {t:Math.round(c.temperature_2m),ico:ico(c.weather_code,c.is_day),txt:TXT[c.weather_code]||''}}
 return {rafraichir:redessinerPage,ouvrir:ouvrir,fermer:fermer,chercher:chercher,prendre:prendre,changerVille:changerVille,pastille:pastille,icone:icone,mk:mk,ouvert:function(){return !!Z&&document.body.contains(Z)},fausses:fausses,forcer:function(k){forceAmb=k;redessinerPage()}};
 })();
 
