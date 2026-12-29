@@ -1045,7 +1045,7 @@ function pageReglages(s){var sec=s.role==='s';if(!sec)jumInternet();var h='<div 
      +'<label class="chp" style="font-size:15px">Taxes par kWh pris à EDF (accise)<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-tx" inputmode="decimal" value="'+decimal(s.taxeKwh!=null?s.taxeKwh:0.0367)+'"><span class="aide" style="white-space:nowrap">€/kWh</span></span></label>'
      +'<label class="chp" style="font-size:15px">TVA (pour le détail HT de la facture)<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-tva" inputmode="decimal" value="'+decimal(s.tva!=null?s.tva:20)+'"><span class="aide" style="white-space:nowrap">%</span></span></label>'
      +'<label class="chp" style="font-size:15px">Puissance de l\'abonnement (haut du trait rouge)<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-kva" inputmode="decimal" value="'+decimal(s.kva>0?s.kva:9)+'"><span class="aide" style="white-space:nowrap">kVA</span></span></label>'
-     +'<label class="chp" style="font-size:15px">Écart Linky / tablette (VA du Linky ÷ W de la tablette, au même moment)<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-cva" inputmode="decimal" value="'+decimal(coefVa())+'"><span class="aide" style="white-space:nowrap">× (1,05 par défaut)</span></span></label>'
+     +'<label class="chp" style="font-size:15px">Écart Linky / tablette (VA du Linky ÷ W de la tablette, au même moment)<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-cva" inputmode="decimal" value="'+decimal(coefVa())+'"><span class="aide" style="white-space:nowrap">× (1,02 par défaut)</span></span></label>'
      +'<div class="aide">Écrite sur la facture ou le contrat (3, 6, 9, 12 kVA…). Au-delà, le Linky coupe : il compte en VA, un peu plus que les watts affichés.</div>'
      +'<label class="chp" style="font-size:15px">Abonnement par jour<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-ab" inputmode="decimal" value="'+(s.aboJour>0?decimal(s.aboJour):'')+'"><span class="aide" style="white-space:nowrap">€/jour</span></span></label>'
      +(s.prod>=0||s.batOn||s.aboStockJour>0?'<label class="chp" style="font-size:15px">Abonnement stockage virtuel par jour<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-abs" inputmode="decimal" value="'+(s.aboStockJour>0?decimal(s.aboStockJour):'')+'"><span class="aide" style="white-space:nowrap">€/jour</span></span></label>':'')
@@ -1088,7 +1088,7 @@ function enregistrerPrix(){var a=document.getElementById('r-hp'),b=document.getE
   var tvi=document.getElementById('r-tva'),tva=tvi&&tvi.value.trim()?nombre(tvi.value):20;if(!(tva>=0&&tva<=30)){e.textContent='Indiquez la TVA en %, par exemple 20.';return}
   var r={prixHp:p1,prixHc:p2,aboJour:fx,taxeKwh:tv,tva:tva};if(as)r.aboStockJour=fs;
   var kv=document.getElementById('r-kva'),kvv=kv&&kv.value.trim()?nombre(kv.value):0;if(kvv>=1&&kvv<=36)r.kva=kvv;
-  var cv=document.getElementById('r-cva'),cvv=cv&&cv.value.trim()?nombre(cv.value):1.05;if(!(cvv>=1&&cvv<=1.5)){e.textContent='Indiquez l\'écart Linky / tablette entre 1 et 1,5, par exemple 1,05.';return}ecrireLS('coefVa',cvv);
+  var cv=document.getElementById('r-cva'),cvv=cv&&cv.value.trim()?nombre(cv.value):1.02;if(!(cvv>=1&&cvv<=1.5)){e.textContent='Indiquez l\'écart Linky / tablette entre 1 et 1,5, par exemple 1,02.';return}ecrireLS('ecartVa',cvv);
   M().reglages(JSON.stringify(r));e.style.color='#7DD3A8';e.textContent='Prix enregistrés.'}
 
 // ======================= BATTERIE =======================
@@ -1181,7 +1181,7 @@ var f0=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0});
 var voirDonnees=false;
 // VA du module : toujours un peu au-dessus des watts (entre 1 et 1,6 fois pour une maison). Une intensite lue avec la mauvaise echelle
 // (x10, x100, x1000...) donnait une jauge pleine : on remet la valeur a la bonne echelle, sinon on garde les watts.
-function coefVa(){var c=+lireLS('coefVa',1.05);return c>=1&&c<=1.5?c:1.05}
+function coefVa(){var c=+lireLS('ecartVa',1.02);return c>=1&&c<=1.5?c:1.02}
 /* VA vus par le Linky = watts x coefficient (VA du Linky / W de la tablette, mesures au meme moment). L'intensite du module n'est pas fiable. */
 function vaJuste(va,net){if(!(net>70))return net;return net*coefVa()}
 function fmt0(x){return f0.format(x)}
