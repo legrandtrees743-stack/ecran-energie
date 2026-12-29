@@ -1,7 +1,7 @@
 {
- "web": 123,
- "apk": 104,
- "nom": "3.04",
+ "web": 124,
+ "apk": 105,
+ "nom": "3.05",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -14,15 +14,15 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
+  "Courbe du jour plus précise : une moyenne toutes les 2,5 minutes",
+  "Mois et année : les pics de conso et de production apparaissent en trait pâle derrière la courbe",
+  "Erreur de jumelage : « Corriger le code » ne revient plus en boucle",
   "Jumelage par Internet sécurisé : la tablette principale vérifie elle-même le code, ses clés ne sont plus en ligne",
-  "5 codes faux en moins d'une heure : jumelage par Internet bloqué 1 heure (le Wi-Fi de la maison marche toujours)",
-  "Téléphone : ajoutez un capteur de température depuis le téléphone (la tablette principale cherche dans son compte, vous choisissez)",
-  "Fenêtre « Jumeler » sur un téléphone ou une tablette secondaire : schéma principale ↔ secondaire et code de la principale",
-  "Téléphone : réglez la tablette principale à distance (prix, abonnement, batterie, heures creuses, capteur, mise à jour)",
-  "Touchez la batterie : activité par mois (remplie / reprise) sous le graphique de remplissage"
+  "Téléphone : ajoutez un capteur de température depuis le téléphone",
+  "Chez une autre maison : plus de badge en bas, ni nos appareils et caméras"
  ],
  "hachages": {
-  "index.html": "3dd3a770cdc8a6d8b69abee5f356fc9a22e40eceddb63410af58c117139e96aa",
+  "index.html": "8516770e9b860bf006e1cfbb554bcec1d1a0b55804645796dc32b3f5416572d9",
   "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
   "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
   "inter700.woff2": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
@@ -31,5 +31,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEUCIC6qKx6R41hsAPHyPOpb7vpO4/0QXuaRJ9WCN3ct1GCrAiEAxXGF81hSQ56xcMOg2p1rJm/f/Halz1F4Jqvkpl2RW1s="
+ "signature": "MEQCIE5i66Zx0oRqyYs/cyD++kcBYzbbaDrOQ5Www0Z3VX6iAiAQva5Zg/0JbyjGDn4XJMK53DjPlm77CEeoxBfw9I0Ccw=="
 }

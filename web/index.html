@@ -1524,16 +1524,22 @@ function majOnglets(s,force){setTimeout(prechargerCams,4000);if(!ongletsOn)retur
 // --- courbes ---
 function niceMax(v){var t=[0.5,1,1.5,2,3,4,5,6,8,10,15,20];for(var i=0;i<t.length;i++)if(v<=t[i])return t[i];return Math.ceil(v)}
 function largeurCourbe(){var p=document.getElementById('opan');return p&&p.clientWidth>200?p.clientWidth-44:690}
-function svgCourbe(o,h,lbls,auto,W0){var W=W0||largeurCourbe(),x0=40,y0=22,H=h-46,w=W-x0-8,c=o.c||[],p=o.p||[],n=Math.max(1,o.cases||c.length||1),mx=0,i;
+/* Trait principal = moyenne de chaque case (2,5 min le jour, 1 h le mois, 1 jour l'annee).
+   pics = true (mois, annee) : le pic de chaque case (cm, pm, enregistre depuis la 3.05) en trait fin et pale derriere,
+   pour qu'un pic de quelques minutes reste visible sur une longue periode. */
+function svgCourbe(o,h,lbls,auto,W0,pics){var W=W0||largeurCourbe(),x0=40,y0=22,H=h-46,w=W-x0-8,c=o.c||[],p=o.p||[],n=Math.max(1,o.cases||c.length||1),mx=0,i;
+  var cm=pics&&o.cm?o.cm:[],pm=pics&&o.pm?o.pm:[];
   for(i=0;i<c.length;i++){if(c[i]!=null&&c[i]/1000>mx)mx=c[i]/1000;if(p[i]!=null&&p[i]/1000>mx)mx=p[i]/1000}
+  for(i=0;i<cm.length;i++){if(cm[i]!=null&&cm[i]/1000>mx)mx=cm[i]/1000;if(pm[i]!=null&&pm[i]/1000>mx)mx=pm[i]/1000}
   var top=mx<=3?3:Math.min(9,Math.ceil(mx)),X=function(k){return x0+k/(n-1||1)*w},Y=function(v){return y0+H-Math.min(top,v/1000)/top*H};
   var g='<text x="'+(x0-8)+'" y="12" fill="#9AA0AA" font-size="13" text-anchor="end">kW</text>',st=1;
   for(i=0;i<=top;i++){var v=st*i,y=y0+H-v/top*H;g+='<line x1="'+x0+'" y1="'+y.toFixed(1)+'" x2="'+(x0+w)+'" y2="'+y.toFixed(1)+'" stroke="'+(document.querySelector('.fond.clair')?'#464B56':'#2A2D35')+'"/><text x="'+(x0-8)+'" y="'+(y+5).toFixed(1)+'" fill="#9AA0AA" font-size="14" text-anchor="end">'+(Math.round(v*10)/10).toString().replace('.',',')+'</text>'}
   (lbls||[]).forEach(function(l){g+='<text x="'+(x0+l[0]*w).toFixed(1)+'" y="'+(y0+H+22)+'" fill="#9AA0AA" font-size="14" text-anchor="'+(l[0]>=.99?'end':l[0]<=.01?'start':'middle')+'">'+l[1]+'</text>'});
   function chemin(a){var d='',k,der=-1;for(k=0;k<a.length;k++){if(a[k]==null){der=-1;continue}d+=(der<0?'M':'L')+X(k).toFixed(1)+','+Y(a[k]).toFixed(1);der=k}return d}
+  var fond=(pm.length?'<path d="'+chemin(pm)+'" fill="none" stroke="#2FBF71" stroke-opacity=".32" stroke-width="1"/>':'')+(cm.length?'<path d="'+chemin(cm)+'" fill="none" stroke="#F0524F" stroke-opacity=".34" stroke-width="1" stroke-linejoin="round"/>':'');
   var dp=chemin(p),dc=chemin(c),last=-1;for(i=c.length-1;i>=0;i--)if(c[i]!=null){last=i;break}
   var fp=dp&&p.length?'<path d="'+dp+'L'+X(p.length-1).toFixed(1)+','+(y0+H)+'L'+x0+','+(y0+H)+'Z" fill="#2FBF71" fill-opacity=".14"/>':'';
-  return '<svg width="'+W+'" height="'+h+'" viewBox="0 0 '+W+' '+h+'" font-family="Rajdhani,sans-serif" aria-hidden="true">'+g+fp
+  return '<svg width="'+W+'" height="'+h+'" viewBox="0 0 '+W+' '+h+'" font-family="Rajdhani,sans-serif" aria-hidden="true">'+g+fond+fp
     +(dp?'<path d="'+dp+'" fill="none" stroke="#2FBF71" stroke-width="2"/>':'')+(dc?'<path d="'+dc+'" fill="none" stroke="#F0524F" stroke-width="2" stroke-linejoin="round"/>':'')
     +(last>=0?'<circle cx="'+X(last).toFixed(1)+'" cy="'+Y(c[last]).toFixed(1)+'" r="5" fill="#F0524F"/>':'')+'</svg>'}
 function lblJour(){return [[0,'0h'],[.25,'6h'],[.5,'12h'],[.75,'18h'],[1,'24h']]}
@@ -1548,15 +1554,15 @@ function repBarres(r,grand){   /* la barre grise = 100 % du consommé du mois ; 
     return '<div class="rbl"><span class="rbn">'+a[0]+'</span><span class="rbb"><i style="width:'+(tot>0?a[1]/tot*100:0).toFixed(1)+'%;min-width:'+(a[1]>0?'var(--e,22px)':'0')+';background:'+a[2]+'"></i></span><span class="rbv" style="color:'+a[2]+'">'+f1.format(a[1])+' <small>kWh · '+f1.format(p)+' %</small></span></div>'}).join('')+'</div>'}
 function nomMoisFact(x){var d=fvDate(x.debut);return d?MOISL[d.getMonth()]+' '+d.getFullYear():(x.mois||'')}
 function pageCourbe(){var e=document.getElementById('pg-co');if(!e)return;var c=courbesData||{},h='';
-  function bloc(t,o,lb,auto){return '<div class="obloc"><div class="ogt"><span>'+t+'</span><span><b style="color:#F0524F">— conso</b>  <b style="color:#2FBF71">— production</b></span></div>'+(o&&o.c&&o.c.length?svgCourbe(o,hc,lb,auto):'<div class="ovide">Pas encore de données : la courbe se remplit au fil du temps.</div>')+'</div>'}
+  function bloc(t,o,lb,auto,pics){return '<div class="obloc"><div class="ogt"><span>'+t+'</span><span><b style="color:#F0524F">— conso</b>  <b style="color:#2FBF71">— production</b></span></div>'+(o&&o.c&&o.c.length?svgCourbe(o,hc,lb,auto,0,pics):'<div class="ovide">Pas encore de données : la courbe se remplit au fil du temps.</div>')+'</div>'}
   var m=c.mois||{},a=c.an||{},jm=Math.round((m.cases||720)/24),ja=a.cases||365;
   // sans la liste des appareils : les trois courbes se partagent toute la hauteur de la page
   var rm=null;try{rm=repMois(fvCourante(etat()))}catch(x){}var nb=rm?1+(rm.bat!=null)+(rm.prod!=null):0,hb=rm?34+nb*46+14:0;
   var fb=blocFactures(),dispo=e.clientHeight,hc=165;if(dispo>400)hc=Math.max(150,Math.min(340,Math.floor((dispo-(fb?82:0)-hb-3*30-3*14)/3)));
   h+=fb;
-  h+=bloc('Aujourd\'hui',c.jour,lblJour(),false);
-  h+=bloc('Mois de facturation',m,lblPeriode(m,jm,7,function(d){return d.getDate()+' '+MOISC[d.getMonth()]}),false);
-  h+=bloc('Année',a,lblPeriode(a,ja,61,function(d){return MOISC[d.getMonth()]}),true);
+  h+=bloc('Aujourd\'hui',c.jour,lblJour(),false,false);
+  h+=bloc('Mois de facturation',m,lblPeriode(m,jm,7,function(d){return d.getDate()+' '+MOISC[d.getMonth()]}),false,true);
+  h+=bloc('Année',a,lblPeriode(a,ja,61,function(d){return MOISC[d.getMonth()]}),true,true);
   if(rm)h+='<div class="obloc obil"><div class="ogt"><span>Consommé ce mois-ci</span><span style="text-transform:none;letter-spacing:0">'+esc(nomMoisFact(rm.x))+'</span></div>'+repBarres(rm,false)+'</div>';
   e.innerHTML=h}
 // ======================= FACTURES : facture detaillee du mois, factures enregistrees, envoi par mail / SMS =======================
@@ -2352,7 +2358,7 @@ function tourne(){var iw=innerWidth,ih=innerHeight,rot=ih>iw;L.rot=rot;
  if(rot){B.style.width=ih+'px';B.style.height=iw+'px';B.style.transform='translate('+iw+'px,0) rotate(90deg)'}else{B.style.width=iw+'px';B.style.height=ih+'px';B.style.transform=''}}
 function prix(){try{var s=etat();return {hp:s.prixHp||0,hc:s.prixHc||s.prixHp||0,hcz:s.hc||[]}}catch(e){return {hp:0,hc:0,hcz:[]}}}
 function estHC(t,z){var dt=new Date(t),m=dt.getHours()*60+dt.getMinutes();for(var i=0;i<z.length;i++){var a=z[i][0],b=z[i][1];if(a<=b?(m>=a&&m<b):(m>=a||m<b))return true}return false}
-function pas(){return L.type==='j'?300000:L.type==='m'?3600000:86400000}
+function pas(){if(L.type==='j'){var nc=L.o&&L.o.cases;return nc>0?Math.round(86400000/nc):300000}return L.type==='m'?3600000:86400000}
 function cleBilan(){var c=courbesData||{},o0=L.type==='j'?c.jour:L.type==='m'?c.mois:c.an,b=o0&&o0.debut?new Date(o0.debut):new Date();if(!(o0&&o0.debut))b.setHours(0,0,0,0);
  if(L.type==='j')b.setDate(b.getDate()+L.dec);else if(L.type==='m')b.setMonth(b.getMonth()+L.dec);else b.setFullYear(b.getFullYear()+L.dec);
  return L.type+b.getFullYear()+('0'+(b.getMonth()+1)).slice(-2)+('0'+b.getDate()).slice(-2)}
@@ -2402,7 +2408,7 @@ function serieBat(t,dec){var c=courbesData||{},o=null;L.attente=false;
 function pasAxe(m){var l=[1,2,5,10,20,25,50,100,200,250,500,1000];for(var i=0;i<l.length;i++)if(m/l[i]<=5)return l[i];return 2000}
 function dessinerBat(){var t=L.type.charAt(1),now=Date.now(),t0,t1,rec=[],est=[],lb,nom,o;L.o=null;
  if(t==='j'){o=serieBat('j',L.dec);var j0=new Date(now);j0.setHours(0,0,0,0);j0.setDate(j0.getDate()+L.dec);t0=o?o.debut:j0.getTime();t1=t0+86400000;
-  if(o&&o.b)o.b.forEach(function(v,i){if(v!=null)rec.push([t0+(i+1)*300000,v/10])});lb=lblJour();
+  if(o&&o.b){var pj=86400000/(o.cases||288);o.b.forEach(function(v,i){if(v!=null)rec.push([t0+(i+1)*pj,v/10])})};lb=lblJour();
   nom=L.dec===0?'Aujourd\'hui':L.dec===-1?'Hier':new Date(t0).getDate()+' '+MO[new Date(t0).getMonth()]+' '+new Date(t0).getFullYear()}
  else if(t==='m'){var x=fvCourante(etat()),m0=fvDate(x.debut);m0.setHours(0,0,0,0);m0.setMonth(m0.getMonth()+L.dec);var m1=new Date(m0);m1.setMonth(m1.getMonth()+1);t0=m0.getTime();t1=m1.getTime();
   var c=courbesData||{},an=c.an;o=an&&an.debut&&t0>=an.debut?an:serieBat('a',-1);
@@ -2477,14 +2483,15 @@ function dessiner(){tourne();boutons();document.getElementById('lpp').style.visi
  var W=G.clientWidth,H=G.clientHeight;
  if(!o){G.innerHTML='<div style="padding:40px;text-align:center;color:#9AA0AA;font-size:18px">'+(L.attente?'Chargement du bilan…':'Pas de bilan enregistré pour cette période.<br><small>Les bilans sont gardés à partir du 21 décembre 2026.</small>')+'</div>';document.getElementById('lpi').innerHTML='';document.getElementById('lpz').innerHTML='';return}
  var lb=L.type==='j'?lblJour():L.type==='m'?lblPeriode(o,Math.round((o.cases||720)/24),5,function(t){return t.getDate()+' '+MOISC[t.getMonth()]}):lblPeriode(o,o.cases||365,61,function(t){return MOISC[t.getMonth()]});
- var s=svgCourbe(o,H,lb,L.type==='a',W),n=Math.max(1,o.cases||o.c.length),x0=40,w=W-x0-8,X=function(k){return x0+k/(n-1||1)*w};
+ var s=svgCourbe(o,H,lb,L.type==='a',W,L.type!=='j'),n=Math.max(1,o.cases||o.c.length),x0=40,w=W-x0-8,X=function(k){return x0+k/(n-1||1)*w};
  if(L.sel){var a=Math.min(L.sel[0],L.sel[1]),b=Math.max(L.sel[0],L.sel[1]);s=s.replace(/(<svg[^>]*>)/,'$1<rect x="'+X(a).toFixed(1)+'" y="20" width="'+Math.max(3,X(b)-X(a)).toFixed(1)+'" height="'+(H-44)+'" fill="#3B82F6" fill-opacity=".28" stroke="#3B82F6"/>')}
  G.innerHTML=s;var t=bilan(0,o.c.length-1);
  document.getElementById('lpi').innerHTML='<span class="lq">Total</span><span style="color:#F0524F">conso <b>'+f1(t.c)+'</b> kWh</span>'+(t.p>0?'<span style="color:#2FBF71">prod <b>'+f1(t.p)+'</b> kWh</span>':'')+'<span>≈ <b>'+f2(t.e)+'</b> €</span>';
  var z=document.getElementById('lpz');
  if(!L.sel)z.innerHTML='<span class="lq">Touchez un point ou glissez le doigt sur la courbe</span>';
  else{var a2=Math.min(L.sel[0],L.sel[1]),b2=Math.max(L.sel[0],L.sel[1]);
-  if(a2===b2){var w0=o.c[a2],p0=o.p?o.p[a2]:null;z.innerHTML='<span>'+quand(a2)+'</span>'+(w0==null?'<span class="lq">pas de mesure</span>':'<span style="color:#F0524F">conso <b>'+Math.round(w0)+'</b> W</span>'+(p0>0?'<span style="color:#2FBF71">prod <b>'+Math.round(p0)+'</b> W</span>':''))}
+  if(a2===b2){var w0=o.c[a2],p0=o.p?o.p[a2]:null;var pc=o.cm&&o.cm[a2]!=null?o.cm[a2]:null,pq=o.pm&&o.pm[a2]!=null?o.pm[a2]:null;
+   z.innerHTML='<span>'+quand(a2)+'</span>'+(w0==null?'<span class="lq">pas de mesure</span>':'<span style="color:#F0524F">conso <b>'+Math.round(w0)+'</b> W'+(pc!=null&&pc>w0+20?' · pic <b>'+Math.round(pc)+'</b> W':'')+'</span>'+(p0>0||pq>0?'<span style="color:#2FBF71">prod <b>'+Math.round(p0||0)+'</b> W'+(pq!=null&&pq>(p0||0)+20?' · pic <b>'+Math.round(pq)+'</b> W':'')+'</span>':''))}
   else{var r=bilan(a2,b2);z.innerHTML='<span>'+quand(a2)+' → '+quand(b2+1)+'</span><span style="color:#F0524F">conso <b>'+f1(r.c)+'</b> kWh</span>'+(r.p>0?'<span style="color:#2FBF71">prod <b>'+f1(r.p)+'</b> kWh</span>':'')+'<span>≈ <b>'+f2(r.e)+'</b> €</span>'}}}
 function idx(e){var r=G.getBoundingClientRect(),f=L.rot?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width,W=G.clientWidth,x0=40,w=W-x0-8;
  f=(f*W-x0)/w;var n=Math.max(1,L.o.cases||L.o.c.length);return Math.max(0,Math.min(L.o.c.length-1,Math.round(f*(n-1))))}
