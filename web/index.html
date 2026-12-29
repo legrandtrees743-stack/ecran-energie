@@ -405,7 +405,7 @@ body.endemo .page{padding-bottom:60px}
 .octel img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}.ocatt{position:absolute;top:50%;left:0;right:0;text-align:center;transform:translateY(-50%);color:#6E747D;font:500 17px Inter,sans-serif}
 .ocerr{display:block;font:500 13px Inter,sans-serif;color:#F5A142;text-transform:none;letter-spacing:0;margin-top:2px;white-space:normal;word-break:break-word}
 .fvauto{display:flex;align-items:center;gap:14px;font-size:18px;color:#F2F3F5;padding:2px 2px}.fvauto input{width:28px;height:28px;flex:none;accent-color:#F5D76E;margin:0}.fvauto small{display:block;font-size:13px;color:#9AA0AA;margin-top:2px}
-</style></head><body><div id="mchg" data-boot="1" style="position:fixed;top:0;right:0;bottom:0;left:0;z-index:70;background:#000000;display:flex;flex-direction:column;align-items:center;justify-content:center"><svg viewBox="-2 -2 28 28" style="width:150px;height:150px;overflow:visible" aria-hidden="true"><path d="M12 3 L22 11.5 L19 11.5 L19 21 L5 21 L5 11.5 L2 11.5 Z" fill="none" stroke="#23262D" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+</style></head><body><style>@keyframes mtrb{from{stroke-dashoffset:0}to{stroke-dashoffset:-100}}</style><div id="mchg" data-boot="1" style="position:fixed;top:0;right:0;bottom:0;left:0;z-index:70;background:#000000;display:flex;flex-direction:column;align-items:center;justify-content:center"><svg viewBox="-2 -2 28 28" style="width:150px;height:150px;overflow:visible" aria-hidden="true"><path d="M12 3 L22 11.5 L19 11.5 L19 21 L5 21 L5 11.5 L2 11.5 Z" fill="none" stroke="#23262D" stroke-width="1.6" stroke-linejoin="round"/><path pathLength="100" d="M12 3 L22 11.5 L19 11.5 L19 21 L5 21 L5 11.5 L2 11.5 Z" fill="none" stroke="#2FBF71" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="stroke-dasharray:34 66;animation:mtrb 1.8s linear infinite"/></svg><div style="font:600 30px Inter,sans-serif;margin-top:26px;height:36px"></div><div style="font:18px Inter,sans-serif;color:#8A90A0;margin-top:6px">chargement…</div></div>
 
 <div id="install"></div>
 <div class="badgedemo" id="badgeDemo">MODE DÉMO</div>
@@ -1050,6 +1050,7 @@ function chargementMaison(){badgeMaison();var a=maisonAct(),o=document.getElemen
   var perdu=perduDepuis>0&&Date.now()-perduDepuis>4000;if(perdu)apresPerte=true;   // retrouvee : on ne re-attend pas la meteo
   if(o&&o.dataset.sortie)return;
   if(!s||!(a&&s.chargement||moi||perdu)){if(o){if(o.dataset.boot&&(!s||s.phase!=='ecran')){o.remove();return}
+    if(o.dataset.boot)dessinerChargement(o,a,s,false);   // demarrage : la maison grise laisse place a l'ecran de chargement
     // valeurs a jour pendant 2 s de suite avant d'enlever l'ecran de chargement (pour etre sur que tout s'affiche)
     if(!s.frais&&!demo&&(a||Date.now()-debutPage<45000)){mPretDepuis=0;return}
     // la meteo (celle de la maison affichee) fait partie de ce qui doit etre charge
@@ -1064,6 +1065,9 @@ function chargementMaison(){badgeMaison();var a=maisonAct(),o=document.getElemen
     mPretDepuis=0;apresPerte=false;sortieChargement(o)}return}
   mPretDepuis=0;
   if(!o){o=document.createElement('div');o.id='mchg';document.body.appendChild(o);mChargeT=Date.now()}
+  dessinerChargement(o,a,s,perdu)}
+// l'ecran de chargement (signature de l'appli) : maison tracee en vert, nom de la maison, ce qu'on attend
+function dessinerChargement(o,a,s,perdu){
   var hm='<svg class="mmai" viewBox="-2 -2 28 28" aria-hidden="true"><path d="M12 3 L22 11.5 L19 11.5 L19 21 L5 21 L5 11.5 L2 11.5 Z" fill="none" stroke="#23262D" stroke-width="1.6" stroke-linejoin="round"/><path class="mtrace" style="stroke-dasharray:0 999" d="M12 3 L22 11.5 L19 11.5 L19 21 L5 21 L5 11.5 L2 11.5 Z" fill="none" stroke="#2FBF71" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="mcn">'+esc(a?s.maison||'':nomChezMoi())+'</div><div class="mcs">'+(perdu?(/internet/i.test(s.diag||'')?'pas de connexion Internet…':'recherche de la tablette…'):s.lent?'la tablette ne répond pas pour le moment…':'récupération des valeurs…')+'</div>'
     +(a?'<button class="btn2" style="margin-top:28px;width:auto;padding:0 26px" onclick="choisirMaison(\'\')">Revenir à '+esc(nomChezMoi())+'</button>':'');
   if(o.dataset.h!==hm){o.dataset.h=hm;o.innerHTML=hm;o.removeAttribute('data-boot')}
