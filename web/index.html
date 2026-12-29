@@ -1046,6 +1046,7 @@ function pageReglages(s){var sec=s.role==='s';if(!sec)jumInternet();var h='<div 
      +'<label class="chp" style="font-size:15px">TVA (pour le détail HT de la facture)<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-tva" inputmode="decimal" value="'+decimal(s.tva!=null?s.tva:20)+'"><span class="aide" style="white-space:nowrap">%</span></span></label>'
      +'<label class="chp" style="font-size:15px">Puissance de l\'abonnement (haut du trait rouge)<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-kva" inputmode="decimal" value="'+decimal(s.kva>0?s.kva:9)+'"><span class="aide" style="white-space:nowrap">kVA</span></span></label>'
      +'<label class="chp" style="font-size:15px">Écart Linky / tablette (VA du Linky ÷ W de la tablette, au même moment)<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-cva" inputmode="decimal" value="'+decimal(coefVa())+'"><span class="aide" style="white-space:nowrap">× (1,02 par défaut)</span></span></label>'
+     +((s.prod!=null&&s.prod>=0)||s.prodMaxW>0?'<label class="chp" style="font-size:15px">Production maximale des panneaux (haut de la jauge verte)<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-pmax" inputmode="numeric" value="'+Math.round(s.prodMaxW>=100?s.prodMaxW:4000)+'"><span class="aide" style="white-space:nowrap">W</span></span></label>':'')
      +'<div class="aide">Écrite sur la facture ou le contrat (3, 6, 9, 12 kVA…). Au-delà, le Linky coupe : il compte en VA, un peu plus que les watts affichés.</div>'
      +'<label class="chp" style="font-size:15px">Abonnement par jour<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-ab" inputmode="decimal" value="'+(s.aboJour>0?decimal(s.aboJour):'')+'"><span class="aide" style="white-space:nowrap">€/jour</span></span></label>'
      +(s.prod>=0||s.batOn||s.aboStockJour>0?'<label class="chp" style="font-size:15px">Abonnement stockage virtuel par jour<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-abs" inputmode="decimal" value="'+(s.aboStockJour>0?decimal(s.aboStockJour):'')+'"><span class="aide" style="white-space:nowrap">€/jour</span></span></label>':'')
@@ -1089,6 +1090,7 @@ function enregistrerPrix(){var a=document.getElementById('r-hp'),b=document.getE
   var r={prixHp:p1,prixHc:p2,aboJour:fx,taxeKwh:tv,tva:tva};if(as)r.aboStockJour=fs;
   var kv=document.getElementById('r-kva'),kvv=kv&&kv.value.trim()?nombre(kv.value):0;if(kvv>=1&&kvv<=36)r.kva=kvv;
   var cv=document.getElementById('r-cva'),cvv=cv&&cv.value.trim()?nombre(cv.value):1.02;if(!(cvv>=1&&cvv<=1.5)){e.textContent='Indiquez l\'écart Linky / tablette entre 1 et 1,5, par exemple 1,02.';return}ecrireLS('ecartVa',cvv);
+  var pm=document.getElementById('r-pmax');if(pm&&pm.value.trim()){var pmv=nombre(pm.value);if(!(pmv>=100&&pmv<=36000)){e.textContent='Indiquez la production maximale en watts, par exemple 4000.';return}r.prodMaxW=Math.round(pmv)}
   M().reglages(JSON.stringify(r));e.style.color='#7DD3A8';e.textContent='Prix enregistrés.'}
 
 // ======================= BATTERIE =======================
@@ -2412,7 +2414,7 @@ function maj(){var f=document.querySelector('.fond.ongl'),w=document.querySelect
   if(first)w.insertBefore(e,w.firstChild);else w.appendChild(e);void e.offsetHeight;e.firstChild.style.transition='';return e}
  // trait rouge en VA (ce que le Linky compare a l'abonnement pour couper), en watts si le module ne donne pas l'intensite
  var maxVa=(s.kva>=1?s.kva:9)*1000,lk=vaJuste(s.va,net);
- var fc=net!=null&&net>70?Math.min(1,lk/maxVa):0,fp=pan>70?Math.min(1,pan/MAXP):0;
+ var fc=net!=null&&net>70?Math.min(1,lk/maxVa):0,fp=pan>70?Math.min(1,pan/(s.prodMaxW>=100?s.prodMaxW:MAXP)):0;
  var bc=barre('c',true);if(dern.c!==fc){bc.firstChild.style.transform='scaleY('+fc.toFixed(3)+')';dern.c=fc}
  if(s.prod!=null&&s.prod>=0){var bp=barre('p',false);if(dern.p!==fp){bp.firstChild.style.transform='scaleY('+fp.toFixed(3)+')';dern.p=fp}}}
 // ecran a l'horizontale (Yoga) : les barres se collent aux bilans, et le chiffre ne les touche jamais
