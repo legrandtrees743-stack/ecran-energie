@@ -1,7 +1,7 @@
 {
- "web": 118,
- "apk": 101,
- "nom": "3.01",
+ "web": 119,
+ "apk": 102,
+ "nom": "3.02",
  "apkFichier": "ecran-energie.apk",
  "fichiers": [
   "index.html",
@@ -14,16 +14,15 @@
   "oxanium700.woff2"
  ],
  "nouveautes": [
-  "Touchez la batterie : graphique de son remplissage (jour, mois, année)",
-  "Préparation des mises en garde (abonnement, coupure de courant), pas encore activées",
-  "Réglages : données reçues du module (diagnostic)",
-  "Réglages : puissance de l'abonnement (kVA), le haut du trait rouge",
-  "Trait rouge en VA, comme le Linky : il est en haut quand le Linky est à la limite",
-  "Graphique agrandi : la « Répartition » tient dans l'écran, comme les autres bilans",
-  "Page Courbe : en bas, le consommé du mois en barres (EDF, batterie, production)"
+  "Téléphone : réglez la tablette principale à distance (prix, abonnement, batterie, heures creuses, capteur, mise à jour)",
+  "Touchez la batterie : activité par mois (remplie / reprise) sous le graphique de remplissage",
+  "Alertes de l'abonnement activées : VA estimés = watts × écart Linky (1,02 par défaut)",
+  "Réglages : production maximale des panneaux (haut de la jauge verte)",
+  "Réglages : page Batterie virtuelle (le bouton menait aux valeurs à afficher)",
+  "Consommé du mois au dixième de pourcent, même une petite part reste visible"
  ],
  "hachages": {
-  "index.html": "d5fc5f7c20f93164534f450a2a00c8eb9ce81d557d9f241c6d0a0ba94ba72156",
+  "index.html": "18c1ef57a67614fb39c3d31d97e5195e1a4130cdeab0089354b7c8b6fc70c91e",
   "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
   "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
   "inter700.woff2": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
@@ -32,5 +31,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEYCIQDacoWBaxmLxF/KwR0UuO3efr8x1rnNcbV9SCtRLqUsAQIhAPSnOT9L8GlXsq3/xrdWravxCSo1KIdOlschVN75RLQy"
+ "signature": "MEUCIQDbU6btHNQNHPfveQOm9xZyiqSAUURV99iC80sYxZhKjgIgTXQaGd53Mr0bcnEj7EV7csSwMSlnnHBBi5Tub0R/EoU="
 }
