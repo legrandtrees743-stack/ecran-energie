@@ -1045,6 +1045,7 @@ function pageReglages(s){var sec=s.role==='s';if(!sec)jumInternet();var h='<div 
      +'<label class="chp" style="font-size:15px">Taxes par kWh pris à EDF (accise)<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-tx" inputmode="decimal" value="'+decimal(s.taxeKwh!=null?s.taxeKwh:0.0367)+'"><span class="aide" style="white-space:nowrap">€/kWh</span></span></label>'
      +'<label class="chp" style="font-size:15px">TVA (pour le détail HT de la facture)<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-tva" inputmode="decimal" value="'+decimal(s.tva!=null?s.tva:20)+'"><span class="aide" style="white-space:nowrap">%</span></span></label>'
      +'<label class="chp" style="font-size:15px">Puissance de l\'abonnement (haut du trait rouge)<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-kva" inputmode="decimal" value="'+decimal(s.kva>0?s.kva:9)+'"><span class="aide" style="white-space:nowrap">kVA</span></span></label>'
+     +'<label class="chp" style="font-size:15px">Écart Linky / tablette (VA du Linky ÷ W de la tablette, au même moment)<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-cva" inputmode="decimal" value="'+decimal(coefVa())+'"><span class="aide" style="white-space:nowrap">× (1,05 par défaut)</span></span></label>'
      +'<div class="aide">Écrite sur la facture ou le contrat (3, 6, 9, 12 kVA…). Au-delà, le Linky coupe : il compte en VA, un peu plus que les watts affichés.</div>'
      +'<label class="chp" style="font-size:15px">Abonnement par jour<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-ab" inputmode="decimal" value="'+(s.aboJour>0?decimal(s.aboJour):'')+'"><span class="aide" style="white-space:nowrap">€/jour</span></span></label>'
      +(s.prod>=0||s.batOn||s.aboStockJour>0?'<label class="chp" style="font-size:15px">Abonnement stockage virtuel par jour<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:54px" id="r-abs" inputmode="decimal" value="'+(s.aboStockJour>0?decimal(s.aboStockJour):'')+'"><span class="aide" style="white-space:nowrap">€/jour</span></span></label>':'')
@@ -1087,6 +1088,7 @@ function enregistrerPrix(){var a=document.getElementById('r-hp'),b=document.getE
   var tvi=document.getElementById('r-tva'),tva=tvi&&tvi.value.trim()?nombre(tvi.value):20;if(!(tva>=0&&tva<=30)){e.textContent='Indiquez la TVA en %, par exemple 20.';return}
   var r={prixHp:p1,prixHc:p2,aboJour:fx,taxeKwh:tv,tva:tva};if(as)r.aboStockJour=fs;
   var kv=document.getElementById('r-kva'),kvv=kv&&kv.value.trim()?nombre(kv.value):0;if(kvv>=1&&kvv<=36)r.kva=kvv;
+  var cv=document.getElementById('r-cva'),cvv=cv&&cv.value.trim()?nombre(cv.value):1.05;if(!(cvv>=1&&cvv<=1.5)){e.textContent='Indiquez l\'écart Linky / tablette entre 1 et 1,5, par exemple 1,05.';return}ecrireLS('coefVa',cvv);
   M().reglages(JSON.stringify(r));e.style.color='#7DD3A8';e.textContent='Prix enregistrés.'}
 
 // ======================= BATTERIE =======================
@@ -1125,7 +1127,7 @@ function alerteAbo(s){var el=document.getElementById('alerteAbo');if(!el)return;
  if(A.n>=1&&A.b80&&now-A.b80>=30000)A.n=0;
  if(A.n>av)try{R.sonnette()}catch(e){}
  if(!A.n){if(el.style.display!=='none')el.style.display='none';return}
- var enVa=s.va>0&&Math.abs(vj-net)>0.5,val=f0.format(Math.round(vj));
+ var enVa=Math.abs(vj-net)>0.5,val=f0.format(Math.round(vj));
  var txt=enVa?val+' VA sur '+f0.format(max):val+' W pour un abonnement de '+(kv%1?f1:f0).format(kv)+' kVA';
  var h=A.n===2?ICO_ECLAIR+'<div><div class="alt">Le Linky risque de couper</div><div class="als">'+txt+'. Éteignez un appareil maintenant : four, plaques, chauffe-eau, radiateur…</div></div>'
   :ICO_ATT+'<div><div class="alt">Bientôt la limite de l\'abonnement</div><div class="als">'+txt+'. Évitez d\'allumer un autre gros appareil.</div></div>';
@@ -1135,7 +1137,7 @@ function coupureMaj(s){var el=document.getElementById('coupv');if(!el)return;var
  if(el.style.display==='flex')return;
  var d=new Date(c.debut),f=new Date(c.fin),hm=function(x){return x.getHours()+' h '+('0'+x.getMinutes()).slice(-2)},jr=function(x){return x.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})};
  var auj=new Date().toDateString(),titre=d.toDateString()===f.toDateString()?'Courant coupé '+(f.toDateString()===auj?'':jr(d)+' ')+'à '+hm(d)+', revenu à '+hm(f):'Courant coupé '+jr(d)+' à '+hm(d)+', revenu '+jr(f)+' à '+hm(f);
- var kv=s.kva>=1?s.kva:9,w=c.w>0?c.w:0,v=w>70?vaJuste(c.va,w):w,enVa=c.va>0&&Math.abs(v-w)>0.5,sous='';
+ var kv=s.kva>=1?s.kva:9,w=c.w>0?c.w:0,v=w>70?vaJuste(c.va,w):w,enVa=Math.abs(v-w)>0.5,sous='';
  if(v>0)sous='Juste avant : '+f0.format(Math.round(v))+(enVa?' VA':' W')+'. '+(v>=kv*1000*0.9?'Dépassement de l\'abonnement probable.':'La consommation était normale : sans doute une coupure du réseau.');
  el.innerHTML='<div class="coupc">'+ICO_PRISE+'<div class="ct">'+titre+'</div>'+(sous?'<div class="cs">'+sous+'</div>':'')+'<div class="cf">Touchez pour fermer</div></div>';
  el.style.display='flex';try{R.sonnette()}catch(e){}}
@@ -1179,7 +1181,9 @@ var f0=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0});
 var voirDonnees=false;
 // VA du module : toujours un peu au-dessus des watts (entre 1 et 1,6 fois pour une maison). Une intensite lue avec la mauvaise echelle
 // (x10, x100, x1000...) donnait une jauge pleine : on remet la valeur a la bonne echelle, sinon on garde les watts.
-function vaJuste(va,net){if(!(va>0)||!(net>70))return net;for(var k=0;k<9;k++){var e=[0,1,2,3,4,-1,-2,-3,-4][k],x=va/Math.pow(10,e);if(x>=net*0.98&&x<=net*1.6)return Math.max(net,x)}return net}
+function coefVa(){var c=+lireLS('coefVa',1.05);return c>=1&&c<=1.5?c:1.05}
+/* VA vus par le Linky = watts x coefficient (VA du Linky / W de la tablette, mesures au meme moment). L'intensite du module n'est pas fiable. */
+function vaJuste(va,net){if(!(net>70))return net;return net*coefVa()}
 function fmt0(x){return f0.format(x)}
 function fan(x){return x<100?f1:f0}
 function kwh(x,f,eur){var u=affActuel().unite;
@@ -1328,7 +1332,7 @@ function majEcran(s){
   var tn=document.getElementById('tn');if(tn){if(s.tension>0)tw(tn,s.tension,function(x){return 'tension '+f1.format(x)},' V');else{tn.textContent='- V';tn.dataset.tv=''}}
   // ce que voit le Linky (VA) face a l'abonnement : pour comparer avec l'affichage du Linky (verification du trait rouge)
   var tva=document.getElementById('tva');if(tva){var rs=s.reseau!=null?s.reseau:-1,vj=rs>70?vaJuste(s.va,rs):0,kv=s.kva>=1?s.kva:9;
-   tva.textContent=rs>70?'Linky ≈ '+f0.format(Math.round(vj))+' VA · abonnement '+(kv%1?f1:f0).format(kv)+' kVA'+(s.va>0&&Math.abs(s.va-vj)>1?' · lu '+f0.format(Math.round(s.va)):(s.va>0?'':' · sans intensité')):''}
+   tva.textContent=rs>70?'Linky ≈ '+f0.format(Math.round(vj))+' VA (W × '+decimal(coefVa())+') · abonnement '+(kv%1?f1:f0).format(kv)+' kVA':''}
   var otc=document.getElementById('otc'),ohc=document.getElementById('ohc');
   if(otc){otc.innerHTML=s.temp!=null?f1.format(s.temp)+'<small>°C</small>':'-';ohc.innerHTML=s.hum!=null?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5C9 7 5.5 10.5 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10.5 15 7 12 2.5z" fill="#5AB4FF"/></svg>'+f0.format(s.hum)+'<small>%</small>':''}
   var tt=document.getElementById('tt'),hh=document.getElementById('hh'),thOn=(affActuel().th!==false||ongletsOn)&&s.capteurOn&&!otc;
