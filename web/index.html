@@ -740,6 +740,7 @@ var P={
    +'<div class="err" id="e"></div><div class="bas"><div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center"><span class="aide" style="font-size:16px">Bilans en</span><div class="seg">'+U('kwh','kWh','unite')+U('eur','€','unite')+U('deux','kWh / €','unite')+'</div>'
    +'<span class="aide" style="font-size:16px">Sens</span><div class="seg">'+U('auto','Auto','sens')+U('h','Horizontal','sens')+U('v','Vertical','sens')+'</div></div>'
    +(modeReglage?'<div style="display:flex;gap:12px"><button class="btn2" onclick="ouvrirReglages()">Annuler</button><button class="btn" onclick="valAffichage()">Enregistrer</button></div>':'<button class="btn" onclick="valAffichage()">Terminer</button>')+'</div>'},
+ batterie:function(){return titre('Batterie virtuelle','Ce qu\'elle contient et ses prix, comme sur la facture.')+'<div style="max-width:760px">'+carteBatterie(batTemp||{})+'</div><div class="err" id="e"></div>'+bas('ouvrirReglages()','valBatterie()','Enregistrer')},
  secondaire:function(){var c=saisies.code,h='',k='';for(var i=0;i<6;i++)h+='<div'+(i===c.length?' class="ici"':'')+'>'+esc(c.charAt(i))+'</div>';
    [1,2,3,4,5,6,7,8,9,'',0,'x'].forEach(function(t){k+=t===''?'<span></span>':'<button onclick="touche(\''+t+'\')" style="height:76px;border-radius:20px;border:0;background:#1A1E24;color:#F2F3F5;font-size:30px;font-weight:600">'+(t==='x'?'⌫':t)+'</button>'});
    return barre(1,2)+titre('Relier à la tablette principale','')
@@ -872,6 +873,24 @@ function validerCamera(){var g=function(i){return document.getElementById(i).val
   var id;if(!demo&&R.ajouterCamera)id=R.ajouterCamera(n,ip,u,pw);else{var l=camerasExt();id='x'+Date.now();l.push({id:id,nom:n,ip:ip});ecrireLS('camerasExt',l)}
   fermer('camajout');camAffMaj(function(a){(a.cams=a.cams||[]).push(id)});if(ongletsOn&&ongletActif==='ca'&&!camOpts){camsPrech=false;pageCameras()}}
 function appliquerCameras(){try{var a=affActuel();if(!demo&&R.surveillerCameras)R.surveillerCameras(JSON.stringify(a.camMouv?(a.cams||[]):[]))}catch(e){}}
+function carteBatterie(b){var carteBat='';carteBat='<div class="carte"><div class="groupe">Batterie virtuelle</div><button class="inter'+(b.batOn?' on':'')+'" onclick="lireBat();batTemp.batOn=!batTemp.batOn;redessiner()"><span>J\'ai une batterie virtuelle<small>avec les panneaux</small></span><span class="sw"></span></button>';
+     if(b.batOn)carteBat+='<div style="display:flex;flex-direction:column;gap:12px;margin-top:12px">'
+       +'<label class="chp" style="font-size:15px">Remplie aujourd\'hui<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:52px;font-size:20px" id="f-bat" inputmode="decimal" value="'+esc(b.bat)+'"><span class="aide" style="font-size:17px">kWh</span></span></label>'
+       +'<label class="chp" style="font-size:15px;color:#F7A3A1">Prix batterie heures pleines TTC<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:52px;font-size:20px" id="f-bhp" inputmode="decimal" value="'+esc(b.batPrixHp)+'"><span class="aide" style="font-size:15px;white-space:nowrap">€/kWh</span></span></label>'
+       +'<label class="chp" style="font-size:15px;color:#7DD3A8">Prix batterie heures creuses TTC<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:52px;font-size:20px" id="f-bhc" inputmode="decimal" value="'+esc(b.batPrixHc)+'"><span class="aide" style="font-size:15px;white-space:nowrap">€/kWh</span></span></label>'
+       +'<label class="chp" style="font-size:15px">Consommation moyenne par mois<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:52px;font-size:20px" id="f-bcm" inputmode="decimal" value="'+esc(b.consoMois||'250')+'"><span class="aide" style="font-size:15px;white-space:nowrap">kWh</span></span></label>'
+       +'<label class="chp" style="font-size:15px">Abonnement stockage virtuel TTC<span style="display:flex;align-items:center;gap:8px"><input class="champ" style="height:52px;font-size:20px" id="f-babo" inputmode="decimal" value="'+esc(b.aboStockJour||'')+'"><span class="aide" style="font-size:15px;white-space:nowrap">€/jour</span></span></label></div>';
+     else carteBat+='<div class="aide" style="padding:12px 0 4px">Le logo batterie n\'apparaît à l\'écran que si la batterie virtuelle est activée.</div>';
+     carteBat+='</div>';return carteBat}
+function valBatterie(){lireBat();var b=batTemp;if(!b)return;var rg={batOn:!!b.batOn},v=function(x,d){return String(x==null?'':x).trim()?nombre(x):d};
+  if(b.batOn){var b1=v(b.batPrixHp,-1),b2=v(b.batPrixHc,-1),cm=v(b.consoMois,250),ab=v(b.aboStockJour,0);
+    if(!(b1>=0&&b1<5)||!(b2>=0&&b2<5))return erreurChamp('Indiquez les prix de sortie de la batterie, par exemple 0,0811.');
+    if(!(cm>=10&&cm<100000))return erreurChamp('Indiquez votre consommation moyenne par mois en kWh, par exemple 250.');
+    if(!(ab>=0&&ab<50))return erreurChamp('Indiquez l\'abonnement stockage en euros par jour, par exemple 0,13.');
+    rg.batPrixHp=b1;rg.batPrixHc=b2;rg.consoMois=cm;rg.aboStockJour=ab;
+    /* le niveau n'est renvoye que s'il a ete change, pour ne pas effacer les decimales comptees */
+    if(String(b.bat)!==String(b.batInit)||!b.etaitOn){var n=v(b.bat,0);if(n<0)return erreurChamp('Indiquez le niveau actuel de la batterie en kWh (0 si vous ne savez pas).');rg.bat=n}}
+  M().reglages(JSON.stringify(rg));modeReglage=false;ouvrirReglages()}
 function valAffichage(){
   if(demo)affDemo=affTemp;else{aff=affTemp;ecrireLS('affichage',aff)}
   appliquerCameras();
@@ -913,7 +932,8 @@ function suivre(){
 }
 function decimal(x){return x==null||x===''?'':String(Math.round(x*10000)/10000).replace('.',',')}
 var _aller=aller;aller=function(n,s){
-  if(n==='affichage'){affTemp=JSON.parse(JSON.stringify(affActuel()));var e=etat();
+  if(n==='affichage')affTemp=JSON.parse(JSON.stringify(affActuel()));
+  if(n==='affichage'||n==='batterie'){var e=etat();
     batTemp={etaitOn:!!e.batOn,batOn:!!e.batOn,bat:e.batOn?decimal(Math.round((e.bat||0)*10)/10):'',batPrixHp:decimal(e.batPrixHp||''),batPrixHc:decimal(e.batPrixHc||''),aboStockJour:e.aboStockJour>0?decimal(e.aboStockJour):'',consoMois:decimal(e.consoMois||250)};batTemp.batInit=batTemp.bat}
   _aller(n,s)};
 
@@ -1056,7 +1076,7 @@ function pageReglages(s){var sec=s.role==='s';if(!sec)jumInternet();var h='<div 
     h+='<div class="carte" style="display:flex;flex-direction:column;gap:14px"><div class="groupe">Batterie virtuelle</div>'
      +'<div style="font-size:19px">'+(s.batOn?'Activée · '+f0.format(s.bat||0)+' kWh':'Désactivée')+'</div>'
      +(s.batOn?'<div class="aide">Prix batterie : '+decimal(s.batPrixHp)+' € (HP) · '+decimal(s.batPrixHc)+' € (HC)</div>':'<div class="aide">Pour l\'activer, indiquez ce qu\'elle contient et son prix.</div>')
-     +'<button class="btn2" style="height:54px" onclick="reglagesPage(\'affichage\')">Modifier la batterie</button></div>';
+     +'<button class="btn2" style="height:54px" onclick="reglagesPage(\'batterie\')">Modifier la batterie</button></div>';
   }
   if(!sec)h+='<div class="carte" style="display:flex;flex-direction:column;gap:14px"><div class="groupe">Température / humidité</div>'
      +(s.capteurOn?'<div style="font-size:19px">'+esc(s.capteurNom||'Capteur')+'</div><div class="aide">'+(s.temp!=null?f1.format(s.temp)+' °C':'— °C')+' · '+(s.hum!=null?f0.format(s.hum)+' %':'— %')+'</div><button class="btn2" style="height:54px" onclick="M().retirerCapteur();redessiner()">Retirer le capteur</button>'
