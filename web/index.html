@@ -746,7 +746,7 @@ var P={
    +'<div class="carte"><div class="groupe">Bilans</div>'+(avecHc?L('hp','Colonne heures pleines','')+L('hc','Colonne heures creuses',''):L('hp','Bilan de consommation','une seule colonne'))+L('jour','Jour','')+L('mois','Mois','')+L('annee','Année','')+'</div>'
    +(sec?'':carteBat)+carteCam+'</div>'
    +'<div class="err" id="e"></div><div class="bas"><div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center"><span class="aide" style="font-size:16px">Bilans en</span><div class="seg">'+U('kwh','kWh','unite')+U('eur','€','unite')+U('deux','kWh / €','unite')+'</div>'
-   +'<span class="aide" style="font-size:16px">Sens</span><div class="seg">'+U('auto','Auto','sens')+U('h','Horizontal','sens')+U('v','Vertical','sens')+'</div></div>'
+   +'<span class="aide" style="font-size:16px">Sens</span><div class="seg" style="display:grid;grid-template-columns:1fr 1fr;border-radius:22px">'+U('auto','Auto','sens')+U('h','Horizontal','sens')+U('v','Vertical','sens')+U('vi','Vertical inversé','sens')+'</div></div>'
    +(modeReglage?'<div style="display:flex;gap:12px"><button class="btn2" onclick="ouvrirReglages()">Annuler</button><button class="btn" onclick="valAffichage()">Enregistrer</button></div>':'<button class="btn" onclick="valAffichage()">Terminer</button>')+'</div>'},
  batterie:function(){return titre('Batterie virtuelle','Ce qu\'elle contient et ses prix, comme sur la facture.')+'<div style="max-width:760px">'+carteBatterie(batTemp||{})+'</div><div class="err" id="e"></div>'+bas('ouvrirReglages()','valBatterie()','Enregistrer')},
  secondaire:function(){var c=saisies.code,h='',k='';for(var i=0;i<6;i++)h+='<div'+(i===c.length?' class="ici"':'')+'>'+esc(c.charAt(i))+'</div>';
