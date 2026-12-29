@@ -1109,7 +1109,7 @@ function cacherAlerteBat(){var d=document.getElementById('batal');if(!d)return;d
 setInterval(majBatterie,20000);setTimeout(majBatterie,1500);
 // ---- mises en garde : abonnement presque atteint (orange 85 %, rouge 95 %) et coupure de courant
 // DESACTIVEES tant que Yael ne demande pas de les reactiver (jauge VA pas encore reglee)
-var MISES_EN_GARDE=false;
+var MISES_EN_GARDE=true;
 var ICO_ATT='<svg class="ali" viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#EF9F27" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18v.5"/></svg>';
 var ICO_ECLAIR='<svg class="ali" viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="#F09595" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>';
 var ICO_PRISE='<svg viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="#B3B3B3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:10px"><path d="M7 7h10v4a5 5 0 0 1-10 0V7zM9 3v4M15 3v4M12 16v5"/><path d="M3 3l18 18"/></svg>';
@@ -1472,8 +1472,9 @@ var MOISC=['janv','févr','mars','avr','mai','juin','juil','août','sept','oct',
 function repMois(x){var c=fvCalc(x);return {edf:c.rep.edf,bat:c.bat?c.rep.bat:null,prod:c.prod?c.rep.prod:null,x:x}}
 function repBarres(r,grand){   /* la barre grise = 100 % du consommé du mois ; chaque barre = sa part */var l=[['EDF',r.edf,'#F0524F']];if(r.bat!=null)l.push(['Batterie',r.bat,'#6FB7F0']);if(r.prod!=null)l.push(['Production',r.prod,'#2FBF71']);
   var max=0,tot=0;l.forEach(function(a){max=Math.max(max,a[1]);tot+=a[1]});
-  return '<div class="rbar'+(grand?' rgrand':'')+'">'+l.map(function(a){var p=tot>0?Math.round(a[1]/tot*100):0;
-    return '<div class="rbl"><span class="rbn">'+a[0]+'</span><span class="rbb"><i style="width:'+(tot>0?Math.max(a[1]>0?1.5:0,a[1]/tot*100):0).toFixed(1)+'%;background:'+a[2]+'"></i></span><span class="rbv" style="color:'+a[2]+'">'+f1.format(a[1])+' <small>kWh · '+p+' %</small></span></div>'}).join('')+'</div>'}
+  return '<div class="rbar'+(grand?' rgrand':'')+'">'+l.map(function(a){var p=tot>0?a[1]/tot*100:0;
+    /* au dixieme pres ; une part non nulle reste visible (au moins un rond de la hauteur de la barre) */
+    return '<div class="rbl"><span class="rbn">'+a[0]+'</span><span class="rbb"><i style="width:'+(tot>0?a[1]/tot*100:0).toFixed(1)+'%;min-width:'+(a[1]>0?'var(--e,22px)':'0')+';background:'+a[2]+'"></i></span><span class="rbv" style="color:'+a[2]+'">'+f1.format(a[1])+' <small>kWh · '+f1.format(p)+' %</small></span></div>'}).join('')+'</div>'}
 function nomMoisFact(x){var d=fvDate(x.debut);return d?MOISL[d.getMonth()]+' '+d.getFullYear():(x.mois||'')}
 function pageCourbe(){var e=document.getElementById('pg-co');if(!e)return;var c=courbesData||{},h='';
   function bloc(t,o,lb,auto){return '<div class="obloc"><div class="ogt"><span>'+t+'</span><span><b style="color:#F0524F">— conso</b>  <b style="color:#2FBF71">— production</b></span></div>'+(o&&o.c&&o.c.length?svgCourbe(o,hc,lb,auto):'<div class="ovide">Pas encore de données : la courbe se remplit au fil du temps.</div>')+'</div>'}
