@@ -900,7 +900,7 @@ var P={
    +'<button class="inter'+(brOk?' on':'')+'" style="max-width:760px;width:100%;margin:0 auto;text-align:left" onclick="brOk=!brOk;redessiner()"><span style="font-size:17px">Je reconnais avoir effectué le test ci-dessus et avoir constaté le bon fonctionnement du matériel.</span><span class="sw"></span></button>'
    +'<div id="brErr" aria-live="polite" style="text-align:center;color:#F0524F;font-size:15px;min-height:18px"></div>'
    +'<div class="bas" style="justify-content:center"><button class="btn"'+(brOk?'':' style="opacity:.55"')+' onclick="if(!brOk){document.getElementById(\'brErr\').textContent=\'Cochez la case ci-dessus après avoir fait le test.\';return}aller(\'affichage\')">C’est bon, continuer</button></div>'},
- erreur:function(s){if(s.erreurPage==='code')return '<div class="centrep"><div class="grosrond" style="background:#3A1716">'+SVG.alerte+'</div><h1>Tablette principale introuvable</h1><div class="sous" style="margin:0;max-width:760px">'+esc(s.erreur)+'</div><div class="bas" style="margin:0;justify-content:center"><button class="btn" onclick="aller(\'secondaire\')">Corriger le code</button></div></div>';
+ erreur:function(s){if(s.erreurPage==='code')return '<div class="centrep"><div class="grosrond" style="background:#3A1716">'+SVG.alerte+'</div><h1>'+(/^Code refusé/.test(s.erreur||'')?'Code refusé':/bloque/.test(s.erreur||'')?'Jumelage par Internet bloqué':'Tablette principale introuvable')+'</h1><div class="sous" style="margin:0;max-width:760px">'+esc(s.erreur)+'</div><div class="bas" style="margin:0;justify-content:center"><button class="btn" onclick="corrigerCode()">Corriger le code</button></div></div>';
    var cles=s.erreurPage!=='recherche',lst=cles?['Copiez les deux codes en entier, sans espace.','Vérifiez que le compte Smart Life est bien lié au projet Tuya.','Vérifiez que l\'essai du service IoT Core du projet n\'a pas expiré.']
      :['Vérifiez que le module est allumé.','Vérifiez que la tablette et le module sont sur le même Wi-Fi.','Rapprochez la tablette de la box si le signal est faible.'];
    var h='';lst.forEach(function(t,i){h+='<div style="display:flex;gap:14px;align-items:flex-start;font-size:19px;line-height:1.4;color:#D3D6DB;text-align:left"><span style="width:32px;height:32px;border-radius:50%;background:#3A1716;color:#F7A3A1;font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;flex:none">'+(i+1)+'</span><span>'+t+'</span></div>'});
@@ -981,6 +981,8 @@ function carteFacturation(){var j=+saisies.jourFact||1,m=+saisies.moisFact||1,oj
 function aller(nom,s){var pgNeuve=nom!==pageActuelle;pageActuelle=nom;arreterPluie();if(nom!=='wifi')clearInterval(wifiBoucle);else setTimeout(wifiDebut,50);if(nom==='accueil')setTimeout(lancerPluie,30);if(nom==='relie')setTimeout(function(){if(pageActuelle==='relie')aller('affichage')},3000);var html=P[nom](s||etat());install.innerHTML='<div class="page'+(pgNeuve?' entree':'')+'" id="pg0">'+html+'</div>';install.scrollTop=0;
   var p=document.getElementById('pg0');requestAnimationFrame(function(){requestAnimationFrame(function(){p.classList.add('visible')})})}
 function redessiner(){var y=install.scrollTop;install.innerHTML='<div class="page visible">'+P[pageActuelle](etat())+'</div>';install.scrollTop=y}
+// erreur de jumelage : on remet la tablette en saisie, sinon la page d'erreur revenait en boucle
+function corrigerCode(){try{R.saisie()}catch(x){}aller('secondaire')}
 function erreurChamp(t){var e=document.getElementById('e');if(e)e.textContent=t}
 
 var voirSecret=false;
