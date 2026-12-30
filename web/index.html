@@ -2577,7 +2577,8 @@ function signalementLu(){if(sigCourant&&sigCourant.indexOf('parc:')===0){var vus
 setInterval(verifierSignalements,20000);setTimeout(verifierSignalements,5000);
 function fermer(id){document.getElementById(id).style.display='none'}
 function ouvrirReinit(){var sec=etat().role==='s';document.getElementById('reinitTxt').textContent=demo?'Vous quittez la démo et revenez à l\'accueil.':sec?(estTelephone()?'Ce téléphone ne recopiera plus l\'écran de la principale.':'Cette tablette ne recopiera plus l\'écran de la principale.'):'Les codes et les bilans enregistrés seront effacés.';document.getElementById('reinit').style.display='flex'}
-function confirmerReinit(){fermer('reinit');M().reinitialiser();if(demo){demo=false;document.getElementById('badgeDemo').style.display='none';document.body.classList.remove('endemo')}
+function confirmerReinit(){fermer('reinit');M().reinitialiser();try{if(R.verifierMaj)R.verifierMaj()}catch(e){}   // nouvelles pages tout de suite pour la nouvelle configuration
+  if(demo){demo=false;document.getElementById('badgeDemo').style.display='none';document.body.classList.remove('endemo')}
   enReglages=false;modeReglage=false;fermerEcran();aller('accueil')}
 window.addEventListener('resize',function(){if(enEcran)construire(etat())});
 
