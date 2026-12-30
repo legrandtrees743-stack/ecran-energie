@@ -1,5 +1,5 @@
 {
- "web": 137,
+ "web": 138,
  "apk": 106,
  "nom": "3.06",
  "apkFichier": "ecran-energie.apk",
@@ -22,7 +22,7 @@
   "Téléphone : ajoutez un capteur de température depuis le téléphone"
  ],
  "hachages": {
-  "index.html": "df29a54b5301cf6fd50002b69c54bd7823e53bf6bd04c8098bc3b5a6248daba1",
+  "index.html": "76672d88d37d81fbe144cf351bee522a950de0951ca6d085b1cd1edd5753edf7",
   "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
   "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
   "inter700.woff2": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
@@ -31,5 +31,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEUCIDFYo+kYLYbLzPHsRLjrZifzoTzX7fhkP79peagg+3nrAiEA78qR7ilEMsuvXzUy1okhTAyQ/gMuCzDmPM9DawuyrYQ="
+ "signature": "MEUCIQD/42fVLR3P5NC97IoQOVN8xD9Cm+oI/OaDIPBgBlp4swIgZJqYYtAckygIcLhih2t4yKwYefUhGknjYeEW3o9Awek="
 }
