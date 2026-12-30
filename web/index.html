@@ -659,6 +659,10 @@ function introOuverture(cv, fin, cible, tx, auFlash){   // auFlash : appele au m
   // l'ile demarre au flash, sous l'animation : l'onde la devoile en s'elargissant
   var ileGo=function(){var m=document.getElementById('mchg'),v=m&&m.querySelector('canvas.ilecv');if(v)ILEF.lancer(v)};
   var fini=function(){ileGo();if(c.parentNode)c.parentNode.removeChild(c)};
+  // page rechargee pour installer de nouvelles pages (ou appli relancee juste apres l'animation) : pas de deuxieme animation
+  var rel=0,vu=0;try{rel=+localStorage.getItem('rechargeWebT')||0;vu=+localStorage.getItem('introVueT')||0;localStorage.removeItem('rechargeWebT')}catch(e){}
+  if(Date.now()-rel<30000||Date.now()-vu<20000){fini();return}
+  try{localStorage.setItem('introVueT',String(Date.now()))}catch(e){}
   var boite=function(cxy,w,h){return {getBoundingClientRect:function(){var p=cxy();return {left:p[0]-w()/2,top:p[1]-h()/2,width:w(),height:h()}}}};
   var maisonIle=boite(function(){return ILEF.geo().maison},function(){return ILEF.geo().taille},function(){return ILEF.geo().taille});
   var posNom=boite(function(){return [window.innerWidth/2,ILEF.geo().nom]},function(){return window.innerWidth},function(){return 36});
@@ -1296,12 +1300,15 @@ function maj(t){return t.charAt(0).toUpperCase()+t.slice(1)}
 
 // ======================= SUIVI DE L'APPLI =======================
 var enEcran=false, majVue=false;
+function rechargerPages(){try{localStorage.setItem('rechargeWebT',String(Date.now()))}catch(e){}R.rechargerWeb()}
 function suivre(){
   var s=etat();
+  // telephone / tablette qu'on relie : ecran de chargement de la saisie du code jusqu'aux premieres valeurs
+  if(s.phase==='liaison'&&!document.getElementById('mchg'))chargementMaison();
   // nouvelles pages telechargees : appliquees tout de suite sur l'accueil aussi (rien n'est en cours de saisie)
-  if(!enReglages&&s.phase==='accueil'&&(pageActuelle==='accueil'||pageActuelle==='')&&R.majWebPrete&&R.majWebPrete()){R.rechargerWeb();return}
+  if(!enReglages&&s.phase==='accueil'&&(pageActuelle==='accueil'||pageActuelle==='')&&R.majWebPrete&&R.majWebPrete()){rechargerPages();return}
   if(enReglages){if(pageActuelle==='capteur')majCapteur();return}
-  if(s.phase==='ecran'){if(!enEcran)ouvrirEcran();majEcran(s);if(R.majWebPrete&&R.majWebPrete()){R.rechargerWeb();return}if(!(R.majSilencieuse&&R.majSilencieuse()))proposerMaj(s);return}
+  if(s.phase==='ecran'){if(!enEcran)ouvrirEcran();majEcran(s);if(R.majWebPrete&&R.majWebPrete()){rechargerPages();return}if(!(R.majSilencieuse&&R.majSilencieuse()))proposerMaj(s);return}
   if(enEcran)fermerEcran();
   if(s.phase==='accueil'){if(pageActuelle!=='accueil')aller('accueil')}
   else if(s.phase==='chargement'||s.phase==='liaison'){if(pageActuelle!==s.phase)aller(s.phase,s);else{var l=document.getElementById('liste');if(l)l.innerHTML=listeEtapes(s);var g=document.getElementById('pg');if(g)g.style.width=avance(s)+'%'}}
@@ -1381,15 +1388,22 @@ function tracerMaison(){var p=document.querySelector('#mchg .mtrace');if(!p||mSo
   p.style.strokeDasharray=lg+' '+(L-lg);p.style.strokeDashoffset=-off;mTraceAnim=requestAnimationFrame(tracerMaison)}
 var premierFrais=false,debutPage=Date.now(),mPretDepuis=0,mChargeT=Date.now();
 var perduDepuis=0,apresPerte=false;
+var phasePrec='';
 function chargementMaison(){badgeMaison();var a=maisonAct(),o=document.getElementById('mchg');
   var s=null;try{s=etat()}catch(e){}
+  var liaison=!!(s&&s.phase==='liaison');
+  // principale trouvee : on attend ses premieres valeurs (jamais l'ecran « tablette principale injoignable » pendant la recherche)
+  if(s&&phasePrec==='liaison'&&s.phase==='ecran'){premierFrais=false;debutPage=Date.now();mChargeT=Date.now();mPretDepuis=0;if(o&&!o.dataset.sortie)dessinerChargement(o,a,s,false)}
+  if(s)phasePrec=s.phase;
+  // code refuse, principale introuvable, retour a l'accueil… : on enleve l'ecran de chargement tout de suite
+  if(o&&s&&s.phase!=='ecran'&&!liaison&&!o.dataset.sortie){o.remove();mSortie=false;return}
   // au demarrage de l'appli aussi : ecran de chargement jusqu'aux premieres valeurs a jour (45 s au plus)
   var moi=!a&&s&&s.phase==='ecran'&&!premierFrais;if(moi&&(s.frais||Date.now()-debutPage>45000||demo))premierFrais=true,moi=false;
   // telephone / tablette jumelee qui a perdu le contact avec la principale : ecran de chargement le temps de la retrouver
   if(!a&&s&&s.role==='s'&&s.phase==='ecran'&&premierFrais&&!s.frais&&!demo){if(!perduDepuis)perduDepuis=Date.now()}else perduDepuis=0;
   var perdu=perduDepuis>0&&Date.now()-perduDepuis>4000;if(perdu)apresPerte=true;   // retrouvee : on ne re-attend pas la meteo
   if(o&&o.dataset.sortie)return;
-  if(!s||!(a&&s.chargement||moi||perdu)){if(o){if(o.dataset.boot&&(!s||s.phase!=='ecran')){o.remove();return}
+  if(!s||!(a&&s.chargement||moi||perdu||liaison)){if(o){if(o.dataset.boot&&(!s||s.phase!=='ecran')){o.remove();return}
     if(o.dataset.boot)dessinerChargement(o,a,s,false);   // demarrage : la maison grise laisse place a l'ecran de chargement
     // valeurs a jour pendant 2 s de suite avant d'enlever l'ecran de chargement (pour etre sur que tout s'affiche)
     if(!s.frais&&!demo&&(a||Date.now()-debutPage<45000)){mPretDepuis=0;return}
@@ -1408,7 +1422,7 @@ function chargementMaison(){badgeMaison();var a=maisonAct(),o=document.getElemen
   dessinerChargement(o,a,s,perdu)}
 // l'ecran de chargement (signature de l'appli) : maison tracee en vert, nom de la maison, ce qu'on attend
 function dessinerChargement(o,a,s,perdu){
-  var txt='<div class="mcn">'+esc(a?s.maison||'':nomChezMoi())+'</div><div class="mcs">'+(perdu?(/internet/i.test(s.diag||'')?'pas de connexion Internet…':'recherche de la tablette…'):s.lent?'la tablette ne répond pas pour le moment…':'récupération des valeurs…')+'</div>'
+  var txt='<div class="mcn">'+esc(a?s.maison||'':nomChezMoi())+'</div><div class="mcs">'+(s&&s.phase==='liaison'?'recherche de la tablette principale…':perdu?(/internet/i.test(s.diag||'')?'pas de connexion Internet…':'recherche de la tablette…'):s.lent?'la tablette ne répond pas pour le moment…':'récupération des valeurs…')+'</div>'
     +(a?'<button class="btn2" style="margin-top:28px;width:auto;padding:0 26px" onclick="choisirMaison(\'\')">Revenir à '+esc(nomChezMoi())+'</button>':'');
   var cv=o.querySelector('canvas.ilecv'),tx=o.querySelector('.mtxt');
   if(!cv||!tx){o.innerHTML='<canvas class="ilecv"></canvas><div class="mtxt"></div>';cv=o.querySelector('canvas.ilecv');tx=o.querySelector('.mtxt')}
