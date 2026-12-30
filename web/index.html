@@ -1827,9 +1827,9 @@ function ongLigne(){var bas=document.getElementById('obas'),sv=document.getEleme
 function ongReformer(){var dep={};ONGS.forEach(function(o){dep[o]=ongProf[o]||0});var t0=performance.now();cancelAnimationFrame(ongAnim);
   (function pas(t){var q=Math.min(1,(t-t0)/520),e=q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2;ONGS.forEach(function(o){ongProf[o]=dep[o]+((o===ongletActif?1:0)-dep[o])*e});ongLigne();if(q<1)ongAnim=requestAnimationFrame(pas);else ongAnim=0})(t0)}
 function ongDessiner(o){var b=document.getElementById('ong-'+o);if(!b)return;b.querySelectorAll('svg path,svg circle,svg rect').forEach(function(e){var L=e.getTotalLength?e.getTotalLength():60;e.style.transition='none';e.style.strokeDasharray=L;e.style.strokeDashoffset=L;e.getBoundingClientRect();e.style.transition='stroke-dashoffset .7s cubic-bezier(.4,0,.2,1), stroke .3s';e.style.strokeDashoffset=0})}
-function ongCouleurs(){ONGS.forEach(function(o){var b=document.getElementById('ong-'+o);if(!b)return;var on=o===ongletActif,c=ongCoul(o),hc=o==='co'?'#F0524F':c;b.classList.toggle('on',on);
+function ongCouleurs(){ONGS.forEach(function(o){var b=document.getElementById('ong-'+o);if(!b)return;var on=o===ongletActif,c=ongCoul(o),hc=o==='co'?CC('achat'):c;b.classList.toggle('on',on);
     var h=b.querySelector('.ohalo');if(h)h.style.background='radial-gradient(circle,'+rgbaH(hc,.28)+','+rgbaH(hc,0)+' 65%)';
-    b.querySelectorAll('svg path,svg circle,svg rect').forEach(function(e){var k='#5A606C';if(on)k=o==='co'?(e.classList.contains('lr')?'#F0524F':e.classList.contains('lv')?'#2FBF71':'#8A90A0'):c;e.style.stroke=k})});
+    b.querySelectorAll('svg path,svg circle,svg rect').forEach(function(e){var k='#5A606C';if(on)k=o==='co'?(e.classList.contains('lr')?CC('achat'):e.classList.contains('lv')?CC('prod'):'#8A90A0'):c;e.style.stroke=k})});
   if(!ongAnim){ONGS.forEach(function(o){ongProf[o]=o===ongletActif?1:0});ongLigne()}}
 window.addEventListener('resize',function(){setTimeout(ongLigne,60)});
 function allerOnglet(o){if((o==='ch'||o==='ca')&&maisonAct())o='en';if(o===ongletActif&&document.getElementById('pg-'+o).style.display!=='none'){majOnglets(etat(),true);return}
@@ -1886,14 +1886,14 @@ function lblPeriode(o,jours,pas,fmt){var l=[],d0=o.debut||0;if(!d0)return l;for(
 var MOISC=['janv','févr','mars','avr','mai','juin','juil','août','sept','oct','nov','déc'];
 // ce qu'on a consomme dans le mois : depuis EDF, depuis la batterie virtuelle, directement sur la production (barres horizontales)
 function repMois(x){var c=fvCalc(x);return {edf:c.rep.edf,bat:c.bat?c.rep.bat:null,prod:c.prod?c.rep.prod:null,x:x}}
-function repBarres(r,grand){   /* la barre grise = 100 % du consommé du mois ; chaque barre = sa part */var l=[['EDF',r.edf,'#F0524F']];if(r.bat!=null)l.push(['Batterie',r.bat,'#6FB7F0']);if(r.prod!=null)l.push(['Production',r.prod,'#2FBF71']);
+function repBarres(r,grand){   /* la barre grise = 100 % du consommé du mois ; chaque barre = sa part */var l=[['EDF',r.edf,CC('achat')]];if(r.bat!=null)l.push(['Batterie',r.bat,'#6FB7F0']);if(r.prod!=null)l.push(['Production',r.prod,CC('prod')]);
   var max=0,tot=0;l.forEach(function(a){max=Math.max(max,a[1]);tot+=a[1]});
   return '<div class="rbar'+(grand?' rgrand':'')+'">'+l.map(function(a){var p=tot>0?a[1]/tot*100:0;
     /* au dixieme pres ; une part non nulle reste visible (au moins un rond de la hauteur de la barre) */
     return '<div class="rbl"><span class="rbn">'+a[0]+'</span><span class="rbb"><i style="width:'+(tot>0?a[1]/tot*100:0).toFixed(1)+'%;min-width:'+(a[1]>0?'var(--e,22px)':'0')+';background:'+a[2]+'"></i></span><span class="rbv" style="color:'+a[2]+'">'+f1.format(a[1])+' <small>kWh · '+f1.format(p)+' %</small></span></div>'}).join('')+'</div>'}
 function nomMoisFact(x){var d=fvDate(x.debut);return d?MOISL[d.getMonth()]+' '+d.getFullYear():(x.mois||'')}
 function pageCourbe(){var e=document.getElementById('pg-co');if(!e)return;var c=courbesData||{},h='';
-  function bloc(t,o,lb,auto,pics){return '<div class="obloc"><div class="ogt"><span>'+t+'</span><span><b style="color:#F0524F">— conso</b>  <b style="color:#2FBF71">— production</b></span></div>'+(o&&o.c&&o.c.length?svgCourbe(o,hc,lb,auto,0,pics):'<div class="ovide">Pas encore de données : la courbe se remplit au fil du temps.</div>')+'</div>'}
+  function bloc(t,o,lb,auto,pics){return '<div class="obloc"><div class="ogt"><span>'+t+'</span><span><b style="color:'+CC('achat')+'">— conso</b>  <b style="color:'+CC('prod')+'">— production</b></span></div>'+(o&&o.c&&o.c.length?svgCourbe(o,hc,lb,auto,0,pics):'<div class="ovide">Pas encore de données : la courbe se remplit au fil du temps.</div>')+'</div>'}
   var m=c.mois||{},a=c.an||{},jm=Math.round((m.cases||720)/24),ja=a.cases||365;
   // sans la liste des appareils : les trois courbes se partagent toute la hauteur de la page
   var rm=null;try{rm=repMois(fvCourante(etat()))}catch(x){}var nb=rm?1+(rm.bat!=null)+(rm.prod!=null):0,hb=rm?34+nb*46+14:0;
@@ -1966,7 +1966,7 @@ function factHtml(c){var x=c.x,h='<div class="fvper"><b>'+fvPeriode(c)+'</b>'+(x
  if(c.bat){h+=fvEntete('Batterie virtuelle','bat');c.bl.forEach(function(r){h+=fvLigne((r.c?'<i class="fvpt '+r.c+'"></i>':'')+r.l,'consommé depuis la batterie',fvK(r.k),r.e,c.ht(r.e))});
   h+=fvLigne('Sous-total batterie','',null,c.sBat,c.ht(c.sBat),'fvsum');if(c.eco>0.005)h+=fvLigne('Économisé grâce à la batterie','par rapport au prix du réseau',null,c.eco,c.ht(c.eco),'fveco');h+='</div>'}
  if(c.prod){h+='<div class="fvs prod"><div class="fvst">Production</div>'+fvLigne('Produit par les panneaux','',fvK(c.produit),null,0)+fvLigne('Consommé sur place','',fvK(c.auto),null,0)+fvLigne('Envoyé sur le réseau','',fvK(c.inj),null,0)+'</div>'}
- if(c.prod&&c.rep.tot>0){var r=c.rep,p=function(v){return Math.round(v/r.tot*100)},seg=[['EDF',r.edf,'#F0524F'],['Batterie',r.bat,'#6FB7F0'],['Production',r.prod,'#2FBF71']].filter(function(s){return s[1]>0});
+ if(c.prod&&c.rep.tot>0){var r=c.rep,p=function(v){return Math.round(v/r.tot*100)},seg=[['EDF',r.edf,CC('achat')],['Batterie',r.bat,'#6FB7F0'],['Production',r.prod,CC('prod')]].filter(function(s){return s[1]>0});
   h+='<div class="fvs"><div class="fvst">Répartition de la consommation totale <span style="text-transform:none">· '+fvK(r.tot)+' kWh</span></div><div class="fvbar">';seg.forEach(function(s){h+='<i style="width:'+(s[1]/r.tot*100).toFixed(2)+'%;background:'+s[2]+'"></i>'});
   h+='</div><div class="fvleg">';seg.forEach(function(s){h+='<span><i style="background:'+s[2]+'"></i>'+s[0]+' <b>'+p(s[1])+' %</b> <small>'+fvK(s[1])+' kWh</small></span>'});h+='</div></div>'}
  h+='<div class="fvtot"><div class="fvtr"><span>Total HT</span><b>'+fvE(c.totalHt)+' €</b></div><div class="fvtr"><span>TVA '+f1.format(x.tva!=null?x.tva:20).replace(/,0$/,'')+' %</span><b>'+fvE(c.tvaM)+' €</b></div>'
@@ -2773,7 +2773,7 @@ function dessinerBat(){var t=L.type.charAt(1),now=Date.now(),t0,t1,rec=[],est=[]
  lpi.innerHTML='<span class="lq">'+(L.dec===0?'Maintenant':'Fin de période')+'</span><span style="color:#6FB7F0">niveau <b>'+f1(der[1])+'</b> kWh</span><span>≈ <b>'+f2(der[1]/cm)+'</b> mois de conso</span>';
  var qd=function(tt){var q=new Date(tt);return t==='j'?('0'+q.getHours()).slice(-2)+'h'+('0'+q.getMinutes()).slice(-2):q.getDate()+' '+MOISC[q.getMonth()]};
  var am=L.bmois!=null?activiteMois()[L.bmois]:null;
- if(am)z.innerHTML='<span>'+(am.d?MOISL[am.d.getMonth()]+' '+am.d.getFullYear():'')+(am.cours?' (en cours)':'')+'</span><span style="color:#2FBF71">remplie <b>+'+f1(am.in)+'</b> kWh</span><span style="color:#6FB7F0">reprise <b>−'+f1(am.out)+'</b> kWh</span><span>bilan <b>'+(am.in-am.out>=0?'+':'−')+f1(Math.abs(am.in-am.out))+'</b> kWh</span>';
+ if(am)z.innerHTML='<span>'+(am.d?MOISL[am.d.getMonth()]+' '+am.d.getFullYear():'')+(am.cours?' (en cours)':'')+'</span><span style="color:'+CC('prod')+'">remplie <b>+'+f1(am.in)+'</b> kWh</span><span style="color:#6FB7F0">reprise <b>−'+f1(am.out)+'</b> kWh</span><span>bilan <b>'+(am.in-am.out>=0?'+':'−')+f1(Math.abs(am.in-am.out))+'</b> kWh</span>';
  else z.innerHTML=L.bsel?'<span>'+qd(L.bsel[0])+'</span><span style="color:#6FB7F0">niveau <b>'+f1(L.bsel[1])+'</b> kWh</span>'+(L.bsel[2]?'<span class="lq">estimé d\'après les factures</span>':'')
   :'<span class="lq">'+(est.length?'Pointillés : estimé d\'après les factures · trait plein : relevé · ':'')+'touchez la courbe</span>'
  }
@@ -2826,13 +2826,13 @@ function dessiner(){tourne();boutons();document.getElementById('lpp').style.visi
  var s=svgCourbe(o,H,lb,L.type==='a',W,L.type!=='j'),n=Math.max(1,o.cases||o.c.length),x0=40,w=W-x0-8,X=function(k){return x0+k/(n-1||1)*w};
  if(L.sel){var a=Math.min(L.sel[0],L.sel[1]),b=Math.max(L.sel[0],L.sel[1]);s=s.replace(/(<svg[^>]*>)/,'$1<rect x="'+X(a).toFixed(1)+'" y="20" width="'+Math.max(3,X(b)-X(a)).toFixed(1)+'" height="'+(H-44)+'" fill="#3B82F6" fill-opacity=".28" stroke="#3B82F6"/>')}
  G.innerHTML=s;var t=bilan(0,o.c.length-1);
- document.getElementById('lpi').innerHTML='<span class="lq">Total</span><span style="color:#F0524F">conso <b>'+f1(t.c)+'</b> kWh</span>'+(t.p>0?'<span style="color:#2FBF71">prod <b>'+f1(t.p)+'</b> kWh</span>':'')+'<span>≈ <b>'+f2(t.e)+'</b> €</span>';
+ document.getElementById('lpi').innerHTML='<span class="lq">Total</span><span style="color:'+CC('achat')+'">conso <b>'+f1(t.c)+'</b> kWh</span>'+(t.p>0?'<span style="color:'+CC('prod')+'">prod <b>'+f1(t.p)+'</b> kWh</span>':'')+'<span>≈ <b>'+f2(t.e)+'</b> €</span>';
  var z=document.getElementById('lpz');
  if(!L.sel)z.innerHTML='<span class="lq">Touchez un point ou glissez le doigt sur la courbe</span>';
  else{var a2=Math.min(L.sel[0],L.sel[1]),b2=Math.max(L.sel[0],L.sel[1]);
   if(a2===b2){var w0=o.c[a2],p0=o.p?o.p[a2]:null;var pc=o.cm&&o.cm[a2]!=null?o.cm[a2]:null,pq=o.pm&&o.pm[a2]!=null?o.pm[a2]:null;
-   z.innerHTML='<span>'+quand(a2)+'</span>'+(w0==null?'<span class="lq">pas de mesure</span>':'<span style="color:#F0524F">conso <b>'+Math.round(w0)+'</b> W'+(pc!=null&&pc>w0+20?' · pic <b>'+Math.round(pc)+'</b> W':'')+'</span>'+(p0>0||pq>0?'<span style="color:#2FBF71">prod <b>'+Math.round(p0||0)+'</b> W'+(pq!=null&&pq>(p0||0)+20?' · pic <b>'+Math.round(pq)+'</b> W':'')+'</span>':''))}
-  else{var r=bilan(a2,b2);z.innerHTML='<span>'+quand(a2)+' → '+quand(b2+1)+'</span><span style="color:#F0524F">conso <b>'+f1(r.c)+'</b> kWh</span>'+(r.p>0?'<span style="color:#2FBF71">prod <b>'+f1(r.p)+'</b> kWh</span>':'')+'<span>≈ <b>'+f2(r.e)+'</b> €</span>'}}}
+   z.innerHTML='<span>'+quand(a2)+'</span>'+(w0==null?'<span class="lq">pas de mesure</span>':'<span style="color:'+CC('achat')+'">conso <b>'+Math.round(w0)+'</b> W'+(pc!=null&&pc>w0+20?' · pic <b>'+Math.round(pc)+'</b> W':'')+'</span>'+(p0>0||pq>0?'<span style="color:'+CC('prod')+'">prod <b>'+Math.round(p0||0)+'</b> W'+(pq!=null&&pq>(p0||0)+20?' · pic <b>'+Math.round(pq)+'</b> W':'')+'</span>':''))}
+  else{var r=bilan(a2,b2);z.innerHTML='<span>'+quand(a2)+' → '+quand(b2+1)+'</span><span style="color:'+CC('achat')+'">conso <b>'+f1(r.c)+'</b> kWh</span>'+(r.p>0?'<span style="color:'+CC('prod')+'">prod <b>'+f1(r.p)+'</b> kWh</span>':'')+'<span>≈ <b>'+f2(r.e)+'</b> €</span>'}}}
 function idx(e){var r=G.getBoundingClientRect(),f=L.rot?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width,W=G.clientWidth,x0=40,w=W-x0-8;
  f=(f*W-x0)/w;var n=Math.max(1,L.o.cases||L.o.c.length);return Math.max(0,Math.min(L.o.c.length-1,Math.round(f*(n-1))))}
 G.addEventListener('pointerdown',function(e){if(modeBat()){G.setPointerCapture(e.pointerId);L.bdrag=true;selBat(e);return}if(!L.o||L.type==='b')return;G.setPointerCapture(e.pointerId);L.a0=idx(e);L.sel=[L.a0,L.a0];dessiner()});
