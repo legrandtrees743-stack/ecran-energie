@@ -1,5 +1,5 @@
 {
- "web": 94,
+ "web": 95,
  "apk": 98,
  "nom": "2.98",
  "apkFichier": "ecran-energie.apk",
@@ -22,7 +22,7 @@
   "Page Caméras toujours prête : les vidéos tournent en arrière-plan et s'affichent tout de suite"
  ],
  "hachages": {
-  "index.html": "e1e2fa49dbf8351783b78d26695a3745358e50bf7405fca12219169411f25c46",
+  "index.html": "b7edb131d97859bbb4364331da56dc0201e3407d0fb7e4d14c2b19f6f25c820d",
   "inter400.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
   "inter600.woff2": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
   "inter700.woff2": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
@@ -31,5 +31,5 @@
   "rajdhani700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
   "oxanium700.woff2": "19ac72d5a8b3b31316133df3dc8e5b47f93dfc4b85245b776dd6d70fc4b3504c"
  },
- "signature": "MEUCIFlRr4BqmprJQqV6gNm6IbjVFq0EE31M98zx0snac4nhAiEA3FpoRg5g8/ix5mRnwYXozhpDV9nrm+EIkbDiQLV8Idw="
+ "signature": "MEYCIQCkcb/6QjV5XKEqNq/+eYkCDPfbsF4aRp30h7tf1njYwgIhALIp7NPogUJFKDeCqdwZkqdlfe2mnSizmTv69DxK9tD7"
 }

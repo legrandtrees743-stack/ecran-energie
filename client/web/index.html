@@ -1223,10 +1223,8 @@ function pageReglages(s){var sec=s.role==='s';if(!sec)jumInternet();var h='<div 
        :'<div class="aide">Ajoutez un capteur Tuya pour afficher la température et l\'humidité à côté de l\'heure.</div><button class="btn2" style="height:54px" onclick="capCodes=false;aller(\'capteur\')">Ajouter un capteur T/H</button>')+'</div>';
   if(!sec)h+='<div class="carte" style="display:flex;flex-direction:column;gap:12px"><div class="groupe">Options avancées</div>'
      +'<button class="appareil" onclick="renommerTablette()">Nom de cette tablette<small>'+esc(nomTab())+' · visible par l\'installateur pour le suivi</small></button>'
-     +(s.lecture?'<div class="aide" style="font-size:14px">Lecture du module : '+esc(s.lecture)+'</div>':'')
      +'<button class="appareil" onclick="basculerPagesAp()">Pages Appareils et Caméras<small>'+(pagesPrivees()?'affichées · touchez pour les masquer':'masquées · touchez pour les afficher')+'</small></button>'
-     +'<button class="appareil" onclick="voirDonnees=!voirDonnees;redessiner()">Données reçues du module<small>'+(voirDonnees?'touchez pour masquer':'pour le diagnostic de l\'installateur')+'</small></button>'
-     +(voirDonnees?'<div style="font:500 13px/1.45 monospace;color:#C9CDD4;white-space:pre-wrap;word-break:break-all;background:#000000;border-radius:12px;padding:12px 14px">'+esc(s.brut||'rien reçu pour l\'instant')+'</div><button class="btn2" style="height:48px" onclick="redessiner()">Actualiser</button>':'')+'</div>';
++'</div>';   // diagnostic du module (lecture, donnees recues) : seulement de notre cote, pas chez le client
   h+=carteCourriel();
   h+='<div style="display:flex;flex-direction:column;gap:16px"><div class="carte" style="display:flex;flex-direction:column;gap:12px"><div class="groupe">Écran</div>'
    +'<button class="appareil" onclick="reglagesPage(\'affichage\')">Données affichées<small>tension, bilans, kWh ou €, sens</small></button>'
