@@ -1895,6 +1895,8 @@ function largeurCourbe(){var p=document.getElementById('opan');return p&&p.clien
 /* Trait principal = moyenne de chaque case (2,5 min le jour, 1 h le mois, 1 jour l'annee).
    pics = true (mois, annee) : le pic de chaque case (cm, pm, enregistre depuis la 3.05) en trait fin et pale derriere,
    pour qu'un pic de quelques minutes reste visible sur une longue periode. */
+// legende des pics : meme couleur pale que les traits des pics sur la courbe (couleurs choisies comprises)
+function legPics(o){var pr=o&&o.pm&&o.pm.some(function(v){return v>0});return '<b style="color:'+hexRgba(CC('achat'),.5)+'">—</b>'+(pr?'<b style="color:'+hexRgba(CC('prod'),.5)+'">—</b>':'')+' <b style="color:#9AA0AA">pics</b>'}
 function svgCourbe(o,h,lbls,auto,W0,pics){var W=W0||largeurCourbe(),x0=40,y0=22,H=h-46,w=W-x0-8,c=o.c||[],p=o.p||[],n=Math.max(1,o.cases||c.length||1),mx=0,i;
   var cm=pics&&o.cm?o.cm:[],pm=pics&&o.pm?o.pm:[];
   for(i=0;i<c.length;i++){if(c[i]!=null&&c[i]/1000>mx)mx=c[i]/1000;if(p[i]!=null&&p[i]/1000>mx)mx=p[i]/1000}
@@ -1922,7 +1924,7 @@ function repBarres(r,grand){   /* la barre grise = 100 % du consommé du mois ; 
     return '<div class="rbl"><span class="rbn">'+a[0]+'</span><span class="rbb"><i style="width:'+(tot>0?a[1]/tot*100:0).toFixed(1)+'%;min-width:'+(a[1]>0?'var(--e,22px)':'0')+';background:'+a[2]+'"></i></span><span class="rbv" style="color:'+a[2]+'">'+f1.format(a[1])+' <small>kWh · '+f1.format(p)+' %</small></span></div>'}).join('')+'</div>'}
 function nomMoisFact(x){var d=fvDate(x.debut);return d?MOISL[d.getMonth()]+' '+d.getFullYear():(x.mois||'')}
 function pageCourbe(){var e=document.getElementById('pg-co');if(!e)return;var c=courbesData||{},h='';
-  function bloc(t,o,lb,auto,pics){return '<div class="obloc"><div class="ogt"><span>'+t+'</span><span><b style="color:'+CC('achat')+'">— conso</b>  <b style="color:'+CC('prod')+'">— production</b></span></div>'+(o&&o.c&&o.c.length?svgCourbe(o,hc,lb,auto,0,pics):'<div class="ovide">Pas encore de données : la courbe se remplit au fil du temps.</div>')+'</div>'}
+  function bloc(t,o,lb,auto,pics){return '<div class="obloc"><div class="ogt"><span>'+t+'</span><span><b style="color:'+CC('achat')+'">— conso</b>  <b style="color:'+CC('prod')+'">— production</b>'+(pics&&o&&o.cm?'  '+legPics(o):'')+'</span></div>'+(o&&o.c&&o.c.length?svgCourbe(o,hc,lb,auto,0,pics):'<div class="ovide">Pas encore de données : la courbe se remplit au fil du temps.</div>')+'</div>'}
   var m=c.mois||{},a=c.an||{},jm=Math.round((m.cases||720)/24),ja=a.cases||365;
   // sans la liste des appareils : les trois courbes se partagent toute la hauteur de la page
   var rm=null;try{rm=repMois(fvCourante(etat()))}catch(x){}var nb=rm?1+(rm.bat!=null)+(rm.prod!=null):0,hb=rm?34+nb*46+14:0;
@@ -2867,7 +2869,7 @@ function dessiner(){tourne();boutons();document.getElementById('lpp').style.visi
  var s=svgCourbe(o,H,lb,L.type==='a',W,L.type!=='j'),n=Math.max(1,o.cases||o.c.length),x0=40,w=W-x0-8,X=function(k){return x0+k/(n-1||1)*w};
  if(L.sel){var a=Math.min(L.sel[0],L.sel[1]),b=Math.max(L.sel[0],L.sel[1]);s=s.replace(/(<svg[^>]*>)/,'$1<rect x="'+X(a).toFixed(1)+'" y="20" width="'+Math.max(3,X(b)-X(a)).toFixed(1)+'" height="'+(H-44)+'" fill="#3B82F6" fill-opacity=".28" stroke="#3B82F6"/>')}
  G.innerHTML=s;var t=bilan(0,o.c.length-1);
- document.getElementById('lpi').innerHTML='<span class="lq">Total</span><span style="color:'+CC('achat')+'">conso <b>'+f1(t.c)+'</b> kWh</span>'+(t.p>0?'<span style="color:'+CC('prod')+'">prod <b>'+f1(t.p)+'</b> kWh</span>':'')+'<span>≈ <b>'+f2(t.e)+'</b> €</span>';
+ document.getElementById('lpi').innerHTML='<span class="lq">Total</span><span style="color:'+CC('achat')+'">conso <b>'+f1(t.c)+'</b> kWh</span>'+(t.p>0?'<span style="color:'+CC('prod')+'">prod <b>'+f1(t.p)+'</b> kWh</span>':'')+'<span>≈ <b>'+f2(t.e)+'</b> €</span>'+(L.type!=='j'&&o.cm?'<span style="margin-left:auto">'+legPics(o)+'</span>':'');
  var z=document.getElementById('lpz');
  if(!L.sel)z.innerHTML='<span class="lq">Touchez un point ou glissez le doigt sur la courbe</span>';
  else{var a2=Math.min(L.sel[0],L.sel[1]),b2=Math.max(L.sel[0],L.sel[1]);
