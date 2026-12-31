@@ -743,7 +743,7 @@ function introOuverture(cv, fin, cible, tx, auFlash){   // auFlash : appele au m
 
 <script>
 // si un script plante, on l'affiche au lieu d'un ecran noir
-window.onerror=function(m,src,l,c){try{console.log('ERREUR '+m+' ligne '+l+':'+c);var d=document.getElementById('erreurjs');if(!d){d=document.createElement('div');d.id='erreurjs';d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99;background:#400;color:#fff;font:16px sans-serif;padding:10px';document.body.appendChild(d)}d.textContent='Erreur : '+m+' (ligne '+l+')'}catch(e){}};
+window.onerror=function(m,src,l,c){try{console.log('ERREUR '+m+' ligne '+l+':'+c);var d=document.getElementById('erreurjs');if(!d){d=document.createElement('div');d.id='erreurjs';d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99;background:#400;color:#fff;font:16px sans-serif;padding:10px';document.body.appendChild(d)}d.textContent='Erreur : '+m+' (ligne '+l+')';d.onclick=function(){d.remove()};clearTimeout(d._t);d._t=setTimeout(function(){d.remove()},20000)}catch(e){}};   // on la touche pour la fermer, sinon elle part au bout de 20 s
 console.log('page chargee '+innerWidth+'x'+innerHeight+' '+navigator.userAgent);
 </script>
 <script>
@@ -2805,11 +2805,11 @@ function dessinerBat(){var t=L.type.charAt(1),now=Date.now(),t0,t1,rec=[],est=[]
  }
  var W=G.clientWidth,H0=G.clientHeight,H=Math.round(H0*.64);   // en haut le remplissage, en bas l'activite de chaque mois
  if(!all.length&&!activiteMois().length){G.innerHTML='<div style="padding:40px;text-align:center;color:#9AA0AA;font-size:18px">'+(L.attente?'Chargement…':'Pas de niveau enregistré pour cette période.<br><small>Le niveau de la batterie est relevé depuis le 28 décembre 2026.</small>')+'</div>';lpi.innerHTML='';z.innerHTML='';return}
- var x0=50,y0=22,h=H-46,w=W-x0-12,mx=0,mn=Infinity;all.forEach(function(p){if(p[1]>mx)mx=p[1];if(p[1]<mn)mn=p[1]});if(mx<=0)mx=1;var lo=0,st;
+ var x0=50,y0=22,h=H-46,w=W-x0-12,mx=0,mn=Infinity;all.forEach(function(p){if(p[1]>mx)mx=p[1];if(p[1]<mn)mn=p[1]});if(mx<=0)mx=1;if(!isFinite(mn))mn=0;var lo=0,st;   // aucun niveau sur la periode : axe de 0 a 1 (avant : boucle sans fin)
  if(t==='a'){st=pasAxe(mx*1.1);mx=Math.ceil(mx*1.1/st)*st}else{var ec=Math.max(2,mx-mn),m2=mx+ec*.25,m1=Math.max(0,mn-ec*.25);st=pasAxe(m2-m1);lo=Math.floor(m1/st)*st;mx=Math.ceil(m2/st)*st;if(mx<=lo)mx=lo+st}
  var X=function(tt){return x0+Math.max(0,Math.min(1,(tt-t0)/(t1-t0)))*w},Y=function(v){return y0+h-(v-lo)/(mx-lo)*h};
  var sv='<svg width="'+W+'" height="'+H0+'" viewBox="0 0 '+W+' '+H0+'">';
- for(var g=lo;g<=mx+1e-9;g+=st){var yy=Y(g).toFixed(1);sv+='<line x1="'+x0+'" x2="'+(x0+w)+'" y1="'+yy+'" y2="'+yy+'" stroke="#2A2E36"/><text x="'+(x0-8)+'" y="'+(+yy+5)+'" fill="#9AA0AA" font-size="14" text-anchor="end">'+g+'</text>'}
+ for(var g=lo,ng=0;g<=mx+1e-9&&ng<40&&st>0;g+=st,ng++){var yy=Y(g).toFixed(1);sv+='<line x1="'+x0+'" x2="'+(x0+w)+'" y1="'+yy+'" y2="'+yy+'" stroke="#2A2E36"/><text x="'+(x0-8)+'" y="'+(+yy+5)+'" fill="#9AA0AA" font-size="14" text-anchor="end">'+g+'</text>'}
  sv+='<text x="'+(x0-8)+'" y="13" fill="#9AA0AA" font-size="13" text-anchor="end">kWh</text>';
  lb.forEach(function(l){sv+='<text x="'+(x0+l[0]*w).toFixed(1)+'" y="'+(H-6)+'" fill="#9AA0AA" font-size="14" text-anchor="middle">'+l[1]+'</text>'});
  var P=function(p){return X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)};
