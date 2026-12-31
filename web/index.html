@@ -1310,7 +1310,7 @@ function suivre(){
   // nouvelles pages telechargees : appliquees tout de suite sur l'accueil aussi (rien n'est en cours de saisie)
   if(!enReglages&&s.phase==='accueil'&&(pageActuelle==='accueil'||pageActuelle==='')&&R.majWebPrete&&R.majWebPrete()){rechargerPages();return}
   if(enReglages){if(pageActuelle==='capteur')majCapteur();return}
-  if(s.phase==='ecran'){if(!enEcran)ouvrirEcran();majEcran(s);if(R.majWebPrete&&R.majWebPrete()){rechargerPages();return}if(!(R.majSilencieuse&&R.majSilencieuse()))proposerMaj(s);return}
+  if(s.phase==='ecran'){if(s.maisonId&&s.nom)noterCompteurMaison(s.maisonId,s.nom);if(!enEcran)ouvrirEcran();majEcran(s);if(R.majWebPrete&&R.majWebPrete()){rechargerPages();return}if(!(R.majSilencieuse&&R.majSilencieuse()))proposerMaj(s);return}
   if(enEcran)fermerEcran();
   if(s.phase==='accueil'){if(pageActuelle!=='accueil')aller('accueil')}
   else if(s.phase==='chargement'||s.phase==='liaison'){if(pageActuelle!==s.phase)aller(s.phase,s);else{var l=document.getElementById('liste');if(l)l.innerHTML=listeEtapes(s);var g=document.getElementById('pg');if(g)g.style.width=avance(s)+'%'}}
@@ -1402,7 +1402,9 @@ function chargementMaison(){badgeMaison();var a=maisonAct(),o=document.getElemen
   // au demarrage de l'appli aussi : ecran de chargement jusqu'aux premieres valeurs a jour (45 s au plus)
   var moi=!a&&s&&s.phase==='ecran'&&!premierFrais;if(moi&&(s.frais||Date.now()-debutPage>45000||demo))premierFrais=true,moi=false;
   // telephone / tablette jumelee qui a perdu le contact avec la principale : ecran de chargement le temps de la retrouver
-  if(!a&&s&&s.role==='s'&&s.phase==='ecran'&&premierFrais&&!s.frais&&!demo){if(!perduDepuis)perduDepuis=Date.now()}else perduDepuis=0;
+  // pareil quand on regarde une autre maison (ex. les grands-parents) et que sa tablette ne repond plus
+  var suivi=!!(s&&s.phase==='ecran'&&!demo&&(a?!s.chargement:(s.role==='s'&&premierFrais)));
+  if(suivi&&!s.frais){if(!perduDepuis)perduDepuis=Date.now()}else perduDepuis=0;
   var perdu=perduDepuis>0&&Date.now()-perduDepuis>4000;if(perdu)apresPerte=true;   // retrouvee : on ne re-attend pas la meteo
   if(o&&o.dataset.sortie)return;
   if(!s||!(a&&s.chargement||moi||perdu||liaison)){if(o){if(o.dataset.boot&&(!s||s.phase!=='ecran')){o.remove();return}
@@ -1424,7 +1426,7 @@ function chargementMaison(){badgeMaison();var a=maisonAct(),o=document.getElemen
   dessinerChargement(o,a,s,perdu)}
 // l'ecran de chargement (signature de l'appli) : maison tracee en vert, nom de la maison, ce qu'on attend
 function dessinerChargement(o,a,s,perdu){
-  var txt='<div class="mcn">'+esc(a?s.maison||'':nomChezMoi())+'</div><div class="mcs">'+(s&&s.phase==='liaison'?'recherche de la tablette principale…':perdu?(/internet/i.test(s.diag||'')?'pas de connexion Internet…':'recherche de la tablette…'):s.lent?'la tablette ne répond pas pour le moment…':'récupération des valeurs…')+'</div>'
+  var txt='<div class="mcn">'+esc(a?s.maison||'':nomChezMoi())+'</div><div class="mcs">'+(s&&s.phase==='liaison'?'recherche de la tablette principale…':perdu?(/internet/i.test(s.diag||'')?'pas de connexion Internet…':a&&!s.diag?'la tablette attend les valeurs de son compteur…':'recherche de la tablette…'):s.lent?'la tablette ne répond pas pour le moment…':'récupération des valeurs…')+'</div>'
     +(a?'<button class="btn2" style="margin-top:28px;width:auto;padding:0 26px" onclick="choisirMaison(\'\')">Revenir à '+esc(nomChezMoi())+'</button>':'');
   var cv=o.querySelector('canvas.ilecv'),tx=o.querySelector('.mtxt');
   if(!cv||!tx){o.innerHTML='<canvas class="ilecv"></canvas><div class="mtxt"></div>';cv=o.querySelector('canvas.ilecv');tx=o.querySelector('.mtxt')}
@@ -1783,7 +1785,8 @@ function majEcran(s){
   else{set('hpj',kwh(s.hp_j+s.hc_j,f2,(s.hp_je||0)+(s.hc_je||0)));set('hpm',kwh(s.hp_m+s.hc_m,f1,(s.hp_me||0)+(s.hc_me||0)));set('hpa',kwh(s.hp_a+s.hc_a,fan(s.hp_a+s.hc_a),(s.hp_ae||0)+(s.hc_ae||0)))}
   if(ongletsOn)majOnglets(s);
   document.getElementById('fond').classList.toggle('horsligne',!s.frais);
-  var mg=document.getElementById('msg');if(s.frais)mg.innerHTML='';else mg.innerHTML=(s.role==='s'?'tablette principale injoignable : recherche en cours…':'compteur injoignable : recherche en cours…')+(s.diag?'<div style="font-size:18px;opacity:.75;margin-top:4px;padding:0 20px">'+esc(s.diag)+'</div>':'');
+  var mg=document.getElementById('msg');if(s.frais||s.role==='s')mg.innerHTML='';   // telephone, secondaire, autre maison : c'est l'ecran de chargement qui s'affiche le temps de retrouver le contact
+  else mg.innerHTML='compteur injoignable : recherche en cours…'+(s.diag?'<div style="font-size:18px;opacity:.75;margin-top:4px;padding:0 20px">'+esc(s.diag)+'</div>':'');
   caser();
 }
 function set(id,h){var e=document.getElementById(id);if(e)e.innerHTML=h}
@@ -2121,9 +2124,15 @@ function blocFactures(){var s=etat();if(!(aboOn(s)||s.hp_me>0||s.hc_me>0))return
 // --- modules Tuya (lecture seule) ---
 // le capteur temperature / humidite dort entre deux mesures : Tuya le dit « hors ligne » alors que ses valeurs arrivent.
 // Tant que la tablette en a une mesure de moins de 30 min, il est en ligne.
-var _modsS={t:0,s:null};
-function mods(){var l=(modulesData&&modulesData.liste)||[];if(Date.now()-_modsS.t>3000){try{_modsS.s=etat()}catch(e){_modsS.s=null}_modsS.t=Date.now()}
-  var s=_modsS.s;if(s&&s.capteurOn&&s.capteurNom&&(s.temp!=null||s.hum!=null))l.forEach(function(m){if(!m.en&&m.nom===s.capteurNom)m.en=true});return l}
+// Le compteur d'une autre maison (meme compte Smart Life, ex. les grands-parents) : sa tablette le lit sur place, la notre
+// ne peut pas le joindre. Il est en ligne tant que les valeurs de cette maison arrivent (menu des maisons), avec sa puissance.
+var _modsS={t:0,s:null,m:[]};
+function noterCompteurMaison(id,nom){var c=lireLS('compteurMaisons',{});if(id&&nom&&c[id]!==nom){c[id]=nom;ecrireLS('compteurMaisons',c)}}
+function mods(){var l=(modulesData&&modulesData.liste)||[];if(Date.now()-_modsS.t>3000){try{_modsS.s=etat()}catch(e){_modsS.s=null}try{_modsS.m=listeMaisons()}catch(e){_modsS.m=[]}_modsS.t=Date.now()}
+  var s=_modsS.s;if(s&&s.capteurOn&&s.capteurNom&&(s.temp!=null||s.hum!=null))l.forEach(function(m){if(!m.en&&m.nom===s.capteurNom)m.en=true});
+  if(s&&!s.maisonId){var c=lireLS('compteurMaisons',{});(_modsS.m||[]).forEach(function(h){var n=c[h.id];if(!n||(s.nom&&n===s.nom))return;
+    l.forEach(function(m){if(m.nom!==n)return;m.maison=h.nom||'autre maison';m.wMaison=h.frais&&h.conso>=0?h.conso:null;if(h.frais)m.en=true})})}
+  return l}
 function estMeteo(m){return /m[ée]t[ée]o|weather/i.test(m.nom)||m.cat==='qxj'}
 function estRad(m){return m.cat==='wkf'||m.cat==='kt'}
 function estEau(m){return !estRad(m)&&(m.cat==='wsdcg'||/chauffe|ballon|sonde|ecs|tampon/i.test(m.nom))}
@@ -2183,6 +2192,7 @@ function apNomDe(id,nom){var p=apPerso()[id];return p&&p.nom?p.nom:nom}
 function apMeteo(){try{return MT.pastille()}catch(e){return null}}
 function apInfo(m,ty){if(estMeteo(m)){var pm=apMeteo();if(pm&&pm.t!=null)return [pm.t+'°',pm.txt||'prévisions'];   // la meme temperature que la pastille du haut
   var v=stv(m.st||{},['temp_current','temp','temperature']),tv=v==null?null:temp(v,100);return [tv!=null&&tv>-50&&tv<60?f1.format(tv)+'°':'—','prévisions']}
+ if(m.maison)return [m.en&&m.wMaison!=null?f0.format(m.wMaison)+' W':'—',(m.en?'chez ':'hors ligne · chez ')+m.maison];
  var st=m.st||{},val='',sous=m.en?'en ligne':'hors ligne',chauf=ty==='radiateur'||ty==='clim'||ty==='pac',mesT=chauf||ty==='sonde'||ty==='ballon',t=mesT?apTempTuya(m):null,sw=stv(st,['switch','switch_1','switch_led']),c=temp(stv(st,['temp_set','temp_set_f']),50),pw=stv(st,['cur_power']),hu=stv(st,['va_humidity','humidity_value']);
  if(t!=null)val=f1.format(t)+'°';else if(sw!=null)val=sw?'ON':'OFF';
  if(m.en){if(sw===false)sous='éteint';else if(chauf&&c!=null)sous='consigne '+fD(c)+'°';else if(hu!=null)sous='humidité '+f0.format(hu)+' %';else if(sw&&pw!=null&&pw>0)sous=f1.format(pw/10000)+' kW';else if(sw)sous='allumé'}
@@ -2426,17 +2436,18 @@ function lienVille(){return R.meteoVille?'<span class="mtlv" onclick="MT.changer
 var vRes=null,vTimer=0;
 function choixVille(){return '<div class="mtville"><div class="mtlieu">Météo</div><div class="mtvs2">La position de la tablette n\'a pas pu être trouvée. Indiquez la ville où elle se trouve.</div>'
  +'<div class="mtcherche"><input id="mtin" placeholder="Ex. : Provins" onkeydown="if(event.keyCode===13)MT.chercher()"><button onclick="MT.chercher()">Rechercher</button></div><div id="mtres"></div>'
- +(R.meteoAuto?'<button class="mtvl" style="text-align:center;margin-top:22px" onclick="R.meteoAuto();setTimeout(MT.rafraichir,500)">Utiliser la position de la tablette</button>':'')+'</div>'}
+ +(R.meteoAuto?'<button class="mtvl" style="text-align:center;margin-top:22px" onclick="R.meteoAuto();MT.finChoix();setTimeout(MT.rafraichir,500)">Utiliser la position de la tablette</button>':'')+'</div>'}
 function chercher(){var v=(document.getElementById('mtin')||{}).value||'';if(v.trim().length<2)return;var r=document.getElementById('mtres');r.innerHTML='<div class="mtvs2">Recherche…</div>';
  if(!R.meteoChercher){r.innerHTML='<div class="mtvs2">Recherche indisponible pour le moment.</div>';return}
  R.meteoChercher(v);clearInterval(vTimer);var n=0;vTimer=setInterval(function(){var t=R.meteoVilles();n++;if(!t&&n<30)return;clearInterval(vTimer);var o={};try{o=JSON.parse(t)}catch(e){}
   vRes=o.results||[];r.innerHTML=o.erreur?'<div class="mtvs2">'+esc(o.erreur)+'</div>':!vRes.length?'<div class="mtvs2">Aucune ville trouvée.</div>':vRes.map(function(x,i){return '<button class="mtvl" onclick="MT.prendre('+i+')">'+esc(x.name)+'<small>'+esc([x.postcodes&&x.postcodes[0],x.admin2||x.admin1,x.country].filter(Boolean).join(' · '))+'</small></button>'}).join('')},400)}
-function prendre(i){var x=vRes[i];if(!x)return;R.meteoVille(x.name,x.latitude,x.longitude);redessinerPage();setTimeout(redessinerPage,3000);setTimeout(redessinerPage,8000)}
-function changerVille(){if(R.meteoVille){inner.innerHTML=choixVille();ajuster(true)}}
+function prendre(i){var x=vRes[i];if(!x)return;choixOuvert=false;R.meteoVille(x.name,x.latitude,x.longitude);redessinerPage();setTimeout(redessinerPage,3000);setTimeout(redessinerPage,8000)}
+var choixOuvert=false;   // choix de la ville a l'ecran : les rafraichissements automatiques ne l'effacent pas
+function changerVille(){if(R.meteoVille){choixOuvert=true;inner.innerHTML=choixVille();ajuster(true)}}
 
 /* ---------- mise en page ---------- */
 var der=null;
-function redessinerPage(){if(!Z)return;var o=lire();der=o;var nc=o&&o.d&&o.d.current?amb(o.d.current.weather_code,o.d.current.is_day):'nuitnuages';
+function redessinerPage(force){if(!Z||choixOuvert&&force!==true)return;var o=lire();der=o;var nc=o&&o.d&&o.d.current?amb(o.d.current.weather_code,o.d.current.is_day):'nuitnuages';
  if(forceAmb)nc=forceAmb;if(nc!==ambC){ambC=nc;initAmb()}
  inner.innerHTML=contenu(o);remplirListes(o&&o.d);ajuster(false);if(o&&(!o.ville&&o.recherche||o.ville&&!o.d))setTimeout(redessinerPage,3000)}
 function ajuster(){var paysage=W>H*1.15,DW=paysage?1400:760,DH=paysage?760:1120,s=Math.min(W/DW,H/DH);
@@ -2446,7 +2457,7 @@ function ouvrir(cont){fermer();Z=document.createElement('div');Z.className='mtz'
  cv=Z.children[0];cx=cv.getContext('2d');tc=Z.children[2];tx=tc.getContext('2d');inner=Z.children[1];
  W=cv.width=tc.width=Z.clientWidth;H=cv.height=tc.height=Z.clientHeight;ambC='';t0=Date.now();
  redessinerPage();clearInterval(MT.maj);MT.maj=setInterval(redessinerPage,60000);setTimeout(redessinerPage,2500);raf=requestAnimationFrame(frame)}
-function fermer(){cancelAnimationFrame(raf);clearInterval(MT.maj);clearInterval(vTimer);if(Z&&Z.parentNode)Z.parentNode.removeChild(Z);Z=null}
+function fermer(){choixOuvert=false;cancelAnimationFrame(raf);clearInterval(MT.maj);clearInterval(vTimer);if(Z&&Z.parentNode)Z.parentNode.removeChild(Z);Z=null}
 
 /* ---------- animations ---------- */
 function initAmb(){P=[];nuages=[];gouttes=[];eclair=0;prochainEclair=Date.now()+2500;
@@ -2493,7 +2504,7 @@ function frame(){if(!Z)return;var now=Date.now(),t=(now-t0)/1000;cx.clearRect(0,
 
 /* ---------- pastille du haut ---------- */
 function pastille(){var o=lire();if(!o||!o.d||!o.d.current)return null;var c=o.d.current;return {t:Math.round(c.temperature_2m),ico:ico(c.weather_code,c.is_day),txt:TXT[c.weather_code]||''}}
-return {rafraichir:redessinerPage,ouvrir:ouvrir,fermer:fermer,chercher:chercher,prendre:prendre,changerVille:changerVille,pastille:pastille,icone:icone,mk:mk,ouvert:function(){return !!Z&&document.body.contains(Z)},fausses:fausses,forcer:function(k){forceAmb=k;redessinerPage()}};
+return {rafraichir:redessinerPage,finChoix:function(){choixOuvert=false},ouvrir:ouvrir,fermer:fermer,chercher:chercher,prendre:prendre,changerVille:changerVille,pastille:pastille,icone:icone,mk:mk,ouvert:function(){return !!Z&&document.body.contains(Z)},fausses:fausses,forcer:function(k){forceAmb=k;redessinerPage()}};
 })();
 
 // --- caméras ---
