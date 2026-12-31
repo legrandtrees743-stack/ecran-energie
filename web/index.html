@@ -2119,7 +2119,11 @@ setInterval(function(){try{var a=lireLS('factAuto',null);if(!a||!a.dest||!factAu
 function blocFactures(){var s=etat();if(!(aboOn(s)||s.hp_me>0||s.hc_me>0))return '';var n=0;try{n=((courbesData||{}).factures||[]).length}catch(e){}
  var c=fvCalc(fvCourante(s));return '<button class="ofbtn" onclick="factListeOuvrir()"><span class="olog" style="width:44px;height:44px;background:#383015;color:#F5D76E">'+fvBtn('fact')+'</span><span class="otn"><b>Factures</b><small>'+fvTitre(c.x)+' en cours : '+fvE(c.total)+' € TTC'+(n?' · '+n+' enregistrée'+(n>1?'s':''):'')+'</small></span>'+fvBtn('ch')+'</button>'}
 // --- modules Tuya (lecture seule) ---
-function mods(){return (modulesData&&modulesData.liste)||[]}
+// le capteur temperature / humidite dort entre deux mesures : Tuya le dit « hors ligne » alors que ses valeurs arrivent.
+// Tant que la tablette en a une mesure de moins de 30 min, il est en ligne.
+var _modsS={t:0,s:null};
+function mods(){var l=(modulesData&&modulesData.liste)||[];if(Date.now()-_modsS.t>3000){try{_modsS.s=etat()}catch(e){_modsS.s=null}_modsS.t=Date.now()}
+  var s=_modsS.s;if(s&&s.capteurOn&&s.capteurNom&&(s.temp!=null||s.hum!=null))l.forEach(function(m){if(!m.en&&m.nom===s.capteurNom)m.en=true});return l}
 function estMeteo(m){return /m[ée]t[ée]o|weather/i.test(m.nom)||m.cat==='qxj'}
 function estRad(m){return m.cat==='wkf'||m.cat==='kt'}
 function estEau(m){return !estRad(m)&&(m.cat==='wsdcg'||/chauffe|ballon|sonde|ecs|tampon/i.test(m.nom))}
