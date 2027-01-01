@@ -1865,7 +1865,7 @@ function pageCourbe(){var e=document.getElementById('pg-co');if(!e)return;var c=
   // sans la liste des appareils : les trois courbes se partagent toute la hauteur de la page
   var fb=blocFactures(),dispo=e.clientHeight,hc=165;if(dispo>400)hc=Math.max(165,Math.min(340,Math.floor((dispo-(fb?82:0)-3*30-3*14)/3)));
   h+=fb;
-  h+=bloc('Aujourd\'hui',c.jour,lblJour(),false,false);
+  h+=bloc('Aujourd\'hui',c.jour,lblJour(),false,true);
   h+=bloc('Mois de facturation',m,lblPeriode(m,jm,7,function(d){return d.getDate()+' '+MOISC[d.getMonth()]}),false,true);
   h+=bloc('Année',a,lblPeriode(a,ja,61,function(d){return MOISC[d.getMonth()]}),true,true);
   e.innerHTML=h}
@@ -2595,7 +2595,7 @@ function tourne(){var iw=innerWidth,ih=innerHeight,rot=ih>iw;L.rot=rot;
  if(rot){B.style.width=ih+'px';B.style.height=iw+'px';B.style.transform='translate('+iw+'px,0) rotate(90deg)'}else{B.style.width=iw+'px';B.style.height=ih+'px';B.style.transform=''}}
 function prix(){try{var s=etat();return {hp:s.prixHp||0,hc:s.prixHc||s.prixHp||0,hcz:s.hc||[]}}catch(e){return {hp:0,hc:0,hcz:[]}}}
 function estHC(t,z){var dt=new Date(t),m=dt.getHours()*60+dt.getMinutes();for(var i=0;i<z.length;i++){var a=z[i][0],b=z[i][1];if(a<=b?(m>=a&&m<b):(m>=a||m<b))return true}return false}
-function pas(){return L.type==='j'?300000:L.type==='m'?3600000:86400000}
+function pas(){if(L.type==='j'){var nc=L.o&&L.o.cases;return nc>0?Math.round(86400000/nc):300000}return L.type==='m'?3600000:86400000}   // jour : 576 cases de 2,5 min depuis la 3.06 (288 de 5 min avant)
 function cleBilan(){var c=courbesData||{},o0=L.type==='j'?c.jour:L.type==='m'?c.mois:c.an,b=o0&&o0.debut?new Date(o0.debut):new Date();if(!(o0&&o0.debut))b.setHours(0,0,0,0);
  if(L.type==='j')b.setDate(b.getDate()+L.dec);else if(L.type==='m')b.setMonth(b.getMonth()+L.dec);else b.setFullYear(b.getFullYear()+L.dec);
  return L.type+b.getFullYear()+('0'+(b.getMonth()+1)).slice(-2)+('0'+b.getDate()).slice(-2)}
@@ -2621,14 +2621,14 @@ function dessiner(){tourne();var o=L.o=donnees();
  var W=G.clientWidth,H=G.clientHeight;
  if(!o){G.innerHTML='<div style="padding:40px;text-align:center;color:#9AA0AA;font-size:18px">'+(L.attente?'Chargement du bilan…':'Pas de bilan enregistré pour cette période.<br><small>Les bilans sont gardés à partir du 21 décembre 2026.</small>')+'</div>';document.getElementById('lpi').innerHTML='';document.getElementById('lpz').innerHTML='';return}
  var lb=L.type==='j'?lblJour():L.type==='m'?lblPeriode(o,Math.round((o.cases||720)/24),5,function(t){return t.getDate()+' '+MOISC[t.getMonth()]}):lblPeriode(o,o.cases||365,61,function(t){return MOISC[t.getMonth()]});
- var s=svgCourbe(o,H,lb,L.type==='a',W,L.type!=='j'),n=Math.max(1,o.cases||o.c.length),x0=40,w=W-x0-8,X=function(k){return x0+k/(n-1||1)*w};
+ var s=svgCourbe(o,H,lb,L.type==='a',W,true),n=Math.max(1,o.cases||o.c.length),x0=40,w=W-x0-8,X=function(k){return x0+k/(n-1||1)*w};
  if(L.sel){var a=Math.min(L.sel[0],L.sel[1]),b=Math.max(L.sel[0],L.sel[1]);s=s.replace(/(<svg[^>]*>)/,'$1<rect x="'+X(a).toFixed(1)+'" y="20" width="'+Math.max(3,X(b)-X(a)).toFixed(1)+'" height="'+(H-44)+'" fill="#3B82F6" fill-opacity=".28" stroke="#3B82F6"/>')}
  G.innerHTML=s;var t=bilan(0,o.c.length-1);
- document.getElementById('lpi').innerHTML='<span class="lq">Total</span><span style="color:#F0524F">conso <b>'+f1(t.c)+'</b> kWh</span>'+(t.p>0?'<span style="color:#2FBF71">prod <b>'+f1(t.p)+'</b> kWh</span>':'')+'<span>≈ <b>'+f2(t.e)+'</b> €</span>'+(L.type!=='j'&&o.cm?'<span style="margin-left:auto">'+legPics(o)+'</span>':'');
+ document.getElementById('lpi').innerHTML='<span class="lq">Total</span><span style="color:#F0524F">conso <b>'+f1(t.c)+'</b> kWh</span>'+(t.p>0?'<span style="color:#2FBF71">prod <b>'+f1(t.p)+'</b> kWh</span>':'')+'<span>≈ <b>'+f2(t.e)+'</b> €</span>'+(o.cm?'<span style="margin-left:auto">'+legPics(o)+'</span>':'');
  var z=document.getElementById('lpz');
  if(!L.sel)z.innerHTML='<span class="lq">Touchez un point ou glissez le doigt sur la courbe</span>';
  else{var a2=Math.min(L.sel[0],L.sel[1]),b2=Math.max(L.sel[0],L.sel[1]);
-  if(a2===b2){var w0=o.c[a2],p0=o.p?o.p[a2]:null;var pc=L.type!=='j'&&o.cm&&o.cm[a2]!=null?o.cm[a2]:null,pq=L.type!=='j'&&o.pm&&o.pm[a2]!=null?o.pm[a2]:null;
+  if(a2===b2){var w0=o.c[a2],p0=o.p?o.p[a2]:null;var pc=o.cm&&o.cm[a2]!=null?o.cm[a2]:null,pq=o.pm&&o.pm[a2]!=null?o.pm[a2]:null;
    z.innerHTML='<span>'+quand(a2)+'</span>'+(w0==null?'<span class="lq">pas de mesure</span>':'<span style="color:#F0524F">conso <b>'+Math.round(w0)+'</b> W'+(pc!=null&&pc>w0+20?' · pic <b>'+Math.round(pc)+'</b> W':'')+'</span>'+(p0>0||pq>0?'<span style="color:#2FBF71">prod <b>'+Math.round(p0||0)+'</b> W'+(pq!=null&&pq>(p0||0)+20?' · pic <b>'+Math.round(pq)+'</b> W':'')+'</span>':''))}
   else{var r=bilan(a2,b2);z.innerHTML='<span>'+quand(a2)+' → '+quand(b2+1)+'</span><span style="color:#F0524F">conso <b>'+f1(r.c)+'</b> kWh</span>'+(r.p>0?'<span style="color:#2FBF71">prod <b>'+f1(r.p)+'</b> kWh</span>':'')+'<span>≈ <b>'+f2(r.e)+'</b> €</span>'}}}
 function idx(e){var r=G.getBoundingClientRect(),f=L.rot?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width,W=G.clientWidth,x0=40,w=W-x0-8;

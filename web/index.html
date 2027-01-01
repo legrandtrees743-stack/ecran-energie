@@ -1893,7 +1893,7 @@ function majOnglets(s,force){setTimeout(prechargerCams,4000);if(!ongletsOn)retur
 function niceMax(v){var t=[0.5,1,1.5,2,3,4,5,6,8,10,15,20];for(var i=0;i<t.length;i++)if(v<=t[i])return t[i];return Math.ceil(v)}
 function largeurCourbe(){var p=document.getElementById('opan');return p&&p.clientWidth>200?p.clientWidth-44:690}
 /* Trait principal = moyenne de chaque case (2,5 min le jour, 1 h le mois, 1 jour l'annee).
-   pics = true (mois, annee) : le pic de chaque case (cm, pm, enregistre depuis la 3.05) en trait fin et pale derriere,
+   pics = true (page Courbe et courbe en paysage : jour, mois, annee ; pas la petite courbe de l ecran energie) : le pic de chaque case (cm, pm, enregistre depuis la 3.05) en trait fin et pale derriere,
    pour qu'un pic de quelques minutes reste visible sur une longue periode. */
 // legende des pics : meme couleur pale que les traits des pics sur la courbe (couleurs choisies comprises)
 function legPics(o){var pr=o&&o.pm&&o.pm.some(function(v){return v>0});return '<b style="color:'+hexRgba(CC('achat'),.5)+'">—</b>'+(pr?'<b style="color:'+hexRgba(CC('prod'),.5)+'">—</b>':'')+' <b style="color:#9AA0AA">pics</b>'}
@@ -1930,7 +1930,7 @@ function pageCourbe(){var e=document.getElementById('pg-co');if(!e)return;var c=
   var rm=null;try{rm=repMois(fvCourante(etat()))}catch(x){}var nb=rm?1+(rm.bat!=null)+(rm.prod!=null):0,hb=rm?34+nb*46+14:0;
   var fb=blocFactures(),dispo=e.clientHeight,hc=165;if(dispo>400)hc=Math.max(150,Math.min(340,Math.floor((dispo-(fb?82:0)-hb-3*30-3*14)/3)));
   h+=fb;
-  h+=bloc('Aujourd\'hui',c.jour,lblJour(),false,false);
+  h+=bloc('Aujourd\'hui',c.jour,lblJour(),false,true);
   h+=bloc('Mois de facturation',m,lblPeriode(m,jm,7,function(d){return d.getDate()+' '+MOISC[d.getMonth()]}),false,true);
   h+=bloc('Année',a,lblPeriode(a,ja,61,function(d){return MOISC[d.getMonth()]}),true,true);
   if(rm)h+='<div class="obloc obil"><div class="ogt"><span>Consommé ce mois-ci</span><span style="text-transform:none;letter-spacing:0">'+esc(nomMoisFact(rm.x))+'</span></div>'+repBarres(rm,false)+'</div>';
@@ -2866,10 +2866,10 @@ function dessiner(){tourne();boutons();document.getElementById('lpp').style.visi
  var W=G.clientWidth,H=G.clientHeight;
  if(!o){G.innerHTML='<div style="padding:40px;text-align:center;color:#9AA0AA;font-size:18px">'+(L.attente?'Chargement du bilan…':'Pas de bilan enregistré pour cette période.<br><small>Les bilans sont gardés à partir du 21 décembre 2026.</small>')+'</div>';document.getElementById('lpi').innerHTML='';document.getElementById('lpz').innerHTML='';return}
  var lb=L.type==='j'?lblJour():L.type==='m'?lblPeriode(o,Math.round((o.cases||720)/24),5,function(t){return t.getDate()+' '+MOISC[t.getMonth()]}):lblPeriode(o,o.cases||365,61,function(t){return MOISC[t.getMonth()]});
- var s=svgCourbe(o,H,lb,L.type==='a',W,L.type!=='j'),n=Math.max(1,o.cases||o.c.length),x0=40,w=W-x0-8,X=function(k){return x0+k/(n-1||1)*w};
+ var s=svgCourbe(o,H,lb,L.type==='a',W,true),n=Math.max(1,o.cases||o.c.length),x0=40,w=W-x0-8,X=function(k){return x0+k/(n-1||1)*w};
  if(L.sel){var a=Math.min(L.sel[0],L.sel[1]),b=Math.max(L.sel[0],L.sel[1]);s=s.replace(/(<svg[^>]*>)/,'$1<rect x="'+X(a).toFixed(1)+'" y="20" width="'+Math.max(3,X(b)-X(a)).toFixed(1)+'" height="'+(H-44)+'" fill="#3B82F6" fill-opacity=".28" stroke="#3B82F6"/>')}
  G.innerHTML=s;var t=bilan(0,o.c.length-1);
- document.getElementById('lpi').innerHTML='<span class="lq">Total</span><span style="color:'+CC('achat')+'">conso <b>'+f1(t.c)+'</b> kWh</span>'+(t.p>0?'<span style="color:'+CC('prod')+'">prod <b>'+f1(t.p)+'</b> kWh</span>':'')+'<span>≈ <b>'+f2(t.e)+'</b> €</span>'+(L.type!=='j'&&o.cm?'<span style="margin-left:auto">'+legPics(o)+'</span>':'');
+ document.getElementById('lpi').innerHTML='<span class="lq">Total</span><span style="color:'+CC('achat')+'">conso <b>'+f1(t.c)+'</b> kWh</span>'+(t.p>0?'<span style="color:'+CC('prod')+'">prod <b>'+f1(t.p)+'</b> kWh</span>':'')+'<span>≈ <b>'+f2(t.e)+'</b> €</span>'+(o.cm?'<span style="margin-left:auto">'+legPics(o)+'</span>':'');
  var z=document.getElementById('lpz');
  if(!L.sel)z.innerHTML='<span class="lq">Touchez un point ou glissez le doigt sur la courbe</span>';
  else{var a2=Math.min(L.sel[0],L.sel[1]),b2=Math.max(L.sel[0],L.sel[1]);
